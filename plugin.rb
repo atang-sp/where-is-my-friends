@@ -2,7 +2,7 @@
 
 # name: where-is-my-friends
 # about: Interest-based community introductions and city-first local member discovery
-# version: 1.30.2
+# version: 1.31.0
 # authors: atang
 # url: https://github.com/atang-sp/where-is-my-friends
 # required_version: 2026.7.0-latest
@@ -320,6 +320,28 @@ after_initialize do
     end
   end
 
+  add_to_serializer(:user_card, :where_is_my_friends_can_invite) do
+    if scope.user
+      WhereIsMyFriends::PracticeInvitationEligibility.new(
+        sender: scope.user,
+        recipient: object
+      ).can_invite?
+    else
+      false
+    end
+  end
+
+  add_to_serializer(:user, :where_is_my_friends_can_invite) do
+    if scope.user
+      WhereIsMyFriends::PracticeInvitationEligibility.new(
+        sender: scope.user,
+        recipient: object
+      ).can_invite?
+    else
+      false
+    end
+  end
+
   add_to_serializer(:user, :where_is_my_friends_public_interests) do
     WhereIsMyFriends::InterestVisibility.public_interests(
       object,
@@ -442,6 +464,11 @@ after_initialize do
         :constraints => ->(request) { request.format.html? }
     get "/where-is-my-friends/flying-chess" => "list#latest",
         :constraints => ->(request) { request.format.html? }
+    get "/admin/plugins/where-is-my-friends/growth" => "admin/plugins#show",
+        :defaults => {
+          plugin_id: "where-is-my-friends"
+        },
+        :constraints => AdminConstraint.new
     get "/admin/plugins/where-is-my-friends/ai-providers" =>
           "admin/plugins#show",
         :defaults => {

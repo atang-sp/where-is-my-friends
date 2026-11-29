@@ -10,9 +10,11 @@ import PreferenceRecommendationSession from "../lib/preference-recommendation-se
 import InterestOnboardingEditor from "./interest-onboarding-editor";
 import InterestOnboardingInvitations from "./interest-onboarding-invitations";
 import InterestOnboardingResults from "./interest-onboarding-results";
+import PracticeInvitationModal from "./practice-invitation-modal";
 
 export default class InterestOnboardingPage extends Component {
   @service currentUser;
+  @service modal;
   @service siteSettings;
 
   constructor() {
@@ -35,9 +37,23 @@ export default class InterestOnboardingPage extends Component {
   @action
   manageResults(command, value) {
     if (command === "invite") {
-      return this.invitations.intents.open(value);
+      if ((value?.invitation_interests ?? []).length > 0) {
+        return this.invitations.intents.open(value);
+      }
+      return this.openInviteModal(value);
     }
     return this.preferences.intents.results.manage(command);
+  }
+
+  openInviteModal(user) {
+    this.modal.show(PracticeInvitationModal, {
+      model: {
+        username: user.username,
+        onSent: () => {
+          void this.invitations.loadInvitations();
+        },
+      },
+    });
   }
 
   @action

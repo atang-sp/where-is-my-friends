@@ -104,7 +104,7 @@ plugins:
     translated: true
 
   where_is_my_friends_practice_invitation_min_trust_level:
-    default: 1
+    default: 0
     min: 0
     max: 4
     type: integer
@@ -208,10 +208,10 @@ plugins:
     translated: true
 
   where_is_my_friends_filterable_user_fields:
-    default: "性别|属性"
+    default: "性别|属性|想认识"
     type: list
     list_type: simple
-    description: "允许在发现结果中筛选的 Discourse 自定义用户字段名称（仅限下拉类型），用竖线分隔"
+    description: "允许在发现结果中筛选的 Discourse 自定义用户字段名称（仅限下拉或多选类型），用竖线分隔"
     category: "where_is_my_friends"
     translated: true
 

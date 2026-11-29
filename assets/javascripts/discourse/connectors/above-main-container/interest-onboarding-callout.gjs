@@ -50,8 +50,7 @@ export default class InterestOnboardingCallout extends Component {
   get shouldShowDiscovery() {
     return (
       this.homepageEntry === HOMEPAGE_DISCOVERY_ENTRIES.COMMUNITY &&
-      this.isHomeRoute &&
-      !this.firstConnectionOwnsHomepage
+      this.isHomeRoute
     );
   }
 

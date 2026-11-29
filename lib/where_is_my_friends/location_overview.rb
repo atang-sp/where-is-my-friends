@@ -35,7 +35,7 @@ module WhereIsMyFriends
         profile_location: profile_location,
         filterable_fields:
           resolved_filterable_fields.map do |field|
-            field.slice(:name, :key, :options)
+            field.slice(:name, :key, :field_type, :options)
           end
       }
     end
@@ -71,8 +71,41 @@ module WhereIsMyFriends
         UserLocation.active_for_discovery.find_by(user_id: @user.id)
     end
 
+    IGNORED_CITY_PLACEHOLDERS = %w[
+      地球
+      earth
+      all
+      国内
+      中国
+      china
+      无
+      none
+      随时变动中
+      海外
+    ].freeze
+
     def profile_location
-      @profile_location ||= @user.user_profile&.location.presence
+      return @profile_location if defined?(@profile_location)
+
+      raw = @user.user_profile&.location.presence || region_field_suggestion
+      @profile_location = raw
+    end
+
+    def region_field_suggestion
+      field = UserField.find_by(name: "地区", field_type: %w[text dropdown])
+      return nil unless field
+
+      val =
+        UserCustomField
+          .where(user_id: @user.id, name: "user_field_#{field.id}")
+          .pick(:value)
+          .to_s
+          .strip
+      return nil if val.blank? || val.length > 20
+      return nil if val.match?(%r{[/,，、&|]}) || val.match?(/\p{Han}\s+\p{Han}/)
+      return nil if IGNORED_CITY_PLACEHOLDERS.include?(val.downcase)
+
+      val
     end
 
     def state_for(location)

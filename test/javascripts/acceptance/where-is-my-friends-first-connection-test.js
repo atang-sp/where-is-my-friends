@@ -32,6 +32,27 @@ function topicAction() {
   };
 }
 
+function exclusiveAction() {
+  return {
+    state: "incoming_invitation",
+    title_key: "where_is_my_friends.first_connection.incoming_invitation.title",
+    description_key:
+      "where_is_my_friends.first_connection.incoming_invitation.description",
+    primary_action: {
+      kind: "review_invitation",
+      label_key: "where_is_my_friends.first_connection.incoming_invitation.cta",
+      url: "/t/a-visible-topic/42",
+    },
+    secondary_action: {
+      kind: "open_recommendations",
+      label_key: "where_is_my_friends.first_connection.more",
+      url: "/where-is-my-friends/interests",
+    },
+    recommendation_group: "invitations",
+    algorithm_version: "first_connection_v1",
+  };
+}
+
 async function triggerTrackedLink(selector) {
   const element = find(selector);
   const event = new element.ownerDocument.defaultView.MouseEvent("click", {
@@ -60,7 +81,7 @@ acceptance("Where Is My Friends | first connection", function (needs) {
     localStorage.removeItem(FIRST_CONNECTION_COOLDOWN_KEY);
     Object.assign(api, {
       originalHomepage: defaultHomepage(),
-      response: topicAction(),
+      response: exclusiveAction(),
       responseStatus: 200,
       defer: false,
       resolve: null,
@@ -100,6 +121,14 @@ acceptance("Where Is My Friends | first connection", function (needs) {
       return helper.response(api.responseStatus, api.response);
     });
 
+    const emptyDynamics = () =>
+      helper.response({
+        dynamics: [],
+        has_more: false,
+      });
+    server.get("/where-is-my-friends/dynamics.json", emptyDynamics);
+    server.get("/where-is-my-friends/dynamics/feed.json", emptyDynamics);
+
     server.post("/where-is-my-friends/events.json", (request) => {
       const payload = new URLSearchParams(request.requestBody);
       api.events.push(payload.get("event_name"));
@@ -134,12 +163,13 @@ acceptance("Where Is My Friends | first connection", function (needs) {
     assert
       .dom("[data-test-first-connection-card]")
       .hasClass("first-connection-card")
-      .hasAttribute("data-state", "topic")
-      .includesText("Start with a discussion that's easy to join");
+      .hasClass("first-connection-card--compact")
+      .hasAttribute("data-state", "incoming_invitation")
+      .includesText("You received a connection invitation");
     assert
       .dom("[data-test-first-connection-primary]")
       .hasAttribute("href", "/t/a-visible-topic/42")
-      .hasText("Join the discussion");
+      .hasText("View invitation");
     assert
       .dom("[data-test-first-connection-secondary]")
       .hasAttribute("href", "/where-is-my-friends/interests")
@@ -153,9 +183,8 @@ acceptance("Where Is My Friends | first connection", function (needs) {
         "aria-label",
         "Hide today's suggested action for seven days"
       );
-    assert.dom("[data-test-community-discovery]").doesNotExist();
+    assert.dom("[data-test-community-discovery]").exists();
     assert.dom("[data-test-local-friends-callout]").doesNotExist();
-    assert.dom("[data-test-personal-dynamics-homepage]").doesNotExist();
     assert.deepEqual(api.events, ["first_connection_card_viewed"]);
     assert.strictEqual(api.eventPayloads[0].get("surface"), "homepage");
     assert.strictEqual(
@@ -164,7 +193,7 @@ acceptance("Where Is My Friends | first connection", function (needs) {
     );
     assert.strictEqual(
       api.eventPayloads[0].get("recommendation_group"),
-      "topics"
+      "invitations"
     );
     assert.strictEqual(api.eventPayloads[0].get("topic_id"), null);
 
@@ -177,7 +206,7 @@ acceptance("Where Is My Friends | first connection", function (needs) {
 
     await triggerTrackedLink("[data-test-first-connection-primary]");
     await triggerTrackedLink("[data-test-first-connection-secondary]");
-    assert.true(api.events.includes("first_connection_topic_opened"));
+    assert.true(api.events.includes("first_connection_invitation_opened"));
     assert.true(api.events.includes("first_connection_recommendations_opened"));
   });
 
@@ -221,14 +250,14 @@ acceptance("Where Is My Friends | first connection", function (needs) {
 
   test("telemetry failure does not block primary navigation", async function (assert) {
     api.response = {
-      ...topicAction(),
-      state: "local_discovery",
-      title_key: "where_is_my_friends.first_connection.local_discovery.title",
+      ...exclusiveAction(),
+      state: "onboarding",
+      title_key: "where_is_my_friends.first_connection.onboarding.title",
       description_key:
-        "where_is_my_friends.first_connection.local_discovery.description",
+        "where_is_my_friends.first_connection.onboarding.description",
       primary_action: {
-        kind: "open_local_discovery",
-        label_key: "where_is_my_friends.first_connection.local_discovery.cta",
+        kind: "start_onboarding",
+        label_key: "where_is_my_friends.first_connection.onboarding.cta",
         url: "/categories",
       },
       secondary_action: null,
@@ -240,7 +269,22 @@ acceptance("Where Is My Friends | first connection", function (needs) {
     await click("[data-test-first-connection-primary]");
 
     assert.strictEqual(currentURL(), "/categories");
-    assert.true(api.events.includes("first_connection_local_opened"));
+    assert.true(api.events.includes("first_connection_onboarding_opened"));
+  });
+
+  test("non-exclusive topic action yields homepage space to discovery panels", async function (assert) {
+    api.response = topicAction();
+    await visit("/");
+
+    assert.dom("[data-test-first-connection-card]").doesNotExist();
+    assert.dom("[data-test-community-discovery]").exists();
+
+    getOwner(this)
+      .lookup("service:current-user")
+      .set("where_is_my_friends_interest_onboarding_state", "skipped");
+    await visit("/latest");
+
+    assert.dom("[data-test-local-friends-callout]").exists();
   });
 
   test("the feature setting disables the new card and its request", async function (assert) {
@@ -263,5 +307,18 @@ acceptance("Where Is My Friends | first connection", function (needs) {
 
     assert.dom("[data-test-first-connection-card]").exists({ count: 1 });
     assert.strictEqual(api.requests, 1);
+  });
+
+  test("does not occlude homepage dynamics or community discovery when showing a todo bar", async function (assert) {
+    const settings = getOwner(this).lookup("service:site-settings");
+    settings.where_is_my_friends_dynamics_enabled = true;
+    settings.where_is_my_friends_dynamics_feed_enabled = true;
+    settings.where_is_my_friends_dynamics_category_id = 5;
+
+    await visit("/");
+
+    assert.dom("[data-test-first-connection-card]").exists({ count: 1 });
+    assert.dom("[data-test-community-discovery]").exists();
+    assert.dom("[data-test-personal-dynamics-homepage]").exists();
   });
 });

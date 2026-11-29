@@ -585,6 +585,68 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
     expect(large_queries).to eq(small_queries)
   end
 
+  it "counts accepted Chat DM invitations and sender Chat follow-ups in reciprocal conversation metrics" do
+    skip("Chat plugin not loaded") unless defined?(::Chat::DirectMessageChannel)
+
+    SiteSetting.chat_enabled = true
+    SiteSetting.direct_message_enabled_groups =
+      Group::AUTO_GROUPS[:trust_level_0].to_s
+    SiteSetting.chat_allowed_groups = Group::AUTO_GROUPS[:trust_level_0].to_s
+
+    3.times do
+      sender = Fabricate(:user, refresh_auto_groups: true)
+      recipient = Fabricate(:user, refresh_auto_groups: true)
+      sender.user_option.update!(
+        chat_enabled: true,
+        allow_private_messages: true
+      )
+      recipient.user_option.update!(
+        chat_enabled: true,
+        allow_private_messages: true
+      )
+      channel =
+        ::Chat::CreateDirectMessageChannel.call(
+          guardian: Guardian.new(recipient),
+          params: {
+            target_usernames: [sender.username],
+            upsert: true
+          }
+        ).channel
+      responded_at = as_of - 10.days
+      WhereIsMyFriendsPracticeInvitation.create!(
+        sender: sender,
+        recipient: recipient,
+        interest_name: "shared-interest",
+        status: "accepted",
+        created_at: responded_at - 1.day,
+        responded_at: responded_at,
+        chat_channel_id: channel.id
+      )
+      channel.add(sender)
+      ::Chat::Message.create!(
+        chat_channel: channel,
+        user: sender,
+        last_editor: sender,
+        message: "Hello in chat",
+        cooked: "<p>Hello in chat</p>",
+        created_at: responded_at + 2.days
+      )
+    end
+
+    reciprocal =
+      described_class
+        .new(since: since, as_of: as_of)
+        .call
+        .dig(:by_source, "native", :reciprocal_conversation_7d)
+
+    expect(reciprocal).to include(
+      limited: false,
+      mature_accepted_invitations: 3,
+      sender_followed_up_within_7d: 3,
+      reciprocal_conversation_rate_7d: 1.0
+    )
+  end
+
   def create_accepted_responses(delays)
     created_at = as_of - 10.days
     delays.each do |delay|

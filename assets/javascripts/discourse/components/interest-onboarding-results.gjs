@@ -1,5 +1,6 @@
 import { fn } from "@ember/helper";
 import { on } from "@ember/modifier";
+import { or } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
 import UserTagChips from "./user-tag-chips";
@@ -64,6 +65,18 @@ export default <template>
                   <h4>{{if user.name user.name user.username}}</h4>
                   <span>@{{user.username}}</span>
                 </a>
+                {{#if user.city}}
+                  <span class="interest-onboarding__city-badge">
+                    {{#if user.same_city}}
+                      {{i18n
+                        "where_is_my_friends.community_discovery.same_city_badge"
+                        city=user.city
+                      }}
+                    {{else}}
+                      {{user.city}}
+                    {{/if}}
+                  </span>
+                {{/if}}
                 {{#if user.bio_excerpt}}
                   <p>{{user.bio_excerpt}}</p>
                 {{/if}}
@@ -93,7 +106,7 @@ export default <template>
                 </ul>
               {{/if}}
               {{#if @state.invitationsEnabled}}
-                {{#if user.invitation_interests.length}}
+                {{#if (or user.invitation_interests.length user.can_invite)}}
                   <DButton
                     @action={{fn @on.manage "invite" user}}
                     @label="where_is_my_friends.practice_invitations.invite"

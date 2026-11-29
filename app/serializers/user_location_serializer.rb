@@ -17,6 +17,12 @@ class UserLocationSerializer < ApplicationSerializer
              :last_posted_at,
              :bio_excerpt,
              :custom_fields,
+             :mutual_intent_match,
+             :public_interests,
+             :invitation_interests,
+             :can_invite,
+             :channel_mode,
+             :latest_dynamic,
              :user_tags,
              :community_level,
              :role_key
@@ -87,8 +93,35 @@ class UserLocationSerializer < ApplicationSerializer
     object[:custom_field_values] || {}
   end
 
+  def mutual_intent_match
+    !!object[:mutual_intent_match]
+  end
+
+  def public_interests
+    object[:public_interests] || []
+  end
+
+  def invitation_interests
+    Array(object[:invitation_interests]).map do |tag|
+      tag.is_a?(Hash) ? tag : { id: tag.id, name: tag.name }
+    end
+  end
+
+  def can_invite
+    !!object[:can_invite]
+  end
+
+  def channel_mode
+    object[:channel_mode]
+  end
+
+  def latest_dynamic
+    object[:latest_dynamic]
+  end
+
   def user_tags
     return [] unless WhereIsMyFriends::UserTagVisibility.feature_enabled?
+    return object[:user_tags] if object.key?(:user_tags)
 
     WhereIsMyFriends::UserTagVisibility.public_tags_for(
       user,
@@ -111,11 +144,7 @@ class UserLocationSerializer < ApplicationSerializer
   end
 
   def role_key
-    if object.key?(:role_key)
-      object[:role_key]
-    else
-      resolve_role_key
-    end
+    object.key?(:role_key) ? object[:role_key] : resolve_role_key
   end
 
   private
@@ -123,9 +152,7 @@ class UserLocationSerializer < ApplicationSerializer
   def resolve_role_key
     cf = custom_fields
     if cf.is_a?(Hash)
-      role_val = cf.values.find do |v|
-        self.class.map_role_value(v).present?
-      end
+      role_val = cf.values.find { |v| self.class.map_role_value(v).present? }
       return self.class.map_role_value(role_val) if role_val.present?
     end
 

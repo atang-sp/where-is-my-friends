@@ -6,6 +6,7 @@ import { ajax } from "discourse/lib/ajax";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
 import PersonalDynamicsCard from "discourse/plugins/where-is-my-friends/discourse/components/personal-dynamics-card";
+import PersonalDynamicsComposer from "discourse/plugins/where-is-my-friends/discourse/components/personal-dynamics-composer";
 import { createClientTelemetry } from "discourse/plugins/where-is-my-friends/discourse/lib/client-telemetry";
 
 const HOMEPAGE_DYNAMIC_LIMIT = 2;
@@ -16,6 +17,7 @@ export default class PersonalDynamicsHomepageFeed extends Component {
   @tracked dynamics = [];
   @tracked loading = true;
   @tracked error = null;
+  @tracked composing = false;
   viewRecorded = false;
   telemetry = createClientTelemetry({
     surface: "homepage",
@@ -29,6 +31,20 @@ export default class PersonalDynamicsHomepageFeed extends Component {
 
   get ownDynamicsUrl() {
     return `/u/${this.currentUser.username}/activity/dynamics`;
+  }
+
+  @action
+  toggleCompose() {
+    this.composing = !this.composing;
+  }
+
+  @action
+  onPublished(dynamic) {
+    this.dynamics = [
+      dynamic,
+      ...this.dynamics.filter((item) => item.id !== dynamic.id),
+    ].slice(0, HOMEPAGE_DYNAMIC_LIMIT);
+    this.composing = false;
   }
 
   @action
@@ -79,13 +95,23 @@ export default class PersonalDynamicsHomepageFeed extends Component {
             href="/where-is-my-friends/dynamics"
             data-test-personal-dynamics-browse
           >{{i18n "where_is_my_friends.dynamics.view_all"}}</a>
-          <a
-            class="btn btn-primary"
-            href={{this.ownDynamicsUrl}}
+          <DButton
+            @action={{this.toggleCompose}}
+            @label="where_is_my_friends.dynamics.publish"
+            @icon="paper-plane"
+            class="btn-primary"
             data-test-personal-dynamics-publish-homepage
-          >{{i18n "where_is_my_friends.dynamics.publish"}}</a>
+          />
         </div>
       </header>
+
+      {{#if this.composing}}
+        <PersonalDynamicsComposer
+          @compact={{true}}
+          @onPublished={{this.onPublished}}
+          @onCancel={{this.toggleCompose}}
+        />
+      {{/if}}
 
       {{#if this.loading}}
         <p role="status" data-test-personal-dynamics-homepage-loading>{{i18n

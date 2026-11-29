@@ -59,6 +59,19 @@ export default {
         });
       }
 
+      if (
+        siteSettings.where_is_my_friends_flying_chess_achievements_enabled &&
+        siteSettings.where_is_my_friends_flying_chess_game_url
+      ) {
+        api.addCommunitySectionLink({
+          name: "where-is-my-friends-flying-chess",
+          href: siteSettings.where_is_my_friends_flying_chess_game_url,
+          title: i18n("where_is_my_friends.flying_chess.sidebar_title"),
+          text: i18n("where_is_my_friends.flying_chess.sidebar_title"),
+          icon: "plane",
+        });
+      }
+
       api.addSaveableUserOption("where_is_my_friends_notify_city", {
         page: "notifications",
       });

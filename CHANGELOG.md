@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.31.0 — 2026-11-29
+
+- Prefer Discourse Chat 1-on-1 direct message channels (`Chat::CreateDirectMessageChannel` + `Chat::CreateMessage`) for accepted practice invitations (with PM fallback when Chat DM is unavailable), lower `where_is_my_friends_practice_invitation_min_trust_level` default to `0`, and allow starter topics when no shared interest tags exist.
+- Unblock homepage `CommunityDiscoveryPanel` and `PersonalDynamicsHomepageFeed` from `FirstConnectionCard` mutual exclusion, keeping `FirstConnectionCard` as a compact todo bar for actionable personal states.
+- Expose `<UserTagChips />` and in-place `<PracticeInvitationModal>` on user profiles and user cards, keep Flying Chess entry visible on own profile before completions, and add the admin growth dashboard at `/admin/plugins/where-is-my-friends/growth` backed by `/where-is-my-friends/debug-stats.json`.
+- Add `想认识` (`multiselect`) filtering and `mutual_intent_match` filtering/badges to local discovery, suggest cities from the `地区` user field in `LocationOverview`, fix dynamic card reactivity, and scope same-city join notifications to active recipients.
+
 ## 1.30.2 — 2026-09-28
 
 - Automatically synchronize authenticated user profile language (`user.locale`) with guest's selected locale on login when differing.

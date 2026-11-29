@@ -1,8 +1,8 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
-import { concat, fn } from "@ember/helper";
-import { on } from "@ember/modifier";
+import { fn } from "@ember/helper";
 import { action } from "@ember/object";
+import { LinkTo } from "@ember/routing";
 import { scheduleOnce } from "@ember/runloop";
 import { service } from "@ember/service";
 import { ajax } from "discourse/lib/ajax";
@@ -10,10 +10,10 @@ import { eq } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
 import { createClientTelemetry } from "discourse/plugins/where-is-my-friends/discourse/lib/client-telemetry";
-import CommunityDiscoveryTopics from "./community-discovery-topics";
 import CommunityDiscoveryDynamics from "./community-discovery-dynamics";
-import CommunityDiscoveryPeople from "./community-discovery-people";
 import CommunityDiscoveryInterests from "./community-discovery-interests";
+import CommunityDiscoveryPeople from "./community-discovery-people";
+import CommunityDiscoveryTopics from "./community-discovery-topics";
 
 export default class CommunityDiscoveryPanel extends Component {
   @service currentUser;
@@ -110,6 +110,35 @@ export default class CommunityDiscoveryPanel extends Component {
       } else {
         await this.loadRecommendations(null, this.activeGroup);
       }
+    }
+  }
+
+  @action
+  async quickExpand(group) {
+    this.activeGroup = group;
+    if (!this.expanded) {
+      this.expanded = true;
+      void this.telemetry.record("recommendation_panel_expanded", {
+        recommendationGroup: group,
+      });
+    } else {
+      void this.telemetry.record("recommendation_group_selected", {
+        recommendationGroup: group,
+      });
+    }
+
+    if (group === "dynamics") {
+      if (this.dynamicsLoaded) {
+        void this.telemetry.record("recent_dynamics_viewed", {
+          recommendationGroup: "dynamics",
+        });
+      } else {
+        await this.loadRecentDynamics();
+      }
+    } else if (this.loadedGroups.has(group)) {
+      this.queueImpressions();
+    } else {
+      await this.loadRecommendations(null, group);
     }
   }
 
@@ -293,6 +322,29 @@ export default class CommunityDiscoveryPanel extends Component {
           <p>{{i18n
               "where_is_my_friends.community_discovery.compact_description"
             }}</p>
+          {{#unless this.expanded}}
+            <div class="community-discovery__quick-links">
+              <DButton
+                @action={{fn this.quickExpand "people"}}
+                @label="where_is_my_friends.community_discovery.quick_people"
+                @icon="user-group"
+                class="btn-default btn-small"
+                data-test-community-quick-people
+              />
+              <DButton
+                @action={{fn this.quickExpand "topics"}}
+                @label="where_is_my_friends.community_discovery.quick_topics"
+                @icon="comments"
+                class="btn-default btn-small"
+                data-test-community-quick-topics
+              />
+              <LinkTo
+                @route="where-is-my-friends"
+                class="btn btn-default btn-small"
+                data-test-community-quick-local
+              >{{i18n "where_is_my_friends.title"}}</LinkTo>
+            </div>
+          {{/unless}}
         </div>
         <DButton
           @action={{this.toggle}}

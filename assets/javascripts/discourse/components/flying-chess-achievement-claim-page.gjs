@@ -34,6 +34,10 @@ export default class FlyingChessAchievementClaimPage extends Component {
     );
   }
 
+  get gameUrl() {
+    return this.siteSettings.where_is_my_friends_flying_chess_game_url;
+  }
+
   captureClaim() {
     const fragment = new URLSearchParams(
       window.location.hash.replace(/^#/, "")
@@ -128,6 +132,17 @@ export default class FlyingChessAchievementClaimPage extends Component {
             <p class="alert alert-error">{{this.error}}</p>
           {{else if (not this.tokenAvailable)}}
             <p>{{i18n "where_is_my_friends.flying_chess.missing_claim"}}</p>
+            {{#if this.gameUrl}}
+              <div class="flying-chess-claim-page__actions">
+                <a
+                  href={{this.gameUrl}}
+                  class="btn btn-primary"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-test-claim-start-flying-chess
+                >{{i18n "where_is_my_friends.flying_chess.start_game"}}</a>
+              </div>
+            {{/if}}
           {{else if (not this.currentUser)}}
             <p>{{i18n "where_is_my_friends.flying_chess.login_description"}}</p>
             <DButton

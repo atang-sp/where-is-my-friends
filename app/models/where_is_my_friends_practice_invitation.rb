@@ -3,6 +3,12 @@
 class WhereIsMyFriendsPracticeInvitation < ActiveRecord::Base
   STATUSES = %w[pending accepted declined ignored cancelled].freeze
   SOURCES = %w[native legacy_reconfirmed].freeze
+  STARTER_TOPICS = %w[
+    online_chat
+    local_meetup
+    practice_exchange
+    flying_chess
+  ].freeze
   MAX_NOTE_LENGTH = 500
 
   VALID_SAFETY_ITEMS = %w[
@@ -32,6 +38,16 @@ class WhereIsMyFriendsPracticeInvitation < ActiveRecord::Base
 
   def pending?
     status == "pending"
+  end
+
+  def conversation_url
+    return "/chat/c/-/#{chat_channel_id}" if chat_channel_id.present?
+
+    "/t/#{pm_topic_id}" if pm_topic_id.present?
+  end
+
+  def cancel!
+    update!(status: "cancelled", responded_at: Time.current)
   end
 
   def preset_message(locale:)
@@ -120,23 +136,25 @@ end
 #
 # Table name: where_is_my_friends_practice_invitations
 #
-#  id            :bigint           not null, primary key
-#  interest_name :string           not null
-#  note          :text
-#  proposed_at   :datetime
-#  responded_at  :datetime
-#  safety_items  :jsonb            not null
-#  source        :string           default("native"), not null
-#  status        :string           default("pending"), not null
-#  created_at    :datetime         not null
-#  updated_at    :datetime         not null
-#  pm_topic_id   :integer
-#  recipient_id  :integer          not null
-#  sender_id     :integer          not null
-#  tag_id        :integer
+#  id              :bigint           not null, primary key
+#  interest_name   :string           not null
+#  note            :text
+#  proposed_at     :datetime
+#  responded_at    :datetime
+#  safety_items    :jsonb            not null
+#  source          :string           default("native"), not null
+#  status          :string           default("pending"), not null
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  chat_channel_id :bigint
+#  pm_topic_id     :integer
+#  recipient_id    :integer          not null
+#  sender_id       :integer          not null
+#  tag_id          :integer
 #
 # Indexes
 #
+#  idx_wimf_practice_invites_chat_channel      (chat_channel_id)
 #  idx_wimf_practice_invites_pending_pair      (LEAST(sender_id, recipient_id), GREATEST(sender_id, recipient_id)) UNIQUE WHERE ((status)::text = 'pending'::text)
 #  idx_wimf_practice_invites_pm_topic          (pm_topic_id)
 #  idx_wimf_practice_invites_recipient_status  (recipient_id,status,created_at)

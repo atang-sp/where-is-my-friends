@@ -102,6 +102,35 @@ function setupApi(needs, state) {
       state.eventPayloads.push(payload);
       return helper.response({ success: "OK" });
     });
+
+    server.get(
+      "/where-is-my-friends/practice-invitations/availability.json",
+      (request) =>
+        helper.response({
+          recipient_id: 42,
+          username: request.queryParams.username,
+          name: "Alice",
+          available: true,
+          channel_mode: "chat",
+          interests: [],
+          starter_topics: [
+            { key: "online_chat", name: "Casual online chat / say hi" },
+          ],
+        })
+    );
+
+    server.post("/where-is-my-friends/practice-invitations.json", (request) => {
+      const payload = Object.fromEntries(
+        new URLSearchParams(request.requestBody)
+      );
+      state.sentInvitations.push(payload);
+      return helper.response({
+        invitation: {
+          id: 99,
+          status: "pending",
+        },
+      });
+    });
   });
 }
 
@@ -138,6 +167,7 @@ acceptance("Where Is My Friends | city discovery", function (needs) {
       nearbyError: false,
       savedLocations: [],
       deleteRequests: 0,
+      sentInvitations: [],
       lastNearbyParams: null,
       preview: null,
       previewRequests: 0,
@@ -1449,6 +1479,82 @@ acceptance("Where Is My Friends | city discovery", function (needs) {
     assert
       .dom("[data-test-results-summary]")
       .hasText("1 member within 200 km of 上海");
+  });
+
+  test("supports multiselect filters, keeps filter bar visible on empty results, and opens invitation modal", async function (assert) {
+    getOwner(this).lookup(
+      "service:site-settings"
+    ).where_is_my_friends_practice_invitations_enabled = true;
+
+    api.initial = readyState(
+      {},
+      {
+        filterable_fields: [
+          {
+            name: "想认识",
+            key: "user_field_3",
+            field_type: "multiselect",
+            options: ["男主", "女被"],
+          },
+        ],
+      }
+    );
+    api.nearby = {
+      state: "ready",
+      users: [
+        {
+          ...localUser("alice", "Alice"),
+          mutual_intent_match: true,
+          can_invite: true,
+          invitation_interests: [{ id: 1, name: "Ruby" }],
+        },
+      ],
+    };
+
+    await visit("/where-is-my-friends");
+
+    assert.dom("[data-test-mutual-intent-badge]").exists();
+    assert.dom("[data-test-member-interests]").includesText("Ruby");
+
+    // Multiselect toggle accumulates multiple values
+    await click(
+      "[data-test-filter-group='user_field_3'] [data-test-filter-option='男主']"
+    );
+    await click(
+      "[data-test-filter-group='user_field_3'] [data-test-filter-option='女被']"
+    );
+    assert.deepEqual(api.lastNearbyParams["filters[user_field_3]"], [
+      "男主",
+      "女被",
+    ]);
+
+    // Empty filtered results keep filter bar visible and offer Clear filters
+    api.nearby = { state: "empty", users: [] };
+    await click("[data-test-mutual-intent-filter]");
+    assert.dom("[data-test-empty-state]").exists();
+    assert.dom("[data-test-attribute-filters]").exists();
+    assert.dom("[data-test-clear-filters]").exists();
+
+    api.nearby = {
+      state: "ready",
+      users: [
+        {
+          ...localUser("alice", "Alice"),
+          mutual_intent_match: true,
+          can_invite: true,
+          invitation_interests: [{ id: 1, name: "Ruby" }],
+        },
+      ],
+    };
+    await click("[data-test-clear-filters]");
+    assert.dom("[data-test-user-card='alice']").exists();
+
+    // Open in-place invitation modal from nearby card
+    await click("[data-test-nearby-invite='alice']");
+    assert.dom("[data-test-practice-invitation-modal]").exists();
+    await click("[data-test-practice-invitation-modal-send]");
+    assert.dom("[data-test-practice-invitation-modal-sent]").exists();
+    assert.strictEqual(api.sentInvitations.length, 1);
   });
 });
 
