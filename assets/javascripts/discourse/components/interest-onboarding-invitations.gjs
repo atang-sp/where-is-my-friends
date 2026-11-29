@@ -2,7 +2,7 @@ import Component from "@glimmer/component";
 import { concat, fn } from "@ember/helper";
 import { on } from "@ember/modifier";
 import { action } from "@ember/object";
-import { eq } from "discourse/truth-helpers";
+import { eq, or } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
 
@@ -312,9 +312,16 @@ export default class InterestOnboardingInvitations extends Component {
                     data-test-ignore-practice-invitation={{invitation.id}}
                   />
                 </div>
-              {{else if invitation.pm_url}}
-                <a href={{invitation.pm_url}}>{{i18n
-                    "where_is_my_friends.practice_invitations.open_pm"
+              {{else if (or invitation.conversation_url invitation.pm_url)}}
+                <a
+                  href={{or invitation.conversation_url invitation.pm_url}}
+                  data-test-open-invitation-conversation={{invitation.id}}
+                >{{i18n
+                    (if
+                      invitation.chat_channel_id
+                      "where_is_my_friends.practice_invitations.open_chat"
+                      "where_is_my_friends.practice_invitations.open_pm"
+                    )
                   }}</a>
               {{else}}
                 <span class="interest-onboarding__invitation-status">
@@ -349,6 +356,25 @@ export default class InterestOnboardingInvitations extends Component {
                 invitation.status
               )
             }}
+            {{#if (eq invitation.status "pending")}}
+              <DButton
+                @action={{fn @on.respond "invitation" invitation "cancel"}}
+                @label="where_is_my_friends.practice_invitations.withdraw"
+                @disabled={{@state.busy}}
+                class="btn-flat btn-small"
+                data-test-cancel-practice-invitation={{invitation.id}}
+              />
+            {{else if (or invitation.conversation_url invitation.pm_url)}}
+              <a
+                href={{or invitation.conversation_url invitation.pm_url}}
+              >{{i18n
+                  (if
+                    invitation.chat_channel_id
+                    "where_is_my_friends.practice_invitations.open_chat"
+                    "where_is_my_friends.practice_invitations.open_pm"
+                  )
+                }}</a>
+            {{/if}}
           </p>
         {{/each}}
       </details>

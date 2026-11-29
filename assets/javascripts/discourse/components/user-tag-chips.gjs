@@ -2,6 +2,7 @@ import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { fn } from "@ember/helper";
 import { action } from "@ember/object";
+import { LinkTo } from "@ember/routing";
 import { service } from "@ember/service";
 import { ajax } from "discourse/lib/ajax";
 import DButton from "discourse/ui-kit/d-button";
@@ -13,11 +14,15 @@ export default class UserTagChips extends Component {
   @service modal;
   @service siteSettings;
 
-  @tracked tags = [];
+  @tracked tagsOverride = null;
+  @tracked overrideSource = null;
 
-  constructor(owner, args) {
-    super(owner, args);
-    this.tags = this.args.tags ?? [];
+  get tags() {
+    if (this.overrideSource === this.args.tags) {
+      return this.tagsOverride ?? [];
+    }
+
+    return this.args.tags ?? [];
   }
 
   get enabled() {
@@ -27,8 +32,22 @@ export default class UserTagChips extends Component {
     );
   }
 
+  get isSelf() {
+    return Boolean(
+      this.currentUser?.username &&
+      this.args.username &&
+      this.currentUser.username.toLowerCase() ===
+        this.args.username.toLowerCase()
+    );
+  }
+
   get canPropose() {
-    return this.enabled && this.currentUser && this.args.username;
+    return (
+      this.enabled &&
+      Boolean(this.currentUser) &&
+      Boolean(this.args.username) &&
+      !this.isSelf
+    );
   }
 
   @action
@@ -45,7 +64,11 @@ export default class UserTagChips extends Component {
   onProposed(tag) {
     const label = tag.label;
     if (!this.tags.some((existing) => existing.label === label)) {
-      this.tags = [...this.tags, { id: tag.id, label, endorser_count: 0 }];
+      this.overrideSource = this.args.tags;
+      this.tagsOverride = [
+        ...this.tags,
+        { id: tag.id, label, endorser_count: 0 },
+      ];
     }
   }
 
@@ -58,7 +81,7 @@ export default class UserTagChips extends Component {
         { type }
       );
       const updated = response.user_tag;
-      this.tags = this.tags.map((existing) =>
+      const nextTags = this.tags.map((existing) =>
         existing.id === tag.id
           ? {
               ...existing,
@@ -67,6 +90,8 @@ export default class UserTagChips extends Component {
             }
           : existing
       );
+      this.overrideSource = this.args.tags;
+      this.tagsOverride = nextTags;
     } catch {
       // Endorsement state is best-effort; keep the previous chip state.
     }
@@ -86,20 +111,29 @@ export default class UserTagChips extends Component {
                   class="where-is-my-friends__user-tag-label"
                 >{{tag.label}}</span>
                 {{#if this.currentUser}}
-                  <DButton
-                    @action={{fn this.toggleEndorse tag}}
-                    @translatedLabel={{i18n
-                      "where_is_my_friends.user_tags.endorse_count"
-                      count=tag.endorser_count
-                    }}
-                    @icon="thumbs-up"
-                    class={{if
-                      tag.endorsed_by_me
-                      "btn-primary btn-small"
-                      "btn-flat btn-small"
-                    }}
-                    data-test-user-tag-endorse={{tag.label}}
-                  />
+                  {{#if this.isSelf}}
+                    <span class="where-is-my-friends__user-tag-self-count">
+                      {{i18n
+                        "where_is_my_friends.user_tags.endorse_count"
+                        count=tag.endorser_count
+                      }}
+                    </span>
+                  {{else}}
+                    <DButton
+                      @action={{fn this.toggleEndorse tag}}
+                      @translatedLabel={{i18n
+                        "where_is_my_friends.user_tags.endorse_count"
+                        count=tag.endorser_count
+                      }}
+                      @icon="thumbs-up"
+                      class={{if
+                        tag.endorsed_by_me
+                        "btn-primary btn-small"
+                        "btn-flat btn-small"
+                      }}
+                      data-test-user-tag-endorse={{tag.label}}
+                    />
+                  {{/if}}
                 {{/if}}
               </li>
             {{/each}}
@@ -113,6 +147,12 @@ export default class UserTagChips extends Component {
             class="btn-flat btn-small"
             data-test-user-tag-propose={{@username}}
           />
+        {{else if this.isSelf}}
+          <LinkTo
+            @route="where-is-my-friends-tags"
+            class="btn btn-flat btn-small"
+            data-test-user-tag-manage
+          >{{i18n "where_is_my_friends.user_tags.manage_mine"}}</LinkTo>
         {{/if}}
       </div>
     {{/if}}

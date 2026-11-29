@@ -646,6 +646,12 @@ RSpec.describe WhereIsMyFriends::LocationsController do
         "last_posted_at",
         "bio_excerpt",
         "custom_fields",
+        "mutual_intent_match",
+        "public_interests",
+        "invitation_interests",
+        "can_invite",
+        "channel_mode",
+        "latest_dynamic",
         "user_tags"
       )
       expect(result["custom_fields"]).to eq({})
@@ -1163,6 +1169,131 @@ RSpec.describe WhereIsMyFriends::LocationsController do
 
       expect(response.status).to eq(200)
       expect(UserLocation.exists?(location.id)).to eq(false)
+    end
+  end
+
+  describe "multiselect filtering, mutual matching, and privacy boundaries" do
+    let!(:gender_field) do
+      field =
+        UserField.create!(
+          name: "性别",
+          description: "Gender",
+          field_type: "dropdown",
+          editable: true
+        )
+      %w[男 女].each { |opt| field.user_field_options.create!(value: opt) }
+      field
+    end
+
+    let!(:role_field) do
+      field =
+        UserField.create!(
+          name: "属性",
+          description: "Role",
+          field_type: "dropdown",
+          editable: true
+        )
+      %w[主动 被动].each { |opt| field.user_field_options.create!(value: opt) }
+      field
+    end
+
+    let!(:want_field) do
+      field =
+        UserField.create!(
+          name: "想认识",
+          description: "Want to meet",
+          field_type: "multiselect",
+          editable: true
+        )
+      %w[女主 女被 男主 男被].each do |opt|
+        field.user_field_options.create!(value: opt)
+      end
+      field
+    end
+
+    let!(:region_field) do
+      UserField.create!(
+        name: "地区",
+        description: "Region",
+        field_type: "text",
+        editable: true
+      )
+    end
+
+    it "filters multiselect values without duplicates, supports mutual_only, and keeps text fields self-only" do
+      SiteSetting.hide_new_user_profiles = false
+      SiteSetting.where_is_my_friends_filterable_user_fields = "性别|属性|想认识"
+      user.custom_fields["user_field_#{gender_field.id}"] = "男"
+      user.custom_fields["user_field_#{role_field.id}"] = "主动"
+      user.custom_fields["user_field_#{want_field.id}"] = ["女被"]
+      user.custom_fields["user_field_#{region_field.id}"] = "上海"
+      user.user_profile.update!(location: nil)
+      user.save_custom_fields
+
+      matched =
+        Fabricate(:user, trust_level: TrustLevel[1], last_seen_at: 1.day.ago)
+      matched.custom_fields["user_field_#{gender_field.id}"] = "女"
+      matched.custom_fields["user_field_#{role_field.id}"] = "被动"
+      matched.custom_fields["user_field_#{want_field.id}"] = %w[男主 女主]
+      matched.custom_fields[
+        "user_field_#{region_field.id}"
+      ] = "Private District 9"
+      matched.save_custom_fields
+      UserLocation.upsert_city_location(matched.id, city: "上海")
+
+      mismatched =
+        Fabricate(:user, trust_level: TrustLevel[1], last_seen_at: 1.day.ago)
+      mismatched.custom_fields["user_field_#{gender_field.id}"] = "男"
+      mismatched.custom_fields["user_field_#{role_field.id}"] = "主动"
+      mismatched.custom_fields["user_field_#{want_field.id}"] = ["女被"]
+      mismatched.save_custom_fields
+      UserLocation.upsert_city_location(mismatched.id, city: "上海")
+
+      sign_in(user)
+      UserLocation.upsert_city_location(user.id, city: "上海")
+
+      get "/where-is-my-friends.json"
+      expect(response.status).to eq(200)
+      expect(response.parsed_body.fetch("profile_location")).to eq("上海")
+      want_meta =
+        response
+          .parsed_body
+          .fetch("filterable_fields")
+          .find { |f| f["name"] == "想认识" }
+      expect(want_meta.fetch("field_type")).to eq("multiselect")
+
+      get "/where-is-my-friends/locations/nearby.json",
+          params: {
+            filters: {
+              "user_field_#{want_field.id}" => %w[男主 女主]
+            }
+          }
+      users = response.parsed_body.fetch("users")
+      expect(users.pluck("username")).to contain_exactly(matched.username)
+      expect(users.first.fetch("mutual_intent_match")).to eq(true)
+      expect(response.body).not_to include("Private District 9")
+
+      # Even when max_users_display is filled by more recently active non-matching members, mutual_only still finds matched
+      SiteSetting.where_is_my_friends_max_users_display = 10
+      mismatched.update!(last_seen_at: 1.minute.ago)
+      9.times do
+        extra =
+          Fabricate(
+            :user,
+            trust_level: TrustLevel[1],
+            last_seen_at: 1.minute.ago
+          )
+        UserLocation.upsert_city_location(extra.id, city: "上海")
+      end
+      matched.update!(last_seen_at: 2.days.ago)
+
+      get "/where-is-my-friends/locations/nearby.json",
+          params: {
+            mutual_only: "true"
+          }
+      expect(
+        response.parsed_body.fetch("users").pluck("username")
+      ).to contain_exactly(matched.username)
     end
   end
 end

@@ -1,12 +1,20 @@
 import Component from "@glimmer/component";
 import { fn } from "@ember/helper";
 import { on } from "@ember/modifier";
+import { action } from "@ember/object";
 import { LinkTo } from "@ember/routing";
+import { service } from "@ember/service";
+import { or } from "discourse/truth-helpers";
+import DButton from "discourse/ui-kit/d-button";
 import dAvatar from "discourse/ui-kit/helpers/d-avatar";
 import { i18n } from "discourse-i18n";
+import PracticeInvitationModal from "./practice-invitation-modal";
 import UserTagChips from "./user-tag-chips";
 
 export default class CommunityMemberCard extends Component {
+  @service modal;
+  @service siteSettings;
+
   hasAvatarFrame = (user) => {
     const lvl = user?.community_level?.level;
     return typeof lvl === "number" && lvl >= 2 && lvl <= 8;
@@ -75,9 +83,55 @@ export default class CommunityMemberCard extends Component {
     return key ? i18n(key) : "";
   };
 
+  get practiceInvitationsEnabled() {
+    return Boolean(
+      this.siteSettings.where_is_my_friends_practice_invitations_enabled
+    );
+  }
+
+  get canInvite() {
+    return (
+      this.practiceInvitationsEnabled &&
+      (this.args.user?.can_invite ||
+        this.args.user?.invitation_interests?.length > 0)
+    );
+  }
+
+  get displayInterests() {
+    const common = this.args.user?.invitation_interests ?? [];
+    if (common.length > 0) {
+      return {
+        isCommon: true,
+        items: common.slice(0, 4),
+      };
+    }
+
+    const pub = this.args.user?.public_interests ?? [];
+    if (pub.length > 0) {
+      return {
+        isCommon: false,
+        items: pub.slice(0, 4),
+      };
+    }
+
+    return null;
+  }
+
+  @action
+  openInvite() {
+    this.args.onConnect?.("recommended_user_invite_started");
+    this.modal.show(PracticeInvitationModal, {
+      model: { username: this.args.user.username },
+    });
+  }
+
   <template>
     <article
-      class="where-is-my-friends__user-card"
+      class={{if
+        @user.is_highlighted
+        "where-is-my-friends__user-card is-highlighted"
+        "where-is-my-friends__user-card"
+      }}
       data-test-user-card={{@user.username}}
     >
       {{#if @user.avatar_template}}
@@ -126,6 +180,12 @@ export default class CommunityMemberCard extends Component {
               data-test-new-member-badge
             >{{i18n "where_is_my_friends.new_member_badge"}}</span>
           {{/if}}
+          {{#if @user.mutual_intent_match}}
+            <span
+              class="where-is-my-friends__mutual-badge"
+              data-test-mutual-intent-badge
+            >{{i18n "where_is_my_friends.mutual_intent_badge"}}</span>
+          {{/if}}
         </h3>
         <LinkTo @route="user" @model={{@user.username}}>
           @{{@user.username}}
@@ -151,6 +211,27 @@ export default class CommunityMemberCard extends Component {
             >{{@user.custom_field_label}}</span>
           </p>
         {{/if}}
+        {{#if this.displayInterests}}
+          <div
+            class="where-is-my-friends__member-interests"
+            data-test-member-interests
+          >
+            <span class="where-is-my-friends__member-interests-label">
+              {{i18n
+                (if
+                  this.displayInterests.isCommon
+                  "where_is_my_friends.common_interests_label"
+                  "where_is_my_friends.interests.public_profile_title"
+                )
+              }}
+            </span>
+            {{#each this.displayInterests.items as |interest|}}
+              <span class="where-is-my-friends__member-interest-chip">
+                {{interest.name}}
+              </span>
+            {{/each}}
+          </div>
+        {{/if}}
         <UserTagChips @username={{@user.username}} @tags={{@user.user_tags}} />
         {{#if @user.inactive}}
           {{#unless @user.activity_label}}
@@ -166,8 +247,29 @@ export default class CommunityMemberCard extends Component {
             data-test-user-bio
           >{{@user.bio_excerpt}}</p>
         {{/if}}
+        {{#if @user.latest_dynamic}}
+          <a
+            class="where-is-my-friends__dynamic-preview"
+            href={{@user.latest_dynamic.url}}
+            data-test-member-latest-dynamic
+          >
+            <strong>{{i18n
+                "where_is_my_friends.community_discovery.latest_dynamic"
+              }}</strong>
+            {{@user.latest_dynamic.excerpt}}
+          </a>
+        {{/if}}
       </div>
       <div class="where-is-my-friends__user-actions">
+        {{#if (or this.canInvite @user.can_invite)}}
+          <DButton
+            @action={{this.openInvite}}
+            @label="where_is_my_friends.practice_invitations.invite"
+            @icon="user-plus"
+            class="btn-primary"
+            data-test-nearby-invite={{@user.username}}
+          />
+        {{/if}}
         <LinkTo
           @route="user"
           @model={{@user.username}}

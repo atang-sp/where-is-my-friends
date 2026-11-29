@@ -568,7 +568,8 @@ RSpec.describe WhereIsMyFriends::DynamicsController do
 
     expect(response.status).to eq(200)
     expect(response.parsed_body).to eq("reaction" => "curious")
-    reaction = WhereIsMyFriendsDynamicReaction.find_by!(topic: dynamic, user: user)
+    reaction =
+      WhereIsMyFriendsDynamicReaction.find_by!(topic: dynamic, user: user)
     notification = reaction.notification
     expect(notification.user_id).to eq(author.id)
     expect(notification.topic_id).to eq(dynamic.id)
@@ -735,6 +736,51 @@ RSpec.describe WhereIsMyFriends::DynamicsController do
         .fetch("dynamics")
         .find { |entry| entry["id"] == dynamic.id }
     expect(item.fetch("author")).not_to have_key("name")
+  end
+
+  it "exposes own_reaction_count only to the dynamic author when positive" do
+    members = Group.find(Group::AUTO_GROUPS[:trust_level_0])
+    category = Fabricate(:private_category, group: members)
+    SiteSetting.where_is_my_friends_dynamics_category_id = category.id
+    SiteSetting.default_categories_muted = category.id.to_s
+    SiteSetting.hide_new_user_profiles = false
+    author =
+      Fabricate(:user, trust_level: TrustLevel[1], refresh_auto_groups: true)
+    dynamic =
+      create_dynamic.call(
+        category: category,
+        author: author,
+        raw: "作者自己才应该看到这条动态的轻回应汇总计数。"
+      )
+
+    post "/where-is-my-friends/dynamics/#{dynamic.id}/reaction.json",
+         params: {
+           kind: "relate"
+         }
+    expect(response.status).to eq(200)
+
+    get "/where-is-my-friends/dynamics.json",
+        params: {
+          username: author.username
+        }
+    viewer_item =
+      response
+        .parsed_body
+        .fetch("dynamics")
+        .find { |entry| entry["id"] == dynamic.id }
+    expect(viewer_item).not_to have_key("own_reaction_count")
+
+    sign_in(author)
+    get "/where-is-my-friends/dynamics.json",
+        params: {
+          username: author.username
+        }
+    author_item =
+      response
+        .parsed_body
+        .fetch("dynamics")
+        .find { |entry| entry["id"] == dynamic.id }
+    expect(author_item.fetch("own_reaction_count")).to eq(1)
   end
 
   let(:create_dynamic) do

@@ -13,14 +13,10 @@ export default class PersonalDynamicsHomepageFeedConnector extends Component {
     );
   }
 
-  @service firstConnectionHomepage;
   @service router;
 
   get shouldShow() {
-    return Boolean(
-      this.isHomeRoute &&
-      !this.firstConnectionHomepage.owns(this.router.currentRouteName)
-    );
+    return this.isHomeRoute;
   }
 
   get isHomeRoute() {

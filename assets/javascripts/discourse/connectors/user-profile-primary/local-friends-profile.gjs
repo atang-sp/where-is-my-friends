@@ -1,7 +1,11 @@
 import Component from "@glimmer/component";
+import { action } from "@ember/object";
 import { LinkTo } from "@ember/routing";
 import { service } from "@ember/service";
+import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
+import PracticeInvitationModal from "discourse/plugins/where-is-my-friends/discourse/components/practice-invitation-modal";
+import UserTagChips from "discourse/plugins/where-is-my-friends/discourse/components/user-tag-chips";
 
 export default class LocalFriendsProfile extends Component {
   static shouldRender(_args, { siteSettings }) {
@@ -9,6 +13,7 @@ export default class LocalFriendsProfile extends Component {
   }
 
   @service currentUser;
+  @service modal;
   @service siteSettings;
 
   get profileUsername() {
@@ -23,9 +28,29 @@ export default class LocalFriendsProfile extends Component {
     );
   }
 
+  get userTagsEnabled() {
+    return Boolean(
+      this.currentUser &&
+      this.siteSettings.where_is_my_friends_user_tags_enabled
+    );
+  }
+
+  get canShowInvite() {
+    return Boolean(
+      this.siteSettings.where_is_my_friends_practice_invitations_enabled &&
+      (this.invitationInterests.length > 0 ||
+        this.args.outletArgs?.model?.where_is_my_friends_can_invite)
+    );
+  }
+
   get hasContent() {
     return Boolean(
-      this.city || this.publicInterests.length || this.canPublishDynamic
+      this.city ||
+      this.publicInterests.length ||
+      this.canPublishDynamic ||
+      this.canShowInvite ||
+      this.userTags.length ||
+      this.userTagsEnabled
     );
   }
 
@@ -50,10 +75,15 @@ export default class LocalFriendsProfile extends Component {
     );
   }
 
-  get inviteHref() {
-    return `/where-is-my-friends/interests?invite_to=${encodeURIComponent(
-      this.profileUsername
-    )}`;
+  get userTags() {
+    return this.args.outletArgs?.model?.where_is_my_friends_user_tags ?? [];
+  }
+
+  @action
+  openInviteModal() {
+    this.modal.show(PracticeInvitationModal, {
+      model: { username: this.profileUsername },
+    });
   }
 
   <template>
@@ -83,6 +113,10 @@ export default class LocalFriendsProfile extends Component {
             {{/each}}
           </div>
         {{/if}}
+        <UserTagChips
+          @username={{this.profileUsername}}
+          @tags={{this.userTags}}
+        />
         {{#if this.canPublishDynamic}}
           <div class="local-friends-profile-actions">
             <a
@@ -94,18 +128,14 @@ export default class LocalFriendsProfile extends Component {
             </a>
           </div>
         {{/if}}
-        {{#if
-          this.siteSettings.where_is_my_friends_practice_invitations_enabled
-        }}
-          {{#if this.invitationInterests.length}}
-            <a
-              href={{this.inviteHref}}
-              class="btn btn-primary btn-small local-friends-practice-invite"
-              data-test-profile-practice-invite
-            >
-              {{i18n "where_is_my_friends.practice_invitations.invite"}}
-            </a>
-          {{/if}}
+        {{#if this.canShowInvite}}
+          <DButton
+            @action={{this.openInviteModal}}
+            @label="where_is_my_friends.practice_invitations.invite"
+            @icon="user-plus"
+            class="btn-primary btn-small local-friends-practice-invite"
+            data-test-profile-practice-invite
+          />
         {{/if}}
       </div>
     {{/if}}

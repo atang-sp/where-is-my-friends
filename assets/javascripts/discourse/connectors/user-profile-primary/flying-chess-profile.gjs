@@ -7,20 +7,34 @@ import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
 
 export default class FlyingChessProfile extends Component {
-  static shouldRender(args, { siteSettings }) {
-    return (
+  static shouldRender(args, { currentUser, siteSettings }) {
+    const model = args?.model ?? args?.outletArgs?.model;
+    const isSelf =
+      currentUser?.username &&
+      model?.username &&
+      currentUser.username.toLowerCase() === model.username.toLowerCase();
+
+    return Boolean(
       siteSettings.where_is_my_friends_enabled &&
       siteSettings.where_is_my_friends_flying_chess_achievements_enabled &&
-      Boolean(args.outletArgs?.model?.where_is_my_friends_flying_chess)
+      (model?.where_is_my_friends_flying_chess || isSelf)
     );
   }
 
   @service siteSettings;
 
-  @tracked
-  achievement = this.args.outletArgs?.model?.where_is_my_friends_flying_chess;
+  @tracked achievementOverride = null;
+  @tracked overrideModel = null;
   @tracked saving = false;
   @tracked error = null;
+
+  get achievement() {
+    if (this.overrideModel === this.args.outletArgs?.model) {
+      return this.achievementOverride;
+    }
+
+    return this.args.outletArgs?.model?.where_is_my_friends_flying_chess;
+  }
 
   get gameUrl() {
     return this.siteSettings.where_is_my_friends_flying_chess_game_url;
@@ -41,7 +55,8 @@ export default class FlyingChessProfile extends Component {
           data: { profile_visible: !this.achievement.profile_visible },
         }
       );
-      this.achievement = response.achievement;
+      this.overrideModel = this.args.outletArgs?.model;
+      this.achievementOverride = response.achievement;
     } catch (error) {
       this.error =
         error?.jqXHR?.responseJSON?.errors?.[0] ??
@@ -58,31 +73,40 @@ export default class FlyingChessProfile extends Component {
             "where_is_my_friends.flying_chess.profile_eyebrow"
           }}</p>
         <h3>{{i18n "where_is_my_friends.flying_chess.profile_title"}}</h3>
-        <p>{{i18n
-            "where_is_my_friends.flying_chess.completed_games"
-            count=this.achievement.completed_games
-          }}</p>
-        <span
-          class="flying-chess-profile__badge"
-        >{{this.achievement.badge_name}}</span>
-        {{#if this.achievement.can_manage}}
-          <p class="flying-chess-profile__privacy">{{if
-              this.achievement.profile_visible
-              (i18n "where_is_my_friends.flying_chess.profile_public")
-              (i18n "where_is_my_friends.flying_chess.profile_private")
+        {{#if this.achievement}}
+          <p>{{i18n
+              "where_is_my_friends.flying_chess.completed_games"
+              count=this.achievement.completed_games
             }}</p>
-          {{#if this.error}}
-            <p class="alert alert-error">{{this.error}}</p>
+          <span
+            class="flying-chess-profile__badge"
+          >{{this.achievement.badge_name}}</span>
+          {{#if this.achievement.can_manage}}
+            <p class="flying-chess-profile__privacy">{{if
+                this.achievement.profile_visible
+                (i18n "where_is_my_friends.flying_chess.profile_public")
+                (i18n "where_is_my_friends.flying_chess.profile_private")
+              }}</p>
+            {{#if this.error}}
+              <p class="alert alert-error">{{this.error}}</p>
+            {{/if}}
           {{/if}}
+        {{else}}
+          <p class="flying-chess-profile__privacy">{{i18n
+              "where_is_my_friends.flying_chess.empty_starter"
+            }}</p>
         {{/if}}
       </div>
       <div class="flying-chess-profile__actions">
-        <a
-          class="btn btn-primary"
-          href={{this.gameUrl}}
-          rel="noopener noreferrer"
-          data-test-start-flying-chess
-        >{{i18n "where_is_my_friends.flying_chess.start_game"}}</a>
+        {{#if this.gameUrl}}
+          <a
+            class="btn btn-primary"
+            href={{this.gameUrl}}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-test-start-flying-chess
+          >{{i18n "where_is_my_friends.flying_chess.start_game"}}</a>
+        {{/if}}
         {{#if this.achievement.can_manage}}
           <DButton
             @label={{if

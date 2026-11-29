@@ -70,7 +70,8 @@ RSpec.describe WhereIsMyFriends::PracticeInvitationsController do
     expect(Topic.where(archetype: Archetype.private_message)).to be_empty
   end
 
-  it "lets only the recipient accept and creates a PM with exactly two participants" do
+  it "lets only the recipient accept and creates a PM when chat is disabled" do
+    SiteSetting.chat_enabled = false if SiteSetting.respond_to?(:chat_enabled=)
     invitation = create_invitation
     sign_in(recipient)
 
@@ -115,6 +116,7 @@ RSpec.describe WhereIsMyFriends::PracticeInvitationsController do
   end
 
   it "embeds the structured safety agreement protocol into the accepted PM" do
+    SiteSetting.chat_enabled = false if SiteSetting.respond_to?(:chat_enabled=)
     invitation =
       create_invitation(
         safety_items: %w[ssc_consensus pure_practice safeword_mechanism]
@@ -125,7 +127,9 @@ RSpec.describe WhereIsMyFriends::PracticeInvitationsController do
 
     expect(response.status).to eq(200)
     topic = Topic.find(invitation.reload.pm_topic_id)
-    expect(topic.first_post.raw).to include("Practice Safety & Boundaries Protocol")
+    expect(topic.first_post.raw).to include(
+      "Practice Safety & Boundaries Protocol"
+    )
     expect(topic.first_post.raw).to include("SSC")
     expect(topic.first_post.raw).to include("Consensual Dynamics")
   end
@@ -270,7 +274,10 @@ RSpec.describe WhereIsMyFriends::PracticeInvitationsController do
         }
 
     expect(response.status).to eq(200)
-    expect(response.parsed_body).to eq("available" => false, "interests" => [])
+    expect(response.parsed_body).to include(
+      "available" => false,
+      "interests" => []
+    )
   end
 
   it "marks only the exact invitation notification as read" do
@@ -302,6 +309,163 @@ RSpec.describe WhereIsMyFriends::PracticeInvitationsController do
     expect(response.status).to eq(200)
     expect(exact.reload).to be_read
     expect(prefix_collision.reload).not_to be_read
+  end
+
+  it "allows TL0 starter invitations without shared interest tags and supports sender cancel" do
+    SiteSetting.where_is_my_friends_practice_invitation_min_trust_level = 0
+    if SiteSetting.respond_to?(:direct_message_enabled_groups=)
+      SiteSetting.direct_message_enabled_groups =
+        Group::AUTO_GROUPS[:trust_level_0].to_s
+    end
+    SiteSetting.personal_message_enabled_groups =
+      Group::AUTO_GROUPS[:trust_level_0].to_s
+    tl0_sender =
+      Fabricate(:user, trust_level: TrustLevel[0], refresh_auto_groups: true)
+    recipient.user_option.update!(
+      where_is_my_friends_accept_practice_invitations: true
+    )
+    sign_in(tl0_sender)
+
+    get "/where-is-my-friends/practice-invitations/availability.json",
+        params: {
+          username: recipient.username
+        }
+
+    expect(response.status).to eq(200)
+    expect(response.parsed_body.fetch("available")).to eq(true)
+    expect(response.parsed_body.fetch("starter_topics")).not_to be_empty
+
+    post "/where-is-my-friends/practice-invitations.json",
+         params: {
+           recipient_id: recipient.id,
+           starter_key: "online_chat"
+         }
+
+    expect(response.status).to eq(200)
+    invitation_id = response.parsed_body.dig("invitation", "id")
+    invitation = WhereIsMyFriendsPracticeInvitation.find(invitation_id)
+    expect(invitation.tag_id).to be_nil
+    expect(invitation.status).to eq("pending")
+
+    sign_in(recipient)
+    put "/where-is-my-friends/practice-invitations/#{invitation.id}/cancel.json"
+    expect(response.status).to eq(404)
+
+    sign_in(tl0_sender)
+    put "/where-is-my-friends/practice-invitations/#{invitation.id}/cancel.json"
+    expect(response.status).to eq(200)
+    expect(invitation.reload.status).to eq("cancelled")
+  end
+
+  it "rejects unknown starter keys" do
+    sign_in(sender)
+
+    post "/where-is-my-friends/practice-invitations.json",
+         params: {
+           recipient_id: recipient.id,
+           starter_key: "not_a_starter"
+         }
+
+    expect(response.status).to eq(422)
+  end
+
+  it "notifies the sender when an invitation is accepted via PM fallback" do
+    SiteSetting.chat_enabled = false if SiteSetting.respond_to?(:chat_enabled=)
+    invitation = create_invitation
+    sign_in(recipient)
+
+    expect {
+      put "/where-is-my-friends/practice-invitations/#{invitation.id}/accept.json"
+    }.to change {
+      Notification.where(
+        user_id: sender.id,
+        notification_type: Notification.types[:custom]
+      ).count
+    }.by(1)
+
+    expect(response.status).to eq(200)
+    expect(
+      response.parsed_body.dig("invitation", "conversation_url")
+    ).to be_present
+    notification =
+      Notification
+        .where(
+          user_id: sender.id,
+          notification_type: Notification.types[:custom]
+        )
+        .order(id: :desc)
+        .first
+    expect(JSON.parse(notification.data).fetch("message")).to eq(
+      "where_is_my_friends.practice_invitations.accepted_notification_message"
+    )
+  end
+
+  it "creates a 1-on-1 Chat DM channel on accept when Chat is available, and falls back to PM if sender disabled chat" do
+    unless defined?(::Chat::CreateDirectMessageChannel)
+      skip("Chat plugin not loaded")
+    end
+
+    SiteSetting.chat_enabled = true
+    SiteSetting.direct_message_enabled_groups =
+      Group::AUTO_GROUPS[:trust_level_0].to_s
+    SiteSetting.chat_allowed_groups = Group::AUTO_GROUPS[:trust_level_0].to_s
+    sender.user_option.update!(chat_enabled: true, allow_private_messages: true)
+    recipient.user_option.update!(
+      chat_enabled: true,
+      allow_private_messages: true
+    )
+
+    invitation =
+      create_invitation(safety_items: %w[ssc_consensus pure_practice])
+    sign_in(recipient)
+
+    expect {
+      put "/where-is-my-friends/practice-invitations/#{invitation.id}/accept.json"
+    }.to change { ::Chat::Message.count }.by(1)
+
+    expect(response.status).to eq(200)
+    invitation.reload
+    expect(invitation.status).to eq("accepted")
+    expect(invitation.chat_channel_id).to be_present
+    expect(invitation.pm_topic_id).to be_nil
+    expect(response.parsed_body.dig("invitation", "conversation_url")).to eq(
+      "/chat/c/-/#{invitation.chat_channel_id}"
+    )
+
+    last_message =
+      ::Chat::Message
+        .where(chat_channel_id: invitation.chat_channel_id)
+        .order(id: :desc)
+        .first
+    expect(last_message.message).to include("SSC")
+
+    notification =
+      Notification
+        .where(
+          user_id: sender.id,
+          notification_type: Notification.types[:custom]
+        )
+        .order(id: :desc)
+        .first
+    expect(JSON.parse(notification.data).fetch("action_url")).to eq(
+      "/chat/c/-/#{invitation.chat_channel_id}"
+    )
+
+    # Fallback to PM when sender has chat disabled
+    sender.user_option.update!(chat_enabled: false)
+    fallback_invitation =
+      create_invitation(sender: sender, recipient: other_user)
+    other_user.user_option.update!(
+      chat_enabled: true,
+      allow_private_messages: true
+    )
+    sign_in(other_user)
+
+    put "/where-is-my-friends/practice-invitations/#{fallback_invitation.id}/accept.json"
+
+    expect(response.status).to eq(200)
+    expect(fallback_invitation.reload.chat_channel_id).to be_nil
+    expect(fallback_invitation.pm_topic_id).to be_present
   end
 
   private

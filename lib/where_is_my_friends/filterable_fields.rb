@@ -2,6 +2,8 @@
 
 module WhereIsMyFriends
   class FilterableFields
+    ALLOWED_TYPES = %w[dropdown multiselect].freeze
+
     def self.resolve
       names =
         SiteSetting
@@ -14,12 +16,13 @@ module WhereIsMyFriends
 
       UserField
         .includes(:user_field_options)
-        .where(name: names, field_type: "dropdown")
+        .where(name: names, field_type: ALLOWED_TYPES)
         .map do |field|
           {
             id: field.id,
             name: field.name,
             key: "user_field_#{field.id}",
+            field_type: field.field_type,
             options: field.user_field_options.map(&:value)
           }
         end

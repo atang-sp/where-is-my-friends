@@ -13,6 +13,10 @@ import { i18n } from "discourse-i18n";
 export default class UserTagProposeDialog extends Component {
   @service siteSettings;
 
+  @tracked label = "";
+  @tracked submitting = false;
+  @tracked error = null;
+
   get presetGroups() {
     return [
       {
@@ -40,10 +44,6 @@ export default class UserTagProposeDialog extends Component {
       },
     ];
   }
-
-  @tracked label = "";
-  @tracked submitting = false;
-  @tracked error = null;
 
   get maxLength() {
     return this.siteSettings.where_is_my_friends_user_tag_max_length || 20;

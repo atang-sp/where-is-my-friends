@@ -27,6 +27,7 @@ WhereIsMyFriends::Engine.routes.draw do
   put "/practice-invitations/:id/accept" => "practice_invitations#accept"
   put "/practice-invitations/:id/decline" => "practice_invitations#decline"
   put "/practice-invitations/:id/ignore" => "practice_invitations#ignore"
+  put "/practice-invitations/:id/cancel" => "practice_invitations#cancel"
   get "/legacy-practice-bookmarks" => "legacy_practice_bookmarks#index"
   put "/legacy-practice-bookmarks/:id/reconfirm" =>
         "legacy_practice_bookmarks#reconfirm"

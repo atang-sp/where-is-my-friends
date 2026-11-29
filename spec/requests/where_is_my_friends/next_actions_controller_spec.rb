@@ -804,4 +804,64 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
 
     expect(large_count).to eq(small_count)
   end
+
+  it "prompts the original sender to continue an accepted Chat DM and stops after sender replies" do
+    unless defined?(::Chat::CreateDirectMessageChannel)
+      skip("Chat plugin not loaded")
+    end
+
+    SiteSetting.chat_enabled = true
+    SiteSetting.direct_message_enabled_groups =
+      Group::AUTO_GROUPS[:trust_level_0].to_s
+    SiteSetting.chat_allowed_groups = Group::AUTO_GROUPS[:trust_level_0].to_s
+    user.change_trust_level!(TrustLevel[1])
+    user.user_option.update!(chat_enabled: true, allow_private_messages: true)
+    sender.user_option.update!(chat_enabled: true, allow_private_messages: true)
+
+    channel =
+      ::Chat::CreateDirectMessageChannel.call(
+        guardian: Guardian.new(sender),
+        params: {
+          target_usernames: [user.username],
+          upsert: true
+        }
+      ).channel
+    ::Chat::CreateMessage.call(
+      guardian: Guardian.new(sender),
+      params: {
+        chat_channel_id: channel.id,
+        message: "Accepted invitation!"
+      }
+    )
+
+    WhereIsMyFriendsPracticeInvitation.create!(
+      sender: user,
+      recipient: sender,
+      tag: interest,
+      interest_name: interest.name,
+      status: "accepted",
+      responded_at: 1.hour.ago,
+      chat_channel_id: channel.id
+    )
+
+    get "/where-is-my-friends/next-action.json"
+    expect(response.status).to eq(200)
+    expect(response.parsed_body.fetch("state")).to eq("continue_conversation")
+    expect(response.parsed_body.dig("primary_action", "url")).to eq(
+      "/chat/c/-/#{channel.id}"
+    )
+
+    ::Chat::CreateMessage.call(
+      guardian: Guardian.new(user),
+      params: {
+        chat_channel_id: channel.id,
+        message: "Hi back!"
+      }
+    )
+
+    get "/where-is-my-friends/next-action.json"
+    expect(response.parsed_body.fetch("state")).not_to eq(
+      "continue_conversation"
+    )
+  end
 end

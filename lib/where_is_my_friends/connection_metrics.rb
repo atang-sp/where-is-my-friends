@@ -46,7 +46,8 @@ module WhereIsMyFriends
         :recipient_id,
         :created_at,
         :responded_at,
-        :pm_topic_id
+        :pm_topic_id,
+        :chat_channel_id
       )
     end
 
@@ -149,7 +150,9 @@ module WhereIsMyFriends
 
     def reciprocal_metrics(invitations)
       accepted_with_pm =
-        invitations.select { |invitation| invitation.pm_topic_id.present? }
+        invitations.select do |invitation|
+          invitation.pm_topic_id.present? || invitation.chat_channel_id.present?
+        end
       accepted_without_pm = invitations - accepted_with_pm
       mature, in_progress =
         accepted_with_pm.partition do |invitation|
@@ -186,36 +189,78 @@ module WhereIsMyFriends
     end
 
     def sender_follow_up_invitation_ids(invitations)
-      mature_ids =
-        invitations.filter_map do |invitation|
-          if invitation.status == "accepted" &&
-               invitation.pm_topic_id.present? &&
-               invitation.responded_at.present? &&
-               invitation.responded_at <= @as_of - RESPONSE_WINDOW
-            invitation.id
-          end
+      mature_invitations =
+        invitations.select do |invitation|
+          invitation.status == "accepted" &&
+            (
+              invitation.pm_topic_id.present? ||
+                invitation.chat_channel_id.present?
+            ) && invitation.responded_at.present? &&
+            invitation.responded_at <= @as_of - RESPONSE_WINDOW
         end
-      return Set.new if mature_ids.empty?
+      return Set.new if mature_invitations.empty?
 
       invitation_table = WhereIsMyFriendsPracticeInvitation.table_name
-      Post
-        .joins(
-          "INNER JOIN #{invitation_table} ON " \
-            "#{invitation_table}.pm_topic_id = posts.topic_id"
-        )
-        .where(invitation_table => { id: mature_ids })
-        .where("posts.user_id = #{invitation_table}.sender_id")
-        .where(post_type: Post.types[:regular], deleted_at: nil, hidden: false)
-        .where("posts.post_number > 1")
-        .where("posts.created_at > #{invitation_table}.responded_at")
-        .where(
-          "posts.created_at <= #{invitation_table}.responded_at + " \
-            "INTERVAL '7 days'"
-        )
-        .where("posts.created_at <= ?", @as_of)
-        .distinct
-        .pluck(Arel.sql("#{invitation_table}.id"))
-        .to_set
+      pm_ids =
+        mature_invitations.filter_map do |invitation|
+          invitation.id if invitation.pm_topic_id.present?
+        end
+      pm_followed_up =
+        if pm_ids.empty?
+          []
+        else
+          Post
+            .joins(
+              "INNER JOIN #{invitation_table} ON " \
+                "#{invitation_table}.pm_topic_id = posts.topic_id"
+            )
+            .where(invitation_table => { id: pm_ids })
+            .where("posts.user_id = #{invitation_table}.sender_id")
+            .where(
+              post_type: Post.types[:regular],
+              deleted_at: nil,
+              hidden: false
+            )
+            .where("posts.post_number > 1")
+            .where("posts.created_at > #{invitation_table}.responded_at")
+            .where(
+              "posts.created_at <= #{invitation_table}.responded_at + " \
+                "INTERVAL '7 days'"
+            )
+            .where("posts.created_at <= ?", @as_of)
+            .distinct
+            .pluck(Arel.sql("#{invitation_table}.id"))
+        end
+
+      chat_ids =
+        mature_invitations.filter_map do |invitation|
+          invitation.id if invitation.chat_channel_id.present?
+        end
+      chat_followed_up =
+        if chat_ids.empty? || !defined?(::Chat::Message)
+          []
+        else
+          ::Chat::Message
+            .joins(
+              "INNER JOIN #{invitation_table} ON " \
+                "#{invitation_table}.chat_channel_id = chat_messages.chat_channel_id"
+            )
+            .where(invitation_table => { id: chat_ids })
+            .where("chat_messages.user_id = #{invitation_table}.sender_id")
+            .where(deleted_at: nil)
+            .where(
+              "chat_messages.created_at > #{invitation_table}.responded_at"
+            )
+            .where(
+              "chat_messages.created_at <= #{invitation_table}.responded_at + " \
+                "INTERVAL '7 days'"
+            )
+            .where("chat_messages.created_at <= ?", @as_of)
+            .distinct
+            .pluck(Arel.sql("#{invitation_table}.id"))
+        end
+
+      (pm_followed_up + chat_followed_up).to_set
     end
 
     def atomic_breakdown_limited?(*groups)

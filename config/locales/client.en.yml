@@ -94,6 +94,9 @@ en:
         profile_public: This card is visible to other forum members.
         profile_private: This card and badge are visible only to you.
         start_game: Start a Flying Chess game
+        empty_starter: Play an anonymous Flying Chess round and claim the First Takeoff
+          badge on your profile when finished.
+        sidebar_title: Flying Chess
         hide_profile: Hide achievement card
         show_profile: Show achievement card
       callout_title: Want to find spanking partners near you?
@@ -203,6 +206,11 @@ en:
       invalid_coordinates: Enter valid latitude and longitude values.
       confirm_selection: Use this map location
       new_member_badge: NEW
+      mutual_intent_filter: Match preference
+      mutual_intent_only: Mutual match only
+      mutual_intent_badge: Mutual Match
+      clear_filters: Clear filters
+      common_interests_label: Shared interests
       city_group_same: '%{city} city'
       city_group_nearby: '%{city} · about %{distance} km'
       city_group_counts: '%{active} active · %{joined} joined'
@@ -322,6 +330,9 @@ en:
         compact_description: Discover discussions, members, and interests worth joining.
         expand: Expand
         collapse: Collapse
+        quick_people: Meet people
+        quick_topics: Hot topics
+        same_city_badge: Same city · %{city}
         groups_label: Recommendation groups
         topics_group: Discussions %{count}
         people_group: Members %{count}
@@ -410,15 +421,28 @@ en:
         retry: Try again
         view_all: View all dynamics
         load_more_feed: Load more dynamics
+        my_dynamics: My dynamics
+        own_reaction_summary: '%{count} members have responded to this dynamic'
+        open_chat_nudge: Want to keep talking? Start a direct chat and say hi
+        quick_reply_cta: Reply
+        quick_reply_placeholder: Write a quick reply…
+        quick_reply_send: Send
+        quick_reply_sent: Reply posted.
+        quick_reply_error: Could not post your reply. Please try again.
       practice_invitations:
         eyebrow: 1-on-1 Scene Invitation
         form_title: Invite @%{username}
         one_to_one_notice: This invitation and any accepted personal message include
           only you and this member for privacy.
+        chat_dm_notice: Accepting opens an in-site Chat direct message channel limited
+          to just the two of you.
         interest: Shared interest
+        topic_label: Conversation starter
         proposed_time: Suggested time (optional)
         proposed_time_value: 'Suggested time: %{time}'
         note: Note (optional, 500 characters maximum)
+        note_placeholder: Share your availability, preferred pace, or what you'd
+          like to discuss…
         preset_message: Invite @%{username} to a one-to-one spanking scene or discussion
           about %{interest}.
         safety_section_title: Practice Safety & Boundaries Protocol
@@ -454,16 +478,23 @@ en:
         decline: Decline
         ignore: Ignore
         open_pm: Open private conversation
+        open_chat: Open Chat
+        withdraw: Withdraw
+        manage_sent: Manage sent invitations
+        done: Done
         accept_setting: Allow members with a shared interest to send me one-to-one
           practice invitations
         notification_title: New one-to-one practice invitation
         notification_message: sent a practice invitation
+        accepted_notification_message: accepted your practice invitation
         status:
           pending: Pending
           accepted: Accepted
           declined: Declined
           ignored: Ignored
           cancelled: Cancelled
+        errors:
+          unavailable: This member cannot receive an invitation right now.
       legacy_practice_bookmarks:
         eyebrow: Migration
         title: Review your previous practice interests
@@ -516,6 +547,7 @@ en:
         character_count: '%{count} / %{max}'
         cancel: Cancel
         endorse_count: '%{count} endorsed'
+        manage_mine: Manage my tags
         notification_title: You received an impression tag
         notification_message: proposed an impression tag
         errors:
@@ -529,6 +561,56 @@ en:
           local discovery!
         licensed_import_halted: licensed English imports need administrator attention
       admin:
+        growth:
+          title: Growth analytics
+          nav_description: Inspect local discovery, 1-on-1 invitations, dynamics,
+            and recommendation funnels
+          description: Aggregated local discovery, 1-on-1 practice invitations,
+            personal dynamics, recommendation funnel, and daily activity trends.
+            Small subgroups are masked automatically to protect member privacy.
+          window_label: Time window
+          days_option: Last %{days} days
+          privacy_notice: Some invitation subgroups fell below the privacy threshold
+            (%{threshold}) and are masked.
+          limited_value: Masked (< threshold)
+          daily_title: Daily trend
+          empty_daily: No daily trend records for this window yet.
+          sections:
+            local: Local Discovery Funnel
+            invitations: 1-on-1 Invitations (Native)
+            dynamics: Personal Dynamics
+            recommendations: Recommendations & Supply
+          metrics:
+            discoverable_users: Discoverable members
+            unique_visitors: Unique discovery visitors
+            setup_completion_rate: Setup completion rate
+            profile_conversion_rate: Profile view conversion
+            message_conversion_rate: Message / chat conversion
+            invitations_sent: Invitations sent
+            unique_senders: Unique senders
+            accepted_count: Accepted invitations
+            response_rate_7d: 7-day response rate
+            reciprocal_rate_7d: 7-day reciprocal chat rate
+            dynamics_created: Dynamics created
+            unique_dynamic_authors: Unique human authors
+            dynamic_reply_rate_7d: 7-day dynamic reply rate
+            homepage_dynamic_open_rate: Homepage dynamic open rate
+            publisher_return_rate_7d: Author 7-day return rate
+            onboarding_completion_rate: Interest onboarding rate
+            recommendation_expanded_users: Panel expanded users
+            recommendation_open_rate: Recommendation open rate
+            human_topics_created: Human topics created
+            topic_reply_rate_7d: 7-day human reply rate
+          columns:
+            date: Date
+            panel_expanded: Panel expanded
+            rec_exposed: Rec exposed
+            rec_openers: Rec opened
+            callout_viewers: Callout viewers
+            callout_openers: Callout opened
+            location_savers: Cities saved
+            public_topics: Public topics
+            topics_replied: Topics replied
         ai_providers:
           title: AI providers
           nav_description: Configure the translation model gateway

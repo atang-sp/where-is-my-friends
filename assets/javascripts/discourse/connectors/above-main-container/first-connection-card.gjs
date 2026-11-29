@@ -27,6 +27,11 @@ const ACTION_EVENTS = {
   recommendations: "first_connection_recommendations_opened",
 };
 const ACTION_STATES = new Set(Object.keys(ACTION_EVENTS));
+const TODO_STATES = new Set([
+  "incoming_invitation",
+  "continue_conversation",
+  "onboarding",
+]);
 
 function safeLocalUrl(url) {
   return (
@@ -70,10 +75,6 @@ export default class FirstConnectionCard extends Component {
     registerDestructor(this, () => {
       this.firstConnectionHomepage.release(this);
     });
-
-    if (this.status === "loading" && this.isHomeRoute) {
-      this.claimHomepage();
-    }
   }
 
   get isHomeRoute() {
@@ -124,7 +125,6 @@ export default class FirstConnectionCard extends Component {
       return;
     }
 
-    this.claimHomepage();
     this.loaded = true;
 
     try {
@@ -132,9 +132,20 @@ export default class FirstConnectionCard extends Component {
       if (payload?.state === "empty") {
         this.status = "empty";
         this.firstConnectionHomepage.release(this);
-      } else if (validActionPayload(payload)) {
+      } else if (
+        validActionPayload(payload) &&
+        TODO_STATES.has(payload.state)
+      ) {
         this.nextAction = payload;
         this.status = "ready";
+        if (payload.state === "onboarding") {
+          this.claimHomepage();
+        } else {
+          this.firstConnectionHomepage.release(this);
+        }
+      } else if (validActionPayload(payload)) {
+        this.status = "yielded";
+        this.firstConnectionHomepage.release(this);
       } else {
         this.status = "error";
         this.firstConnectionHomepage.release(this);
@@ -151,7 +162,9 @@ export default class FirstConnectionCard extends Component {
 
   @action
   recordView() {
-    this.claimHomepage();
+    if (this.nextAction?.state === "onboarding") {
+      this.claimHomepage();
+    }
     if (this.viewed) {
       return;
     }
@@ -202,7 +215,7 @@ export default class FirstConnectionCard extends Component {
         </section>
       {{else if this.isReady}}
         <section
-          class="first-connection-card"
+          class="first-connection-card first-connection-card--compact"
           data-state={{this.nextAction.state}}
           data-test-first-connection-card
           {{didInsert this.recordView}}

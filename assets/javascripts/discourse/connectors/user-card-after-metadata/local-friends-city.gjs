@@ -1,15 +1,24 @@
 import Component from "@glimmer/component";
+import { action } from "@ember/object";
 import { LinkTo } from "@ember/routing";
 import { service } from "@ember/service";
-import { or } from "discourse/truth-helpers";
+import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
+import PracticeInvitationModal from "discourse/plugins/where-is-my-friends/discourse/components/practice-invitation-modal";
+import UserTagChips from "discourse/plugins/where-is-my-friends/discourse/components/user-tag-chips";
 
 export default class LocalFriendsCity extends Component {
   static shouldRender(_args, { siteSettings }) {
     return siteSettings.where_is_my_friends_enabled;
   }
 
+  @service currentUser;
+  @service modal;
   @service siteSettings;
+
+  get username() {
+    return this.args.outletArgs?.user?.username;
+  }
 
   get city() {
     return this.args.outletArgs?.user?.where_is_my_friends_city;
@@ -28,15 +37,44 @@ export default class LocalFriendsCity extends Component {
     );
   }
 
-  get inviteHref() {
-    const username = this.args.outletArgs?.user?.username;
-    return `/where-is-my-friends/interests?invite_to=${encodeURIComponent(
-      username
-    )}`;
+  get userTags() {
+    return this.args.outletArgs?.user?.where_is_my_friends_user_tags ?? [];
+  }
+
+  get userTagsEnabled() {
+    return Boolean(
+      this.currentUser &&
+      this.siteSettings.where_is_my_friends_user_tags_enabled
+    );
+  }
+
+  get canShowInvite() {
+    return Boolean(
+      this.siteSettings.where_is_my_friends_practice_invitations_enabled &&
+      (this.invitationInterests.length > 0 ||
+        this.args.outletArgs?.user?.where_is_my_friends_can_invite)
+    );
+  }
+
+  get hasContent() {
+    return Boolean(
+      this.city ||
+      this.publicInterests.length ||
+      this.userTags.length ||
+      this.userTagsEnabled ||
+      this.canShowInvite
+    );
+  }
+
+  @action
+  openInviteModal() {
+    this.modal.show(PracticeInvitationModal, {
+      model: { username: this.username },
+    });
   }
 
   <template>
-    {{#if (or this.city this.publicInterests.length)}}
+    {{#if this.hasContent}}
       <div class="local-friends-city-badge">
         {{#if this.city}}
           <LinkTo
@@ -62,18 +100,15 @@ export default class LocalFriendsCity extends Component {
             {{/each}}
           </div>
         {{/if}}
-        {{#if
-          this.siteSettings.where_is_my_friends_practice_invitations_enabled
-        }}
-          {{#if this.invitationInterests.length}}
-            <a
-              href={{this.inviteHref}}
-              class="btn btn-primary btn-small local-friends-practice-invite"
-              data-test-card-practice-invite
-            >
-              {{i18n "where_is_my_friends.practice_invitations.invite"}}
-            </a>
-          {{/if}}
+        <UserTagChips @username={{this.username}} @tags={{this.userTags}} />
+        {{#if this.canShowInvite}}
+          <DButton
+            @action={{this.openInviteModal}}
+            @label="where_is_my_friends.practice_invitations.invite"
+            @icon="user-plus"
+            class="btn-primary btn-small local-friends-practice-invite"
+            data-test-card-practice-invite
+          />
         {{/if}}
       </div>
     {{/if}}

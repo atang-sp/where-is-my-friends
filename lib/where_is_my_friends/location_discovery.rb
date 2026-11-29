@@ -2,7 +2,21 @@
 
 module WhereIsMyFriends
   class LocationDiscovery
-    def initialize(user:, guardian:, origin:, raw_filters:, filterable_fields:)
+    IDENTITY_PAIR_MAP = {
+      "男主" => ["男", %w[主动 双]],
+      "男被" => ["男", %w[被动 双]],
+      "女主" => ["女", %w[主动 双]],
+      "女被" => ["女", %w[被动 双]]
+    }.freeze
+
+    def initialize(
+      user:,
+      guardian:,
+      origin:,
+      raw_filters:,
+      filterable_fields:,
+      mutual_only: false
+    )
       @user = user
       @guardian = guardian
       @member_selection =
@@ -10,6 +24,7 @@ module WhereIsMyFriends
       @origin = origin
       @raw_filters = raw_filters
       @filterable_fields = filterable_fields
+      @mutual_only = ActiveModel::Type::Boolean.new.cast(mutual_only)
     end
 
     def call
@@ -59,20 +74,24 @@ module WhereIsMyFriends
           .includes(user: %i[user_option user_profile user_stat])
           .joins(:user)
 
-      filters.each_with_index do |(key, value), index|
-        table_alias = "ucf_filter_#{index}"
+      fields = @filterable_fields
+      viewer_raw_cf =
+        load_custom_field_raw_values([@user.id], fields)[@user.id] || {}
+
+      filters.each do |key, values|
         locations =
-          locations.joins(
-            ActiveRecord::Base.sanitize_sql_array(
-              [
-                "INNER JOIN user_custom_fields #{table_alias} " +
-                  "ON #{table_alias}.user_id = user_locations.user_id " +
-                  "AND #{table_alias}.name = ? AND #{table_alias}.value = ?",
-                key,
-                value
-              ]
-            )
+          locations.where(
+            "EXISTS (SELECT 1 FROM user_custom_fields ucf_filter " \
+              "WHERE ucf_filter.user_id = user_locations.user_id " \
+              "AND ucf_filter.name = ? AND ucf_filter.value IN (?))",
+            key,
+            values
           )
+      end
+
+      if @mutual_only
+        locations = apply_mutual_intent_scope(locations, viewer_raw_cf, fields)
+        return [], [], false if locations.nil?
       end
 
       limit =
@@ -95,22 +114,49 @@ module WhereIsMyFriends
       locations = selection.items
       results_limited = selection.limited
 
-      fields = @filterable_fields
       user_ids = locations.map(&:user_id)
-      cf_map = load_custom_field_values(user_ids, fields)
+      cf_raw_map = load_custom_field_raw_values(user_ids, fields)
+      cf_raw_map[@user.id] = viewer_raw_cf
+      cf_map = format_custom_field_values(cf_raw_map, user_ids)
+
+      if @mutual_only
+        locations =
+          locations.select do |location|
+            mutual_intent_match?(
+              viewer_raw_cf,
+              cf_raw_map[location.user_id] || {}
+            )
+          end
+        user_ids = locations.map(&:user_id)
+      end
+
       level_map = load_community_levels(user_ids)
       role_map = load_interaction_roles(user_ids, cf_map)
+      public_interests_map = load_public_interests(user_ids)
+      invitation_map = load_invitation_availability(locations.map(&:user))
+      latest_dynamics_map = load_latest_dynamics(user_ids)
+      user_tags_map = load_user_tags(locations.map(&:user))
 
       users =
         locations.map do |location|
+          uid = location.user_id
+          invite_info = invitation_map[uid] || {}
           UserLocationSerializer.new(
             {
               user: location.user,
               location: location,
               origin: @origin,
-              custom_field_values: cf_map[location.user_id] || {},
-              community_level: level_map[location.user_id],
-              role_key: role_map[location.user_id]
+              custom_field_values: cf_map[uid] || {},
+              mutual_intent_match:
+                mutual_intent_match?(viewer_raw_cf, cf_raw_map[uid] || {}),
+              community_level: level_map[uid],
+              role_key: role_map[uid],
+              public_interests: public_interests_map[uid] || [],
+              invitation_interests: invite_info[:common_interests] || [],
+              can_invite: !!invite_info[:can_invite],
+              channel_mode: invite_info[:channel_mode],
+              latest_dynamic: latest_dynamics_map[uid],
+              user_tags: user_tags_map[uid] || []
             },
             root: false,
             scope: @guardian
@@ -184,14 +230,74 @@ module WhereIsMyFriends
       raw
         .to_unsafe_h
         .each_with_object({}) do |(key, value), result|
-          val = value.to_s.strip
-          next if val.blank?
+          allowed_options = allowed[key]
+          next unless allowed_options
 
-          result[key] = val if allowed[key]&.include?(val)
+          values =
+            Array(value)
+              .map { |entry| entry.to_s.strip }
+              .reject(&:blank?)
+              .select { |entry| allowed_options.include?(entry) }
+              .uniq
+          result[key] = values if values.any?
         end
     end
 
-    def load_custom_field_values(user_ids, fields)
+    def apply_mutual_intent_scope(locations, viewer_raw_cf, fields)
+      gender_field = fields.find { |f| f[:name] == "性别" }
+      role_field = fields.find { |f| f[:name] == "属性" }
+      want_field = fields.find { |f| f[:name] == "想认识" }
+      return nil unless gender_field && role_field && want_field
+
+      viewer_wants = Array(viewer_raw_cf["想认识"])
+      viewer_ids =
+        identities_for(
+          gender: Array(viewer_raw_cf["性别"]).first,
+          role: Array(viewer_raw_cf["属性"]).first
+        )
+      return nil if viewer_wants.empty? || viewer_ids.empty?
+
+      gender_roles = Hash.new { |h, k| h[k] = [] }
+      viewer_wants.each do |wanted|
+        pair = IDENTITY_PAIR_MAP[wanted]
+        next unless pair
+
+        gender_roles[pair[0]].concat(pair[1])
+      end
+      return nil if gender_roles.empty?
+
+      locations =
+        locations.where(
+          "EXISTS (SELECT 1 FROM user_custom_fields ucf_want " \
+            "WHERE ucf_want.user_id = user_locations.user_id " \
+            "AND ucf_want.name = ? AND ucf_want.value IN (?))",
+          want_field[:key],
+          viewer_ids
+        )
+
+      pair_clauses = []
+      pair_binds = []
+      gender_roles.each do |gender, roles|
+        pair_clauses << (
+          "(EXISTS (SELECT 1 FROM user_custom_fields ucf_g " \
+            "WHERE ucf_g.user_id = user_locations.user_id " \
+            "AND ucf_g.name = ? AND ucf_g.value = ?) " \
+            "AND EXISTS (SELECT 1 FROM user_custom_fields ucf_r " \
+            "WHERE ucf_r.user_id = user_locations.user_id " \
+            "AND ucf_r.name = ? AND ucf_r.value IN (?)))"
+        )
+        pair_binds.push(
+          gender_field[:key],
+          gender,
+          role_field[:key],
+          roles.uniq
+        )
+      end
+
+      locations.where(pair_clauses.join(" OR "), *pair_binds)
+    end
+
+    def load_custom_field_raw_values(user_ids, fields)
       return {} if fields.empty? || user_ids.empty?
 
       keys = fields.map { |field| field[:key] }
@@ -201,25 +307,153 @@ module WhereIsMyFriends
         end
 
       UserCustomField
-        .where(user_id: user_ids, name: keys)
+        .where(user_id: user_ids.uniq, name: keys)
         .pluck(:user_id, :name, :value)
         .group_by(&:first)
         .transform_values do |rows|
-          rows.each_with_object({}) do |(_user_id, key, value), values|
-            values[name_map[key]] = value if value.present?
+          rows.each_with_object(
+            Hash.new { |h, k| h[k] = [] }
+          ) do |(_uid, key, value), values|
+            values[name_map[key]] << value if value.present?
           end
         end
     end
 
+    def format_custom_field_values(raw_map, user_ids)
+      user_ids.each_with_object({}) do |uid, result|
+        entry = raw_map[uid]
+        result[uid] = if entry
+          entry.transform_values { |vals| vals.uniq.join("、") }
+        else
+          {}
+        end
+      end
+    end
+
+    def mutual_intent_match?(viewer_cf, candidate_cf)
+      viewer_wants = Array(viewer_cf["想认识"])
+      candidate_wants = Array(candidate_cf["想认识"])
+      return false if viewer_wants.empty? || candidate_wants.empty?
+
+      viewer_ids =
+        identities_for(
+          gender: Array(viewer_cf["性别"]).first,
+          role: Array(viewer_cf["属性"]).first
+        )
+      candidate_ids =
+        identities_for(
+          gender: Array(candidate_cf["性别"]).first,
+          role: Array(candidate_cf["属性"]).first
+        )
+      return false if viewer_ids.empty? || candidate_ids.empty?
+
+      (viewer_wants & candidate_ids).any? && (candidate_wants & viewer_ids).any?
+    end
+
+    def identities_for(gender:, role:)
+      return [] if %w[男 女].exclude?(gender)
+
+      case role
+      when "主动"
+        ["#{gender}主"]
+      when "被动"
+        ["#{gender}被"]
+      when "双"
+        ["#{gender}主", "#{gender}被"]
+      else
+        []
+      end
+    end
+
+    def load_public_interests(user_ids)
+      return {} if user_ids.empty?
+      unless SiteSetting.where_is_my_friends_interest_onboarding_enabled
+        return {}
+      end
+
+      profiles =
+        WhereIsMyFriendsInterestProfile
+          .where(
+            user_id: user_ids,
+            personalization_enabled: true,
+            show_interests_publicly: true
+          )
+          .where.not(completed_at: nil)
+          .includes(:interests)
+          .to_a
+      return {} if profiles.empty?
+
+      tag_ids = profiles.flat_map { |p| p.interests.map(&:tag_id) }.uniq
+      return {} if tag_ids.empty?
+
+      visible_tags =
+        DiscourseTagging
+          .visible_tags(@guardian)
+          .where(id: tag_ids)
+          .index_by(&:id)
+
+      profiles.each_with_object({}) do |profile, map|
+        map[profile.user_id] = profile.interests.filter_map do |interest|
+          tag = visible_tags[interest.tag_id]
+          { id: tag.id, name: tag.name } if tag
+        end
+      end
+    rescue StandardError
+      {}
+    end
+
+    def load_invitation_availability(users)
+      return {} if users.empty?
+      unless SiteSetting.where_is_my_friends_practice_invitations_enabled
+        return {}
+      end
+
+      PracticeInvitationEligibility.bulk_availability(
+        sender: @user,
+        recipients: users
+      )
+    rescue StandardError
+      {}
+    end
+
+    def load_latest_dynamics(user_ids)
+      return {} if user_ids.empty?
+      return {} unless SiteSetting.where_is_my_friends_dynamics_enabled
+      unless SiteSetting.where_is_my_friends_dynamics_member_preview_enabled
+        return {}
+      end
+
+      DynamicFeed.new(viewer: @user, guardian: @guardian).latest_by_user_ids(
+        user_ids
+      )
+    rescue Discourse::NotFound, StandardError
+      {}
+    end
+
+    def load_user_tags(users)
+      return {} if users.empty? || !UserTagVisibility.feature_enabled?
+
+      UserTagVisibility.bulk_public_tags_for(users, viewer: @user)
+    rescue StandardError
+      {}
+    end
+
     def load_community_levels(user_ids)
       return {} if user_ids.empty?
-      return {} unless defined?(::DiscourseCommunityLevels::GamificationScoreProvider) &&
-                       defined?(::DiscourseCommunityLevels::SerializerHelpers) &&
-                       DiscourseCommunityLevels::SerializerHelpers.enabled?
+      unless defined?(::DiscourseCommunityLevels::GamificationScoreProvider) &&
+               defined?(::DiscourseCommunityLevels::SerializerHelpers) &&
+               DiscourseCommunityLevels::SerializerHelpers.enabled?
+        return {}
+      end
 
-      scores = DiscourseCommunityLevels::GamificationScoreProvider.scores_for(user_ids)
+      scores =
+        DiscourseCommunityLevels::GamificationScoreProvider.scores_for(user_ids)
       user_ids.each_with_object({}) do |uid, map|
-        map[uid] = DiscourseCommunityLevels::SerializerHelpers.public_level_payload(scores[uid].to_i)
+        map[
+          uid
+        ] = DiscourseCommunityLevels::SerializerHelpers.public_level_payload(
+          scores[uid].to_i
+        )
       end
     rescue StandardError
       {}
@@ -230,16 +464,19 @@ module WhereIsMyFriends
 
       role_map = {}
 
-      # 1. First check custom fields map
       user_ids.each do |uid|
         cfs = cf_map[uid]
         if cfs.is_a?(Hash)
-          val = cfs.values.find { |v| UserLocationSerializer.map_role_value(v).present? }
-          role_map[uid] = UserLocationSerializer.map_role_value(val) if val.present?
+          val =
+            cfs.values.find do |v|
+              UserLocationSerializer.map_role_value(v).present?
+            end
+          role_map[uid] = UserLocationSerializer.map_role_value(
+            val
+          ) if val.present?
         end
       end
 
-      # 2. For remaining users, query interests
       missing_ids = user_ids.reject { |uid| role_map[uid].present? }
       if missing_ids.any? && defined?(WhereIsMyFriendsUserInterest)
         WhereIsMyFriendsUserInterest

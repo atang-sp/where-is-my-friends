@@ -15,6 +15,11 @@ export default {
       api.setAdminPluginIcon(PLUGIN_ID, "user-group");
       api.addAdminPluginConfigurationNav(PLUGIN_ID, [
         {
+          label: "where_is_my_friends.admin.growth.title",
+          route: "adminPlugins.show.where-is-my-friends-growth",
+          description: "where_is_my_friends.admin.growth.nav_description",
+        },
+        {
           label: "where_is_my_friends.admin.ai_providers.title",
           route: "adminPlugins.show.where-is-my-friends-ai-providers",
           description: "where_is_my_friends.admin.ai_providers.nav_description",

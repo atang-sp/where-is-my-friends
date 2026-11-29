@@ -1349,4 +1349,45 @@ RSpec.describe WhereIsMyFriends::RecommendationsController do
       authors.first.id
     )
   end
+
+  it "attaches viewer-aware city, same_city, and invitation availability on recommended users" do
+    UserLocation.upsert_city_location(user.id, city: "上海")
+
+    same_city_member =
+      Fabricate(:user, username: "shanghai_pal", last_seen_at: 1.day.ago)
+    same_city_member.change_trust_level!(TrustLevel[1])
+    same_city_profile =
+      WhereIsMyFriendsInterestProfile.create!(
+        user: same_city_member,
+        purpose: "share",
+        personalization_enabled: true,
+        recommendable: true,
+        completed_at: Time.current
+      )
+    same_city_profile.interests.create!(tag: ruby_tag, position: 0)
+    UserLocation.upsert_city_location(same_city_member.id, city: "上海")
+    topic =
+      Fabricate(
+        :topic,
+        user: same_city_member,
+        title: "Shanghai Meetup",
+        tags: [ruby_tag]
+      )
+    Fabricate(:post, topic: topic, user: same_city_member)
+
+    put "/where-is-my-friends/recommendations/profile.json",
+        params: {
+          interest_ids: [ruby_tag.id, design_tag.id, community_tag.id],
+          purpose: "learn"
+        }
+
+    entry =
+      response
+        .parsed_body
+        .fetch("recommended_users")
+        .find { |item| item["id"] == same_city_member.id }
+    expect(entry).to include("city" => "上海", "same_city" => true)
+    expect(entry).to have_key("can_invite")
+    expect(entry).to have_key("channel_mode")
+  end
 end

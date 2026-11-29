@@ -34,6 +34,8 @@ export default class LocationDiscoveryWorkflow {
   @tracked expandedRadiusKm = null;
   @tracked autoCity = null;
   @tracked activeFilters = {};
+  @tracked mutualOnly = false;
+  @tracked highlightUsername = null;
   @tracked networkPreview = null;
   @tracked previewLoading = false;
   @tracked selectedPreviewRadius = null;
@@ -67,6 +69,10 @@ export default class LocationDiscoveryWorkflow {
     const autoCity =
       this.router?.currentRoute?.queryParams?.auto_city ??
       new URLSearchParams(this.currentLocation.search).get("auto_city");
+    this.highlightUsername =
+      this.router?.currentRoute?.queryParams?.highlight ??
+      new URLSearchParams(this.currentLocation.search).get("highlight") ??
+      null;
     this.city =
       this.model.location?.city ??
       autoCity ??
@@ -169,6 +175,8 @@ export default class LocationDiscoveryWorkflow {
         filterGroups: this.filterGroups,
         hasActiveFilters: this.hasActiveFilters,
         hasFilterableFields: this.hasFilterableFields,
+        hasMutualIntentCandidates: this.hasMutualIntentCandidates,
+        mutualOnly: this.mutualOnly,
         memberFilter: this.memberFilter,
         showMemberFilter: this.showMemberFilter,
       },
@@ -260,6 +268,10 @@ export default class LocationDiscoveryWorkflow {
 
         return {
           ...user,
+          is_highlighted:
+            Boolean(this.highlightUsername) &&
+            user.username?.toLowerCase() ===
+              this.highlightUsername.toLowerCase(),
           distance_label:
             (user.distance_band ?? "same_city") === "same_city"
               ? null
@@ -371,25 +383,48 @@ export default class LocationDiscoveryWorkflow {
   }
 
   get hasActiveFilters() {
-    return Object.keys(this.activeFilters).length > 0;
+    return (
+      Object.values(this.activeFilters).some((val) =>
+        Array.isArray(val) ? val.length > 0 : Boolean(val)
+      ) || this.mutualOnly
+    );
+  }
+
+  get hasMutualIntentCandidates() {
+    return (
+      this.mutualOnly ||
+      this.filterableFields.some((field) => field.name === "想认识") ||
+      this.availableUsers.some((user) => user.mutual_intent_match)
+    );
   }
 
   get filterGroups() {
-    return this.filterableFields.map((field) => ({
-      ...field,
-      buttons: [
-        {
-          value: null,
-          label: i18n("where_is_my_friends.filter_all"),
-          selected: !this.activeFilters[field.key],
-        },
-        ...field.options.map((option) => ({
-          value: option,
-          label: option,
-          selected: this.activeFilters[field.key] === option,
-        })),
-      ],
-    }));
+    return this.filterableFields.map((field) => {
+      const current = this.activeFilters[field.key];
+      const isMultiselect = field.field_type === "multiselect";
+      const hasValue = isMultiselect
+        ? Array.isArray(current) && current.length > 0
+        : Boolean(current);
+
+      return {
+        ...field,
+        isMultiselect,
+        buttons: [
+          {
+            value: null,
+            label: i18n("where_is_my_friends.filter_all"),
+            selected: !hasValue,
+          },
+          ...field.options.map((option) => ({
+            value: option,
+            label: option,
+            selected: isMultiselect
+              ? Array.isArray(current) && current.includes(option)
+              : current === option,
+          })),
+        ],
+      };
+    });
   }
 
   get participantProof() {
@@ -588,9 +623,37 @@ export default class LocationDiscoveryWorkflow {
 
   @action
   async selectFilter(fieldKey, value) {
+    if (fieldKey === "__reset") {
+      this.activeFilters = {};
+      this.mutualOnly = false;
+      await this.loadResults();
+      return;
+    }
+
+    if (fieldKey === "__mutual_only") {
+      this.mutualOnly = Boolean(value);
+      await this.loadResults();
+      return;
+    }
+
+    const field = this.filterableFields.find((item) => item.key === fieldKey);
+    const isMultiselect = field?.field_type === "multiselect";
     const newFilters = { ...this.activeFilters };
+
     if (value === null) {
       delete newFilters[fieldKey];
+    } else if (isMultiselect) {
+      const current = Array.isArray(newFilters[fieldKey])
+        ? newFilters[fieldKey]
+        : [];
+      const nextValues = current.includes(value)
+        ? current.filter((item) => item !== value)
+        : [...current, value];
+      if (nextValues.length > 0) {
+        newFilters[fieldKey] = nextValues;
+      } else {
+        delete newFilters[fieldKey];
+      }
     } else {
       newFilters[fieldKey] = value;
     }
@@ -644,7 +707,16 @@ export default class LocationDiscoveryWorkflow {
     try {
       const data = {};
       for (const [key, value] of Object.entries(this.activeFilters)) {
-        data[`filters[${key}]`] = value;
+        if (Array.isArray(value)) {
+          if (value.length > 0) {
+            data[`filters[${key}]`] = value;
+          }
+        } else if (value !== null && value !== undefined) {
+          data[`filters[${key}]`] = value;
+        }
+      }
+      if (this.mutualOnly) {
+        data.mutual_only = true;
       }
       const response = await this.transport(
         "/where-is-my-friends/locations/nearby.json",
@@ -791,6 +863,7 @@ export default class LocationDiscoveryWorkflow {
     this.cityGroups = [];
     this.memberFilter = "";
     this.activeFilters = {};
+    this.mutualOnly = false;
     this.gpsFallback = false;
   }
 
@@ -816,6 +889,7 @@ export default class LocationDiscoveryWorkflow {
       this.discoveryState = "setup";
       this.memberFilter = "";
       this.activeFilters = {};
+      this.mutualOnly = false;
     } catch (error) {
       this.error = this.errorMessage(error);
     } finally {

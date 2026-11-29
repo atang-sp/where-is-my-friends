@@ -83,7 +83,13 @@ module WhereIsMyFriends
           viewer_replied = context ? context.viewer_replied?(topic) : false
           author_active = context ? context.author_active?(topic) : false
           candidate_source =
-            context ? context.topic_candidate_source(topic, matches) : "interest"
+            (
+              if context
+                context.topic_candidate_source(topic, matches)
+              else
+                "interest"
+              end
+            )
 
           payload.merge!(
             participation_state: participation_state,
@@ -108,6 +114,10 @@ module WhereIsMyFriends
         rank:,
         latest_dynamic: nil,
         invitation_tags: nil,
+        can_invite: nil,
+        channel_mode: nil,
+        city: nil,
+        same_city: false,
         user_tags: nil,
         include_optional_details: true
       )
@@ -142,18 +152,34 @@ module WhereIsMyFriends
           user_tags ||
             UserTagVisibility.public_tags_for(candidate, viewer: @user)
 
+        effective_can_invite =
+          if !can_invite.nil?
+            can_invite
+          elsif include_optional_details
+            PracticeInvitationEligibility.new(
+              sender: @user,
+              recipient: candidate
+            ).can_invite?
+          else
+            false
+          end
+
         payload = {
           id: candidate.id,
           username: candidate.username,
           name: candidate.name,
           avatar_template: candidate.avatar_template,
           profile_url: "/u/#{candidate.username}",
+          city: city,
+          same_city: !!same_city,
           invite_url:
             (
-              if effective_invitation_tags.present?
+              if effective_can_invite
                 "/where-is-my-friends/interests?invite_to=#{candidate.username}"
               end
             ),
+          can_invite: effective_can_invite,
+          channel_mode: channel_mode,
           candidate_source: candidate_source,
           rank: rank,
           rank_bucket: rank_bucket(rank),

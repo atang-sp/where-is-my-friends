@@ -55,4 +55,26 @@ RSpec.describe WhereIsMyFriends::MemberJoinedNotifier do
       described_class.notify!(joiner: joiner, city: "上海", city_key: "上海")
     }.not_to change { recipient.notifications.count }
   end
+
+  it "skips dormant recipients and links highlighted joiners directly" do
+    dormant =
+      Fabricate(:user, last_seen_at: 90.days.ago, created_at: 120.days.ago)
+    UserLocation.upsert_city_location(dormant.id, city: "上海")
+    recipient.update!(last_seen_at: 5.days.ago)
+
+    expect {
+      described_class.notify!(joiner: joiner, city: "上海", city_key: "上海")
+    }.not_to change { dormant.notifications.count }
+
+    notification =
+      recipient
+        .notifications
+        .where(notification_type: Notification.types[:custom])
+        .order(id: :desc)
+        .first
+    data = JSON.parse(notification.data)
+    expect(data.fetch("action_url")).to eq(
+      "/where-is-my-friends?notification=same_city_join&highlight=#{CGI.escape(joiner.username)}"
+    )
+  end
 end

@@ -24,34 +24,53 @@ module WhereIsMyFriends
             .pluck(:topic_id, :kind)
             .to_h
         blocked_ids = blocked_author_ids_for(topics)
+        own_topic_ids =
+          topics.select { |topic| topic.user_id == @viewer.id }.map(&:id)
+        own_reaction_counts =
+          if own_topic_ids.any?
+            WhereIsMyFriendsDynamicReaction
+              .where(topic_id: own_topic_ids)
+              .group(:topic_id)
+              .count
+          else
+            {}
+          end
 
         topics.map do |topic|
           can_react =
-            topic.user_id != @viewer.id &&
-              !@viewer.silenced? &&
+            topic.user_id != @viewer.id && !@viewer.silenced? &&
               !blocked_ids.include?(topic.user_id)
           serialize(
             topic,
             can_react: can_react,
-            reaction_kind: can_react ? reactions[topic.id] : nil
+            reaction_kind: can_react ? reactions[topic.id] : nil,
+            own_reaction_count:
+              (
+                if topic.user_id == @viewer.id
+                  own_reaction_counts[topic.id].to_i
+                else
+                  nil
+                end
+              )
           )
         end
       end
 
       private
 
-      def serialize(topic, can_react:, reaction_kind:)
+      def serialize(topic, can_react:, reaction_kind:, own_reaction_count: nil)
         post = topic.first_post
         author = {
           id: topic.user.id,
           username: topic.user.username,
           avatar_template: topic.user.avatar_template,
           profile_url: "/u/#{topic.user.username}",
-          dynamics_url: "/u/#{CGI.escape(topic.user.username)}/activity/dynamics"
+          dynamics_url:
+            "/u/#{CGI.escape(topic.user.username)}/activity/dynamics"
         }
         author[:name] = topic.user.name if SiteSetting.enable_names
 
-        {
+        payload = {
           id: topic.id,
           url: "/t/#{topic.slug}/#{topic.id}",
           author: author,
@@ -62,6 +81,10 @@ module WhereIsMyFriends
           can_react: can_react,
           reaction: reaction_kind
         }
+        if own_reaction_count && own_reaction_count.positive?
+          payload[:own_reaction_count] = own_reaction_count
+        end
+        payload
       end
 
       # Returns a Set of user ids whose dynamics the viewer cannot react to

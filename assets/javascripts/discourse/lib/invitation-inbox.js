@@ -19,6 +19,7 @@ export default class InvitationInbox {
   @tracked legacyPracticeBookmarks = [];
   @tracked invitationTarget = null;
   @tracked invitationInterestId = null;
+  @tracked invitationStarterKey = null;
   @tracked invitationProposedAt = "";
   @tracked invitationNote = "";
   @tracked invitationSafetyItems = [...DEFAULT_SAFETY_ITEMS];
@@ -66,12 +67,24 @@ export default class InvitationInbox {
   }
 
   get invitationInterests() {
-    return this.invitationTarget?.invitation_interests ?? [];
+    const interests = this.invitationTarget?.invitation_interests ?? [];
+    if (interests.length > 0) {
+      return interests;
+    }
+
+    return (this.invitationTarget?.starter_topics ?? []).map((starter) => ({
+      id: `starter:${starter.key}`,
+      name: starter.name,
+      starterKey: starter.key,
+    }));
   }
 
   get selectedInvitationInterest() {
     return this.invitationInterests.find(
-      (interest) => interest.id === this.invitationInterestId
+      (interest) =>
+        String(interest.id) === String(this.invitationInterestId) ||
+        (this.invitationStarterKey &&
+          interest.starterKey === this.invitationStarterKey)
     );
   }
 
@@ -104,12 +117,19 @@ export default class InvitationInbox {
   @action
   openInvitation(user) {
     const interests = user.invitation_interests ?? [];
-    if (interests.length === 0) {
+    const starters = user.starter_topics ?? [];
+    if (interests.length === 0 && starters.length === 0) {
       return;
     }
 
     this.invitationTarget = user;
-    this.invitationInterestId = interests[0].id;
+    if (interests.length > 0) {
+      this.invitationInterestId = interests[0].id;
+      this.invitationStarterKey = null;
+    } else {
+      this.invitationInterestId = `starter:${starters[0].key}`;
+      this.invitationStarterKey = starters[0].key;
+    }
     this.invitationProposedAt = "";
     this.invitationNote = "";
     this.invitationSafetyItems = [...DEFAULT_SAFETY_ITEMS];
@@ -121,6 +141,7 @@ export default class InvitationInbox {
   closeInvitation() {
     this.invitationTarget = null;
     this.invitationInterestId = null;
+    this.invitationStarterKey = null;
     this.invitationProposedAt = "";
     this.invitationNote = "";
     this.invitationSafetyItems = [...DEFAULT_SAFETY_ITEMS];
@@ -129,7 +150,14 @@ export default class InvitationInbox {
   @action
   changeDraft(patch) {
     if (Object.hasOwn(patch, "interestId")) {
-      this.invitationInterestId = Number(patch.interestId);
+      const value = String(patch.interestId);
+      if (value.startsWith("starter:")) {
+        this.invitationInterestId = value;
+        this.invitationStarterKey = value.slice(8);
+      } else {
+        this.invitationInterestId = Number(value);
+        this.invitationStarterKey = null;
+      }
     }
     if (Object.hasOwn(patch, "proposedAt")) {
       this.invitationProposedAt = patch.proposedAt;
@@ -144,26 +172,36 @@ export default class InvitationInbox {
 
   @action
   async sendInvitation() {
-    if (this.loading || !this.invitationTarget || !this.invitationInterestId) {
+    if (
+      this.loading ||
+      !this.invitationTarget ||
+      (!this.invitationInterestId && !this.invitationStarterKey)
+    ) {
       return;
     }
 
     this.loading = true;
     this.error = null;
+    const data = {
+      recipient_id: this.invitationTarget.id,
+      proposed_at: this.invitationProposedAt
+        ? new Date(this.invitationProposedAt).toISOString()
+        : null,
+      note: this.invitationNote,
+      safety_items: this.invitationSafetyItems,
+    };
+    if (this.invitationStarterKey) {
+      data.starter_key = this.invitationStarterKey;
+    } else {
+      data.tag_id = this.invitationInterestId;
+    }
+
     try {
       const response = await this.transport(
         "/where-is-my-friends/practice-invitations.json",
         {
           type: "POST",
-          data: {
-            recipient_id: this.invitationTarget.id,
-            tag_id: this.invitationInterestId,
-            proposed_at: this.invitationProposedAt
-              ? new Date(this.invitationProposedAt).toISOString()
-              : null,
-            note: this.invitationNote,
-            safety_items: this.invitationSafetyItems,
-          },
+          data,
         }
       );
       this.outgoingInvitations = [
@@ -192,9 +230,15 @@ export default class InvitationInbox {
         `/where-is-my-friends/practice-invitations/${invitation.id}/${responseName}.json`,
         { type: "PUT" }
       );
-      this.incomingInvitations = this.incomingInvitations.map((entry) =>
-        entry.id === invitation.id ? response.invitation : entry
-      );
+      if (responseName === "cancel") {
+        this.outgoingInvitations = this.outgoingInvitations.map((entry) =>
+          entry.id === invitation.id ? response.invitation : entry
+        );
+      } else {
+        this.incomingInvitations = this.incomingInvitations.map((entry) =>
+          entry.id === invitation.id ? response.invitation : entry
+        );
+      }
     } catch (error) {
       this.error = this.errorMessage(error);
     } finally {
@@ -268,6 +312,7 @@ export default class InvitationInbox {
           username: response.username,
           name: response.name,
           invitation_interests: response.interests,
+          starter_topics: response.starter_topics,
         });
       }
     } catch {

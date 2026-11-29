@@ -43,7 +43,8 @@ module WhereIsMyFriends
                  guardian: guardian,
                  origin: current_location,
                  raw_filters: params[:filters],
-                 filterable_fields: FilterableFields.resolve
+                 filterable_fields: FilterableFields.resolve,
+                 mutual_only: params[:mutual_only]
                ).call
     end
 

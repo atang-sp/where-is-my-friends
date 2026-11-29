@@ -37,6 +37,18 @@ module("Unit | Local Friends custom action notification renderer", function () {
     assert.strictEqual(renderer.linkHref, "/t/a-dynamic/42");
   });
 
+  test("opens the conversation for accepted invitation notifications", function (assert) {
+    const renderer = new Renderer({
+      data: {
+        message:
+          "where_is_my_friends.practice_invitations.accepted_notification_message",
+        action_url: "/chat/c/-/77",
+      },
+    });
+
+    assert.strictEqual(renderer.linkHref, "/chat/c/-/77");
+  });
+
   test("keeps the legacy matching action URL during the overlap release", function (assert) {
     const renderer = new Renderer({
       data: {

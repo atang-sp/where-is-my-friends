@@ -2,10 +2,63 @@ import Component from "@glimmer/component";
 import { fn } from "@ember/helper";
 import { on } from "@ember/modifier";
 import { action } from "@ember/object";
+import { not } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
 import CommunityMemberCard from "./community-member-card";
 import LocalTopicsPanel from "./local-topics-panel";
+
+const AttributeFilters = <template>
+  <div
+    class="where-is-my-friends__attribute-filters"
+    data-test-attribute-filters
+  >
+    {{#each @discovery.filterGroups as |group|}}
+      <div
+        class="where-is-my-friends__filter-group"
+        data-test-filter-group={{group.key}}
+      >
+        <span class="where-is-my-friends__filter-label">{{group.name}}</span>
+        <div
+          class="where-is-my-friends__filter-options"
+          role="group"
+          aria-label={{group.name}}
+        >
+          {{#each group.buttons as |btn|}}
+            <DButton
+              @action={{fn @onChangeFilter group.key btn.value}}
+              @translatedLabel={{btn.label}}
+              @disabled={{@loading}}
+              class={{if btn.selected "btn-primary" "btn-flat"}}
+              data-test-filter-option={{if btn.value btn.value "all"}}
+            />
+          {{/each}}
+        </div>
+      </div>
+    {{/each}}
+    {{#if @discovery.hasMutualIntentCandidates}}
+      <div class="where-is-my-friends__filter-group">
+        <span class="where-is-my-friends__filter-label">{{i18n
+            "where_is_my_friends.mutual_intent_filter"
+          }}</span>
+        <div class="where-is-my-friends__filter-options">
+          <DButton
+            @action={{fn
+              @onChangeFilter
+              "__mutual_only"
+              (not @discovery.mutualOnly)
+            }}
+            @label="where_is_my_friends.mutual_intent_only"
+            @icon="sparkles"
+            @disabled={{@loading}}
+            class={{if @discovery.mutualOnly "btn-primary" "btn-flat"}}
+            data-test-mutual-intent-filter
+          />
+        </div>
+      </div>
+    {{/if}}
+  </div>
+</template>;
 
 export default class WhereIsMyFriendsResultsPanel extends Component {
   @action
@@ -109,36 +162,11 @@ export default class WhereIsMyFriendsResultsPanel extends Component {
           <h2 data-test-results-summary>{{@state.status.summary}}</h2>
         </div>
         {{#if @state.discovery.hasFilterableFields}}
-          <div
-            class="where-is-my-friends__attribute-filters"
-            data-test-attribute-filters
-          >
-            {{#each @state.discovery.filterGroups as |group|}}
-              <div
-                class="where-is-my-friends__filter-group"
-                data-test-filter-group={{group.key}}
-              >
-                <span
-                  class="where-is-my-friends__filter-label"
-                >{{group.name}}</span>
-                <div
-                  class="where-is-my-friends__filter-options"
-                  role="group"
-                  aria-label={{group.name}}
-                >
-                  {{#each group.buttons as |btn|}}
-                    <DButton
-                      @action={{fn @on.changeFilter group.key btn.value}}
-                      @translatedLabel={{btn.label}}
-                      @disabled={{@state.status.loading}}
-                      class={{if btn.selected "btn-primary" "btn-flat"}}
-                      data-test-filter-option={{if btn.value btn.value "all"}}
-                    />
-                  {{/each}}
-                </div>
-              </div>
-            {{/each}}
-          </div>
+          <AttributeFilters
+            @discovery={{@state.discovery}}
+            @loading={{@state.status.loading}}
+            @onChangeFilter={{@on.changeFilter}}
+          />
         {{/if}}
         {{#if @state.discovery.showMemberFilter}}
           <label class="where-is-my-friends__filter">
@@ -188,11 +216,26 @@ export default class WhereIsMyFriendsResultsPanel extends Component {
         <p>{{i18n "where_is_my_friends.results_limited"}}</p>
       </section>
     {{else if @state.status.isEmpty}}
+      {{#if @state.discovery.hasFilterableFields}}
+        {{#if @state.discovery.hasActiveFilters}}
+          <AttributeFilters
+            @discovery={{@state.discovery}}
+            @loading={{@state.status.loading}}
+            @onChangeFilter={{@on.changeFilter}}
+          />
+        {{/if}}
+      {{/if}}
       <section class="where-is-my-friends__empty" data-test-empty-state>
         {{#if @state.discovery.hasActiveFilters}}
-          <p class="alert alert-info" data-test-filter-empty-hint>{{i18n
-              "where_is_my_friends.no_results_with_filters"
-            }}</p>
+          <div class="alert alert-info" data-test-filter-empty-hint>
+            <span>{{i18n "where_is_my_friends.no_results_with_filters"}}</span>
+            <DButton
+              @action={{fn @on.changeFilter "__reset" null}}
+              @label="where_is_my_friends.clear_filters"
+              class="btn-default btn-small"
+              data-test-clear-filters
+            />
+          </div>
         {{/if}}
         <h2>{{i18n
             "where_is_my_friends.empty_title"

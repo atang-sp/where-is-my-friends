@@ -6,6 +6,7 @@ import { ajax } from "discourse/lib/ajax";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
 import PersonalDynamicsCard from "discourse/plugins/where-is-my-friends/discourse/components/personal-dynamics-card";
+import PersonalDynamicsComposer from "discourse/plugins/where-is-my-friends/discourse/components/personal-dynamics-composer";
 
 export default class PersonalDynamicsFeedPage extends Component {
   @service currentUser;
@@ -16,6 +17,7 @@ export default class PersonalDynamicsFeedPage extends Component {
   @tracked loading = true;
   @tracked loadingMore = false;
   @tracked error = null;
+  @tracked composing = false;
 
   constructor(owner, args) {
     super(owner, args);
@@ -24,6 +26,20 @@ export default class PersonalDynamicsFeedPage extends Component {
 
   get ownDynamicsUrl() {
     return `/u/${this.currentUser.username}/activity/dynamics`;
+  }
+
+  @action
+  toggleCompose() {
+    this.composing = !this.composing;
+  }
+
+  @action
+  onPublished(dynamic) {
+    this.dynamics = [
+      dynamic,
+      ...this.dynamics.filter((item) => item.id !== dynamic.id),
+    ];
+    this.composing = false;
   }
 
   @action
@@ -83,13 +99,26 @@ export default class PersonalDynamicsFeedPage extends Component {
         <h1>{{i18n "where_is_my_friends.dynamics.feed_title"}}</h1>
         <p>{{i18n "where_is_my_friends.dynamics.feed_description"}}</p>
         <div class="personal-dynamics__feed-actions">
-          <a
-            class="btn btn-primary"
-            href={{this.ownDynamicsUrl}}
+          <DButton
+            @action={{this.toggleCompose}}
+            @label="where_is_my_friends.dynamics.publish"
+            @icon="paper-plane"
+            class="btn-primary"
             data-test-personal-dynamics-feed-publish
-          >{{i18n "where_is_my_friends.dynamics.publish"}}</a>
+          />
+          <a class="btn btn-default" href={{this.ownDynamicsUrl}}>{{i18n
+              "where_is_my_friends.dynamics.my_dynamics"
+            }}</a>
         </div>
       </header>
+
+      {{#if this.composing}}
+        <PersonalDynamicsComposer
+          @compact={{true}}
+          @onPublished={{this.onPublished}}
+          @onCancel={{this.toggleCompose}}
+        />
+      {{/if}}
 
       {{#if this.loading}}
         <p role="status" data-test-personal-dynamics-feed-loading>{{i18n

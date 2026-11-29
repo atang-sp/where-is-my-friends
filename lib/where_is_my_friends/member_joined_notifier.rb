@@ -5,6 +5,7 @@ module WhereIsMyFriends
     MESSAGE_KEY = "where_is_my_friends.notification.member_joined"
     TITLE_KEY = "where_is_my_friends.notification.title"
     DAILY_LIMIT = 3
+    ACTIVE_RECIPIENT_WINDOW = 60.days
 
     def self.notify!(joiner:, city:, city_key:)
       new(joiner: joiner, city: city, city_key: city_key).notify!
@@ -35,6 +36,11 @@ module WhereIsMyFriends
               .select(:user_id)
         )
         .where.not(users: { id: @joiner.id })
+        .where(
+          "users.last_seen_at >= :cutoff OR " \
+            "(users.last_seen_at IS NULL AND users.created_at >= :cutoff)",
+          cutoff: ACTIVE_RECIPIENT_WINDOW.ago
+        )
         .where(user_options: { where_is_my_friends_notify_city: true })
     end
 
@@ -56,6 +62,8 @@ module WhereIsMyFriends
               locale: user.effective_locale
             ),
           city: @city,
+          action_url:
+            "/where-is-my-friends?notification=same_city_join&highlight=#{CGI.escape(@joiner.username)}",
           where_is_my_friends: true,
           notification_source: "same_city_join"
         }.to_json

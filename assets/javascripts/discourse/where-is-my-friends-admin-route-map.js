@@ -3,6 +3,9 @@ export default {
   path: "/plugins",
 
   map() {
+    this.route("where-is-my-friends-growth", {
+      path: "growth",
+    });
     this.route("where-is-my-friends-ai-providers", {
       path: "ai-providers",
     });

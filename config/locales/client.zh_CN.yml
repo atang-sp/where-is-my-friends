@@ -76,6 +76,8 @@ zh_CN:
         profile_public: 这张卡片当前对其他论坛成员可见。
         profile_private: 这张卡片和徽章当前只对你可见。
         start_game: 开始一局飞行棋
+        empty_starter: 玩一局匿名飞行棋，终局可认领「初次起飞」徽章并展示到个人资料页。
+        sidebar_title: 飞行棋
         hide_profile: 隐藏成就卡片
         show_profile: 公开成就卡片
       callout_title: 想找同城玩伴？
@@ -170,6 +172,11 @@ zh_CN:
       invalid_coordinates: 请输入有效的经纬度。
       confirm_selection: 使用这个地图位置
       new_member_badge: 新
+      mutual_intent_filter: 匹配倾向
+      mutual_intent_only: 只看双向合拍
+      mutual_intent_badge: 双向合拍
+      clear_filters: 清除筛选
+      common_interests_label: 共同兴趣
       city_group_same: '%{city}同城'
       city_group_nearby: '%{city} · 约 %{distance} 公里'
       city_group_counts: 活跃 %{active} 人 · 累计加入 %{joined} 人
@@ -269,6 +276,9 @@ zh_CN:
         compact_description: 发现值得参与的讨论、成员和兴趣
         expand: 展开
         collapse: 收起
+        quick_people: 认识新朋友
+        quick_topics: 热议话题
+        same_city_badge: 同城 · %{city}
         groups_label: 推荐分组
         topics_group: 讨论 %{count}
         people_group: 成员 %{count}
@@ -347,14 +357,25 @@ zh_CN:
         retry: 重试
         view_all: 查看全部动态
         load_more_feed: 加载更多动态
+        my_dynamics: 我的动态
+        own_reaction_summary: 已有 %{count} 位成员对你的这条动态做出回应
+        open_chat_nudge: 想进一步聊聊？直接发私聊打个招呼吧
+        quick_reply_cta: 评论
+        quick_reply_placeholder: 写一句简短回应……
+        quick_reply_send: 发送
+        quick_reply_sent: 回复已发送
+        quick_reply_error: 暂时无法发送回复，请稍后重试。
       practice_invitations:
         eyebrow: 一对一实践
         form_title: 邀请 @%{username}
         one_to_one_notice: 邀请和接受后创建的私信都只包含你与这位成员。
+        chat_dm_notice: 接受后将自动为你和对方开启站内私聊频道（Chat DM），仅你们两人可见。
         interest: 共同兴趣
+        topic_label: 交流方向
         proposed_time: 建议时间（选填）
         proposed_time_value: 建议时间：%{time}
         note: 备注（选填，最多 500 字）
+        note_placeholder: 简短说说你的时间安排、期望方式或想了解的问题……
         preset_message: 邀请 @%{username} 围绕「%{interest}」进行一次一对一实践。
         safety_section_title: 实践安全与边界共识
         safety_section_desc: 勾选你在本次交流中承诺遵守的安全原则（接受后将写入双方私信）：
@@ -383,15 +404,22 @@ zh_CN:
         decline: 拒绝
         ignore: 忽略
         open_pm: 打开私信会话
+        open_chat: 打开私聊
+        withdraw: 撤回
+        manage_sent: 管理我发出的邀请
+        done: 完成
         accept_setting: 允许有共同兴趣的成员向我发送一对一实践邀请
         notification_title: 新的一对一实践邀请
         notification_message: 发送了实践邀请
+        accepted_notification_message: 接受了你的实践邀请，可以开始聊天了
         status:
           pending: 待处理
           accepted: 已接受
           declined: 已拒绝
           ignored: 已忽略
           cancelled: 已取消
+        errors:
+          unavailable: 当前暂无法向该成员发起邀请
       legacy_practice_bookmarks:
         eyebrow: 迁移接管
         title: 确认你以前的实践意向
@@ -437,6 +465,7 @@ zh_CN:
         character_count: '%{count} / %{max}'
         cancel: 取消
         endorse_count: '%{count} 人赞同'
+        manage_mine: 管理我的标签
         notification_title: 你收到了一条印象标签
         notification_message: 为你添加了印象标签
         errors:
@@ -449,6 +478,52 @@ zh_CN:
         profile_location_invite: 你知道 %{city} 有 %{count} 位论坛成员吗？加入同城发现！
         licensed_import_halted: 英文精选任务需要管理员处理
       admin:
+        growth:
+          title: 增长数据看板
+          nav_description: 查看同城发现、一对一邀请、动态与推荐转化数据
+          description: 聚合展示同城发现、一对一实践邀请、社区动态、推荐面板及每日活跃走势；小样本分组会按隐私阈值自动折叠。
+          window_label: 统计周期
+          days_option: 最近 %{days} 天
+          privacy_notice: 部分邀请分组样本量低于隐私阈值（%{threshold}），已自动折叠以保护隐私。
+          limited_value: 已隐藏（低于阈值）
+          daily_title: 每日趋势
+          empty_daily: 当前周期暂无每日趋势数据。
+          sections:
+            local: 同城发现漏斗
+            invitations: 一对一邀请（站内原生）
+            dynamics: 社区动态互动
+            recommendations: 兴趣推荐与内容供给
+          metrics:
+            discoverable_users: 同城可见成员
+            unique_visitors: 发现页独立访客
+            setup_completion_rate: 城市设置完成率
+            profile_conversion_rate: 资料页点击转化率
+            message_conversion_rate: 私信/聊天转化率
+            invitations_sent: 发出邀请数
+            unique_senders: 独立发起人
+            accepted_count: 已接受数
+            response_rate_7d: 7 日响应率
+            reciprocal_rate_7d: 7 日双向对话率
+            dynamics_created: 新发布动态数
+            unique_dynamic_authors: 独立动态作者（非管理员）
+            dynamic_reply_rate_7d: 7 日动态回复率
+            homepage_dynamic_open_rate: 首页动态打开率
+            publisher_return_rate_7d: 作者 7 日回访率
+            onboarding_completion_rate: 兴趣引导完成率
+            recommendation_expanded_users: 展开推荐面板人数
+            recommendation_open_rate: 推荐打开率
+            human_topics_created: 真实成员新发主题数
+            topic_reply_rate_7d: 7 日话题获回复率
+          columns:
+            date: 日期
+            panel_expanded: 展开推荐
+            rec_exposed: 推荐曝光
+            rec_openers: 推荐点击
+            callout_viewers: 首页同城曝光
+            callout_openers: 首页同城点击
+            location_savers: 同城设置数
+            public_topics: 新公开主题
+            topics_replied: 获人工回复主题
         ai_providers:
           title: AI 供应商
           nav_description: 配置翻译模型网关
