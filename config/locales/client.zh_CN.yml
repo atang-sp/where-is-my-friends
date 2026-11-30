@@ -200,6 +200,7 @@ zh_CN:
       callout_suggestion: 我们发现你在 %{city}，一键加入同城发现？
       expanded_radius_notice: '%{original_radius} 公里内暂无成员，已自动扩大到 %{expanded_radius}
         公里'
+      mutual_intent_fallback_notice: 暂无双向合拍成员（可能一方或双方尚未填写「想认识」），已为你展示附近全部成员。
       global_stats: 已有 %{count} 位成员在 %{city_count} 个城市加入同城发现
       global_stats_pioneer: 你是 %{city} 的先行者！
       monthly_digest: 上个月有 %{count} 位新成员加入了你附近的同城发现
@@ -405,6 +406,11 @@ zh_CN:
         ignore: 忽略
         open_pm: 打开私信会话
         open_chat: 打开私聊
+        complete_action: 结束约定
+        complete_action_title: 确认本次约定已完成
+        complete_confirm: 确认结束本次约定吗？确认后将记录你的完成凭证。
+        completed_by_me: 已结束约定
+        mutually_completed: 双方已确认完成
         withdraw: 撤回
         manage_sent: 管理我发出的邀请
         done: 完成
@@ -412,6 +418,7 @@ zh_CN:
         notification_title: 新的一对一实践邀请
         notification_message: 发送了实践邀请
         accepted_notification_message: 接受了你的实践邀请，可以开始聊天了
+        completed_notification_message: 已标记本次约定完成，快去确认吧
         status:
           pending: 待处理
           accepted: 已接受
@@ -485,6 +492,8 @@ zh_CN:
           window_label: 统计周期
           days_option: 最近 %{days} 天
           privacy_notice: 部分邀请分组样本量低于隐私阈值（%{threshold}），已自动折叠以保护隐私。
+          chat_dm_degraded_notice: Chat 私聊通道存在降级：本周期共记录 %{count} 次私信（PM）降级，或站内
+            Chat 当前不可用。
           limited_value: 已隐藏（低于阈值）
           daily_title: 每日趋势
           empty_daily: 当前周期暂无每日趋势数据。
@@ -499,11 +508,15 @@ zh_CN:
             setup_completion_rate: 城市设置完成率
             profile_conversion_rate: 资料页点击转化率
             message_conversion_rate: 私信/聊天转化率
+            first_connection_dismissal_rate: 首页推荐卡关闭率
             invitations_sent: 发出邀请数
             unique_senders: 独立发起人
             accepted_count: 已接受数
             response_rate_7d: 7 日响应率
             reciprocal_rate_7d: 7 日双向对话率
+            completion_rate: 约定完成转化率
+            pm_fallback_rate: PM 降级率
+            pm_fallback_events: PM 降级次数
             dynamics_created: 新发布动态数
             unique_dynamic_authors: 独立动态作者（非管理员）
             dynamic_reply_rate_7d: 7 日动态回复率

@@ -154,6 +154,8 @@ zh_CN:
       notification_message: "where_is_my_friends.practice_invitations.notification_message"
       accepted_notification_title: "你的实践邀请已被接受"
       accepted_notification_message: "where_is_my_friends.practice_invitations.accepted_notification_message"
+      completed_notification_title: "对方已标记结束约定"
+      completed_notification_message: "where_is_my_friends.practice_invitations.completed_notification_message"
       errors:
         trust_level: "你的信任等级暂时不能发送实践邀请"
         unavailable: "该成员或共同兴趣目前不可用于邀请"

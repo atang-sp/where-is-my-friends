@@ -219,7 +219,14 @@ export default class InvitationInbox {
 
   @action
   async respondToInvitation(invitation, responseName) {
-    if (this.loading || invitation.status !== "pending") {
+    const canComplete =
+      responseName === "complete" &&
+      invitation.status === "accepted" &&
+      !invitation.completed_by_me;
+    const canRespondPending =
+      responseName !== "complete" && invitation.status === "pending";
+
+    if (this.loading || (!canComplete && !canRespondPending)) {
       return;
     }
 
@@ -230,7 +237,14 @@ export default class InvitationInbox {
         `/where-is-my-friends/practice-invitations/${invitation.id}/${responseName}.json`,
         { type: "PUT" }
       );
-      if (responseName === "cancel") {
+      if (responseName === "complete") {
+        this.outgoingInvitations = this.outgoingInvitations.map((entry) =>
+          entry.id === invitation.id ? response.invitation : entry
+        );
+        this.incomingInvitations = this.incomingInvitations.map((entry) =>
+          entry.id === invitation.id ? response.invitation : entry
+        );
+      } else if (responseName === "cancel") {
         this.outgoingInvitations = this.outgoingInvitations.map((entry) =>
           entry.id === invitation.id ? response.invitation : entry
         );

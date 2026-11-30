@@ -2,14 +2,9 @@
 
 module WhereIsMyFriends
   class FunnelMetrics
-    RECOMMENDATION_GROUPS =
-      (WhereIsMyFriendsEvent::RECOMMENDATION_GROUPS - %w[dynamics]).freeze
+    RECOMMENDATION_GROUPS = (WhereIsMyFriendsEvent::RECOMMENDATION_GROUPS - %w[dynamics]).freeze
 
-    def initialize(
-      since:,
-      as_of: Time.current,
-      event_model: WhereIsMyFriendsEvent
-    )
+    def initialize(since:, as_of: Time.current, event_model: WhereIsMyFriendsEvent)
       @since = since
       @as_of = as_of
       @event_model = event_model
@@ -30,7 +25,7 @@ module WhereIsMyFriends
             :candidate_source,
             :rank_bucket,
             :algorithm_version,
-            :created_at
+            :created_at,
           )
           .to_a
       viewers = users_for(events, "page_view")
@@ -40,14 +35,11 @@ module WhereIsMyFriends
         users_with_events_after_anchor(
           events,
           anchor_event_name: "setup_started",
-          event_names: %w[location_saved]
+          event_names: %w[location_saved],
         )
       results_with_people =
         events
-          .select do |event|
-            event.event_name == "results_viewed" &&
-              event.result_bucket != "zero"
-          end
+          .select { |event| event.event_name == "results_viewed" && event.result_bucket != "zero" }
           .map(&:user_id)
           .uniq
       messages = users_for(events, "message_started")
@@ -55,10 +47,8 @@ module WhereIsMyFriends
       local_topics = users_for(events, "local_topics_clicked")
       local_topic_openers = users_for(events, "local_topic_opened")
       local_topic_participants = users_for(events, "local_topic_interacted")
-      interest_onboarding_viewers =
-        users_for(events, "interest_onboarding_viewed")
-      interest_onboarding_completers =
-        users_for(events, "interest_onboarding_completed")
+      interest_onboarding_viewers = users_for(events, "interest_onboarding_viewed")
+      interest_onboarding_completers = users_for(events, "interest_onboarding_completed")
       recommended_topic_openers = users_for(events, "recommended_topic_opened")
       recommended_user_openers =
         users_for_any(
@@ -69,18 +59,13 @@ module WhereIsMyFriends
             recommended_user_related_topic_opened
             recommended_user_invite_started
             recommended_user_dynamic_opened
-          ]
+          ],
         )
       recommended_user_related_topic_openers =
         users_for(events, "recommended_user_related_topic_opened")
-      recommended_user_invite_starters =
-        users_for(events, "recommended_user_invite_started")
-      recommended_interest_openers =
-        users_for(events, "recommended_interest_opened")
-      impression_events =
-        events.select do |event|
-          event.event_name == "recommendation_impression"
-        end
+      recommended_user_invite_starters = users_for(events, "recommended_user_invite_started")
+      recommended_interest_openers = users_for(events, "recommended_interest_opened")
+      impression_events = events.select { |event| event.event_name == "recommendation_impression" }
       recommendation_exposed_users = impression_events.map(&:user_id).uniq
       recommendation_openers =
         users_with_events_after_anchor(
@@ -94,7 +79,7 @@ module WhereIsMyFriends
             recommended_user_invite_started
             recommended_user_dynamic_opened
             recommended_interest_opened
-          ]
+          ],
         )
       topic_open_24h_repliers =
         public_interaction_users(
@@ -102,7 +87,7 @@ module WhereIsMyFriends
           anchor_event_name: "recommended_topic_opened",
           replies_only: true,
           window: 24.hours,
-          as_of: as_of
+          as_of: as_of,
         )
       mature_cohorts = mature_cohort_metrics(events, since: since, as_of: as_of)
       mature_recommendation = mature_cohorts.fetch(:recommendation_exposure)
@@ -111,74 +96,46 @@ module WhereIsMyFriends
 
       {
         unique_page_visitors: viewers.length,
-        setup_completion_rate:
-          rate(setup_completers.length, setup_starters.length),
-        results_with_people_rate:
-          rate(results_with_people.length, completed_setups.length),
-        profile_conversion_rate:
-          rate(profiles.length, results_with_people.length),
-        message_conversion_rate:
-          rate(messages.length, results_with_people.length),
-        local_topics_conversion_rate:
-          rate(local_topics.length, results_with_people.length),
+        setup_completion_rate: rate(setup_completers.length, setup_starters.length),
+        results_with_people_rate: rate(results_with_people.length, completed_setups.length),
+        profile_conversion_rate: rate(profiles.length, results_with_people.length),
+        message_conversion_rate: rate(messages.length, results_with_people.length),
+        local_topics_conversion_rate: rate(local_topics.length, results_with_people.length),
         interest_onboarding_completion_rate:
-          rate(
-            interest_onboarding_completers.length,
-            interest_onboarding_viewers.length
-          ),
+          rate(interest_onboarding_completers.length, interest_onboarding_viewers.length),
         recommended_topic_open_rate:
-          rate(
-            recommended_topic_openers.length,
-            interest_onboarding_completers.length
-          ),
+          rate(recommended_topic_openers.length, interest_onboarding_completers.length),
         recommended_user_open_rate:
-          rate(
-            recommended_user_openers.length,
-            interest_onboarding_completers.length
-          ),
+          rate(recommended_user_openers.length, interest_onboarding_completers.length),
         recommendation_exposed_users: recommendation_exposed_users.length,
         recommendation_open_rate:
-          rate(
-            recommendation_openers.length,
-            recommendation_exposed_users.length
-          ),
+          rate(recommendation_openers.length, recommendation_exposed_users.length),
         recommendation_groups: recommendation_group_funnels(events),
         recommendation_actions: recommendation_action_funnel(events),
         local_callout: local_callout_funnel(events),
+        first_connection: first_connection_funnel(events),
+        practice_invitation_completed_events:
+          events.count { |event| event.event_name == "practice_invitation_completed" },
+        practice_invitation_pm_fallback_events:
+          events.count { |event| event.event_name == "practice_invitation_pm_fallback" },
         mature_cohorts: mature_cohorts,
-        impression_to_24h_reply_rate:
-          mature_recommendation.fetch(:reply_rate_24h),
+        impression_to_24h_reply_rate: mature_recommendation.fetch(:reply_rate_24h),
         topic_open_to_24h_reply_rate:
-          rate(
-            topic_open_24h_repliers.length,
-            recommended_topic_openers.length
-          ),
+          rate(topic_open_24h_repliers.length, recommended_topic_openers.length),
         recommended_user_related_topic_open_rate:
-          rate(
-            recommended_user_related_topic_openers.length,
-            recommendation_exposed_users.length
-          ),
+          rate(recommended_user_related_topic_openers.length, recommendation_exposed_users.length),
         recommended_user_invite_start_rate:
-          rate(
-            recommended_user_invite_starters.length,
-            recommendation_exposed_users.length
-          ),
+          rate(recommended_user_invite_starters.length, recommendation_exposed_users.length),
         seven_day_public_interaction_after_impression_rate:
           mature_recommendation.fetch(:public_interaction_rate),
-        seven_day_public_interaction_rate:
-          mature_onboarding.fetch(:public_interaction_rate),
+        seven_day_public_interaction_rate: mature_onboarding.fetch(:public_interaction_rate),
         seven_day_first_reply_rate: mature_onboarding.fetch(:first_reply_rate),
-        seven_day_return_rate:
-          mature_plugin_visits.fetch(:seven_day_return_rate),
+        seven_day_return_rate: mature_plugin_visits.fetch(:seven_day_return_rate),
         thirty_day_return_rate:
-          rate(
-            returning_viewers(events, within_days: 30).length,
-            viewers.length
-          ),
+          rate(returning_viewers(events, within_days: 30).length, viewers.length),
         effective_connection_rate:
           rate(effective_connections(events).length, completed_setups.length),
-        local_topic_open_rate:
-          rate(local_topic_openers.length, completed_setups.length),
+        local_topic_open_rate: rate(local_topic_openers.length, completed_setups.length),
         local_topic_interaction_rate:
           rate(local_topic_participants.length, completed_setups.length),
         result_bucket_distribution:
@@ -186,33 +143,25 @@ module WhereIsMyFriends
             .select { |event| event.event_name == "results_viewed" }
             .filter_map(&:result_bucket)
             .tally,
-        recommendation_surface_distribution:
-          impression_events.filter_map(&:surface).tally,
+        recommendation_surface_distribution: impression_events.filter_map(&:surface).tally,
         recommendation_candidate_source_distribution:
           impression_events.filter_map(&:candidate_source).tally,
-        recommendation_rank_bucket_distribution:
-          impression_events.filter_map(&:rank_bucket).tally,
+        recommendation_rank_bucket_distribution: impression_events.filter_map(&:rank_bucket).tally,
         recommendation_algorithm_version_distribution:
           impression_events.filter_map(&:algorithm_version).tally,
         recommendation_result_bucket_distribution:
-          impression_events.filter_map(&:result_bucket).tally
+          impression_events.filter_map(&:result_bucket).tally,
       }
     end
 
     private
 
     def users_for(events, event_name)
-      events
-        .select { |event| event.event_name == event_name }
-        .map(&:user_id)
-        .uniq
+      events.select { |event| event.event_name == event_name }.map(&:user_id).uniq
     end
 
     def users_for_any(events, event_names)
-      events
-        .select { |event| event_names.include?(event.event_name) }
-        .map(&:user_id)
-        .uniq
+      events.select { |event| event_names.include?(event.event_name) }.map(&:user_id).uniq
     end
 
     def recommendation_group_funnels(events)
@@ -225,12 +174,11 @@ module WhereIsMyFriends
           recommended_user_invite_started
           recommended_user_dynamic_opened
         ],
-        "interests" => %w[recommended_interest_opened]
+        "interests" => %w[recommended_interest_opened],
       }
 
       RECOMMENDATION_GROUPS.index_with do |group|
-        group_events =
-          events.select { |event| event.recommendation_group == group }
+        group_events = events.select { |event| event.recommendation_group == group }
         exposed =
           group_events
             .select { |event| event.event_name == "recommendation_impression" }
@@ -240,13 +188,13 @@ module WhereIsMyFriends
           users_with_events_after_anchor(
             group_events,
             anchor_event_name: "recommendation_impression",
-            event_names: open_events_by_group.fetch(group)
+            event_names: open_events_by_group.fetch(group),
           )
         dismissers =
           users_with_events_after_anchor(
             group_events,
             anchor_event_name: "recommendation_impression",
-            event_names: %w[recommendation_dismissed]
+            event_names: %w[recommendation_dismissed],
           )
 
         {
@@ -254,26 +202,16 @@ module WhereIsMyFriends
           openers: openers.length,
           open_rate: rate(openers.length, exposed.length),
           dismissers: dismissers.length,
-          dismissal_rate: rate(dismissers.length, exposed.length)
+          dismissal_rate: rate(dismissers.length, exposed.length),
         }
       end
     end
 
     def recommendation_action_funnel(events)
-      expansions =
-        events.select do |event|
-          event.event_name == "recommendation_panel_expanded"
-        end
-      collapses =
-        events.select do |event|
-          event.event_name == "recommendation_panel_collapsed"
-        end
-      group_switches =
-        events.select do |event|
-          event.event_name == "recommendation_group_selected"
-        end
-      refreshes =
-        events.select { |event| event.event_name == "recommendation_refreshed" }
+      expansions = events.select { |event| event.event_name == "recommendation_panel_expanded" }
+      collapses = events.select { |event| event.event_name == "recommendation_panel_collapsed" }
+      group_switches = events.select { |event| event.event_name == "recommendation_group_selected" }
+      refreshes = events.select { |event| event.event_name == "recommendation_refreshed" }
 
       {
         expanded_users: expansions.map(&:user_id).uniq.length,
@@ -281,7 +219,7 @@ module WhereIsMyFriends
         collapsed_users: collapses.map(&:user_id).uniq.length,
         collapses: collapses.length,
         group_switches: group_switches.filter_map(&:recommendation_group).tally,
-        refreshes: refreshes.filter_map(&:recommendation_group).tally
+        refreshes: refreshes.filter_map(&:recommendation_group).tally,
       }
     end
 
@@ -292,19 +230,19 @@ module WhereIsMyFriends
         users_with_events_after_anchor(
           homepage_events,
           anchor_event_name: "local_callout_viewed",
-          event_names: %w[local_callout_opened]
+          event_names: %w[local_callout_opened],
         )
       savers =
         users_with_events_after_anchor(
           homepage_events,
           anchor_event_name: "local_callout_viewed",
-          event_names: %w[local_callout_location_saved]
+          event_names: %w[local_callout_location_saved],
         )
       dismissers =
         users_with_events_after_anchor(
           homepage_events,
           anchor_event_name: "local_callout_viewed",
-          event_names: %w[local_callout_dismissed]
+          event_names: %w[local_callout_dismissed],
         )
 
       {
@@ -314,7 +252,41 @@ module WhereIsMyFriends
         location_savers: savers.length,
         location_save_rate: rate(savers.length, viewers.length),
         dismissers: dismissers.length,
-        dismissal_rate: rate(dismissers.length, viewers.length)
+        dismissal_rate: rate(dismissers.length, viewers.length),
+      }
+    end
+
+    def first_connection_funnel(events)
+      homepage_events = events.select { |event| event.surface == "homepage" }
+      viewers = users_for(homepage_events, "first_connection_card_viewed")
+      openers =
+        users_with_events_after_anchor(
+          homepage_events,
+          anchor_event_name: "first_connection_card_viewed",
+          event_names: %w[
+            first_connection_onboarding_opened
+            first_connection_invitation_opened
+            first_connection_conversation_opened
+            first_connection_topic_opened
+            first_connection_person_opened
+            first_connection_dynamic_opened
+            first_connection_local_opened
+            first_connection_recommendations_opened
+          ],
+        )
+      dismissers =
+        users_with_events_after_anchor(
+          homepage_events,
+          anchor_event_name: "first_connection_card_viewed",
+          event_names: %w[first_connection_card_dismissed],
+        )
+
+      {
+        viewed_users: viewers.length,
+        opened_users: openers.length,
+        open_rate: rate(openers.length, viewers.length),
+        dismissers: dismissers.length,
+        dismissal_rate: rate(dismissers.length, viewers.length),
       }
     end
 
@@ -324,11 +296,7 @@ module WhereIsMyFriends
         .group_by(&:user_id)
         .filter_map do |user_id, page_views|
           days = page_views.map { |event| event.created_at.to_date }.uniq.sort
-          if days
-               .combination(2)
-               .any? { |first, second|
-                 (second - first).between?(1, within_days)
-               }
+          if days.combination(2).any? { |first, second| (second - first).between?(1, within_days) }
             user_id
           end
         end
@@ -350,16 +318,11 @@ module WhereIsMyFriends
         anchored_at_by_user,
         replies_only: replies_only,
         window: window,
-        as_of: as_of
+        as_of: as_of,
       )
     end
 
-    def public_interaction_users_for_anchors(
-      anchored_at_by_user,
-      replies_only:,
-      window:,
-      as_of:
-    )
+    def public_interaction_users_for_anchors(anchored_at_by_user, replies_only:, window:, as_of:)
       return [] if anchored_at_by_user.empty?
 
       earliest = anchored_at_by_user.values.min
@@ -367,16 +330,10 @@ module WhereIsMyFriends
       posts =
         Post
           .joins(:topic)
-          .joins(
-            "LEFT OUTER JOIN categories ON categories.id = topics.category_id"
-          )
+          .joins("LEFT OUTER JOIN categories ON categories.id = topics.category_id")
           .where(user_id: anchored_at_by_user.keys)
           .where(created_at: earliest..latest)
-          .where(
-            post_type: Post.types[:regular],
-            hidden: false,
-            deleted_at: nil
-          )
+          .where(post_type: Post.types[:regular], hidden: false, deleted_at: nil)
           .where(topics: { visible: true, deleted_at: nil })
           .where.not(topics: { archetype: Archetype.private_message })
           .where("categories.id IS NULL OR categories.read_restricted = FALSE")
@@ -395,8 +352,7 @@ module WhereIsMyFriends
       cutoff = as_of - 7.days
       grouped_recommendation_events =
         events.select do |event|
-          event.event_name == "recommendation_impression" &&
-            event.recommendation_group.present?
+          event.event_name == "recommendation_impression" && event.recommendation_group.present?
         end
       recommendation_anchors =
         first_recorded_anchors(
@@ -404,7 +360,7 @@ module WhereIsMyFriends
           user_ids: grouped_recommendation_events.map(&:user_id).uniq,
           since: since,
           as_of: as_of,
-          require_recommendation_group: true
+          require_recommendation_group: true,
         )
       recommendation_mature, recommendation_in_progress =
         mature_anchors(recommendation_anchors, cutoff: cutoff)
@@ -413,7 +369,7 @@ module WhereIsMyFriends
           recommendation_mature,
           replies_only: false,
           window: 7.days,
-          as_of: as_of
+          as_of: as_of,
         )
       recommendation_24h_mature, recommendation_24h_in_progress =
         mature_anchors(recommendation_anchors, cutoff: as_of - 24.hours)
@@ -422,42 +378,39 @@ module WhereIsMyFriends
           recommendation_24h_mature,
           replies_only: true,
           window: 24.hours,
-          as_of: as_of
+          as_of: as_of,
         )
       onboarding_anchors =
         first_recorded_anchors(
           event_name: "interest_onboarding_completed",
           user_ids: users_for(events, "interest_onboarding_completed"),
           since: since,
-          as_of: as_of
+          as_of: as_of,
         )
-      onboarding_mature, onboarding_in_progress =
-        mature_anchors(onboarding_anchors, cutoff: cutoff)
+      onboarding_mature, onboarding_in_progress = mature_anchors(onboarding_anchors, cutoff: cutoff)
       onboarding_interactors =
         public_interaction_users_for_anchors(
           onboarding_mature,
           replies_only: false,
           window: 7.days,
-          as_of: as_of
+          as_of: as_of,
         )
       onboarding_repliers =
         public_interaction_users_for_anchors(
           onboarding_mature,
           replies_only: true,
           window: 7.days,
-          as_of: as_of
+          as_of: as_of,
         )
       visit_anchors =
         first_recorded_anchors(
           event_name: "page_view",
           user_ids: users_for(events, "page_view"),
           since: since,
-          as_of: as_of
+          as_of: as_of,
         )
-      visit_mature, visit_in_progress =
-        mature_anchors(visit_anchors, cutoff: cutoff)
-      returning_users =
-        returning_users_for_anchors(events, visit_mature, within_days: 7)
+      visit_mature, visit_in_progress = mature_anchors(visit_anchors, cutoff: cutoff)
+      returning_users = returning_users_for_anchors(events, visit_mature, within_days: 7)
 
       {
         as_of: as_of.iso8601,
@@ -467,36 +420,27 @@ module WhereIsMyFriends
           in_progress_users: recommendation_in_progress.length,
           public_interactors: recommendation_interactors.length,
           public_interaction_rate:
-            rate(
-              recommendation_interactors.length,
-              recommendation_mature.length
-            ),
+            rate(recommendation_interactors.length, recommendation_mature.length),
           mature_24h_users: recommendation_24h_mature.length,
           in_progress_24h_users: recommendation_24h_in_progress.length,
           repliers_within_24h: recommendation_24h_repliers.length,
           reply_rate_24h:
-            rate(
-              recommendation_24h_repliers.length,
-              recommendation_24h_mature.length
-            )
+            rate(recommendation_24h_repliers.length, recommendation_24h_mature.length),
         },
         interest_onboarding: {
           mature_users: onboarding_mature.length,
           in_progress_users: onboarding_in_progress.length,
           public_interactors: onboarding_interactors.length,
-          public_interaction_rate:
-            rate(onboarding_interactors.length, onboarding_mature.length),
+          public_interaction_rate: rate(onboarding_interactors.length, onboarding_mature.length),
           first_repliers: onboarding_repliers.length,
-          first_reply_rate:
-            rate(onboarding_repliers.length, onboarding_mature.length)
+          first_reply_rate: rate(onboarding_repliers.length, onboarding_mature.length),
         },
         plugin_visits: {
           mature_users: visit_mature.length,
           in_progress_users: visit_in_progress.length,
           returning_users: returning_users.length,
-          seven_day_return_rate:
-            rate(returning_users.length, visit_mature.length)
-        }
+          seven_day_return_rate: rate(returning_users.length, visit_mature.length),
+        },
       }
     end
 
@@ -512,12 +456,9 @@ module WhereIsMyFriends
       scope =
         @event_model.where(user_id: user_ids, event_name: event_name).where(
           "created_at <= ?",
-          as_of
+          as_of,
         )
-      scope =
-        scope.where.not(
-          recommendation_group: nil
-        ) if require_recommendation_group
+      scope = scope.where.not(recommendation_group: nil) if require_recommendation_group
 
       scope
         .group(:user_id)
@@ -532,10 +473,7 @@ module WhereIsMyFriends
     end
 
     def returning_users_for_anchors(events, anchors, within_days:)
-      views_by_user =
-        events
-          .select { |event| event.event_name == "page_view" }
-          .group_by(&:user_id)
+      views_by_user = events.select { |event| event.event_name == "page_view" }.group_by(&:user_id)
 
       anchors.filter_map do |user_id, anchored_at|
         returned =

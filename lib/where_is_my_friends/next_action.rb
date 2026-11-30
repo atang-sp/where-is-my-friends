@@ -10,6 +10,7 @@ require_relative "next_action/evaluators/dynamic"
 module WhereIsMyFriends
   class NextAction
     ALGORITHM_VERSION = "first_connection_v1"
+    DISMISS_COOLDOWN = 7.days
     FOLLOW_UP_WINDOW = Evaluators::AcceptedConversation::FOLLOW_UP_WINDOW
     MAX_ACCEPTED_INVITATIONS = Evaluators::AcceptedConversation::MAX_ACCEPTED_INVITATIONS
 
@@ -22,14 +23,18 @@ module WhereIsMyFriends
         primary_action: {
           kind: primary_kind.to_s,
           label_key: primary_label_key || "#{prefix}.cta",
-          url: primary_url
+          url: primary_url,
         },
-        algorithm_version: ALGORITHM_VERSION
+        algorithm_version: ALGORITHM_VERSION,
       }
     end
 
     def self.empty_action
       { state: "empty", algorithm_version: ALGORITHM_VERSION }
+    end
+
+    def self.dismissed_action
+      { state: "dismissed", algorithm_version: ALGORITHM_VERSION }
     end
 
     def initialize(user:, guardian:, as_of:)
@@ -50,6 +55,8 @@ module WhereIsMyFriends
                SiteSetting.where_is_my_friends_first_connection_enabled
         return empty_action
       end
+
+      return dismissed_action if dismissed_within_cooldown?
 
       if (action = @incoming_invitation_evaluator.evaluate)
         return action
@@ -125,7 +132,7 @@ module WhereIsMyFriends
       action(
         :local_discovery,
         primary_kind: :open_local_discovery,
-        primary_url: "/where-is-my-friends"
+        primary_url: "/where-is-my-friends",
       )
     end
 
@@ -133,7 +140,7 @@ module WhereIsMyFriends
       action(
         :recommendations,
         primary_kind: :open_recommendations,
-        primary_url: "/where-is-my-friends/interests"
+        primary_url: "/where-is-my-friends/interests",
       )
     end
 
@@ -142,12 +149,24 @@ module WhereIsMyFriends
         state,
         primary_kind: primary_kind,
         primary_url: primary_url,
-        primary_label_key: primary_label_key
+        primary_label_key: primary_label_key,
       )
     end
 
     def empty_action
       self.class.empty_action
+    end
+
+    def dismissed_action
+      self.class.dismissed_action
+    end
+
+    def dismissed_within_cooldown?
+      WhereIsMyFriendsEvent.where(
+        user_id: @user.id,
+        event_name: "first_connection_card_dismissed",
+        created_at: (@as_of - DISMISS_COOLDOWN)..@as_of,
+      ).exists?
     end
   end
 end

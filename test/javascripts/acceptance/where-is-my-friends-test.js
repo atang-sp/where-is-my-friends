@@ -368,6 +368,21 @@ acceptance("Where Is My Friends | city discovery", function (needs) {
     assert.strictEqual(api.locationRequests, 0);
   });
 
+  test("returning users respect server-side callout dismissal across devices", async function (assert) {
+    getOwner(this)
+      .lookup("service:current-user")
+      .set("where_is_my_friends_interest_onboarding_state", "skipped");
+    api.initial = {
+      ...readyState(),
+      dismissed: true,
+    };
+
+    await visit("/latest");
+
+    assert.dom("[data-test-local-friends-callout]").doesNotExist();
+    assert.true(Boolean(localStorage.getItem(CALLOUT_STORAGE_KEY)));
+  });
+
   test("topic-list callout is not duplicated on the Local Friends page", async function (assert) {
     await visit("/where-is-my-friends");
 
@@ -1023,6 +1038,20 @@ acceptance("Where Is My Friends | city discovery", function (needs) {
     assert
       .dom("[data-test-results-summary]")
       .hasText("1 member within 200 km of 上海");
+  });
+
+  test("mutual intent fallback shows an info banner with unconstrained results", async function (assert) {
+    api.initial = readyState();
+    api.nearby = {
+      state: "ready",
+      users: [localUser("alice", "Alice")],
+      mutual_intent_fallback: true,
+    };
+
+    await visit("/where-is-my-friends");
+
+    assert.dom("[data-test-mutual-intent-fallback]").exists();
+    assert.dom("[data-test-user-card='alice']").exists();
   });
 
   test("filters appear only for ten or more results and filter by name", async function (assert) {

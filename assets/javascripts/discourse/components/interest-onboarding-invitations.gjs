@@ -313,16 +313,46 @@ export default class InterestOnboardingInvitations extends Component {
                   />
                 </div>
               {{else if (or invitation.conversation_url invitation.pm_url)}}
-                <a
-                  href={{or invitation.conversation_url invitation.pm_url}}
-                  data-test-open-invitation-conversation={{invitation.id}}
-                >{{i18n
-                    (if
-                      invitation.chat_channel_id
-                      "where_is_my_friends.practice_invitations.open_chat"
-                      "where_is_my_friends.practice_invitations.open_pm"
-                    )
-                  }}</a>
+                <div class="interest-onboarding__invitation-actions">
+                  <a
+                    href={{or invitation.conversation_url invitation.pm_url}}
+                    data-test-open-invitation-conversation={{invitation.id}}
+                  >{{i18n
+                      (if
+                        invitation.chat_channel_id
+                        "where_is_my_friends.practice_invitations.open_chat"
+                        "where_is_my_friends.practice_invitations.open_pm"
+                      )
+                    }}</a>
+                  {{#if invitation.completed_by_me}}
+                    <span
+                      class="interest-onboarding__invitation-status"
+                      data-test-practice-completed={{invitation.id}}
+                    >
+                      {{i18n
+                        (if
+                          invitation.mutually_completed
+                          "where_is_my_friends.practice_invitations.mutually_completed"
+                          "where_is_my_friends.practice_invitations.completed_by_me"
+                        )
+                      }}
+                    </span>
+                  {{else}}
+                    <DButton
+                      @action={{fn
+                        @on.respond
+                        "invitation"
+                        invitation
+                        "complete"
+                      }}
+                      @label="where_is_my_friends.practice_invitations.complete_action"
+                      @icon="circle-check"
+                      @disabled={{@state.busy}}
+                      class="btn-default btn-small"
+                      data-test-complete-practice-invitation={{invitation.id}}
+                    />
+                  {{/if}}
+                </div>
               {{else}}
                 <span class="interest-onboarding__invitation-status">
                   {{i18n
@@ -374,6 +404,29 @@ export default class InterestOnboardingInvitations extends Component {
                     "where_is_my_friends.practice_invitations.open_pm"
                   )
                 }}</a>
+              {{#if invitation.completed_by_me}}
+                <span
+                  class="interest-onboarding__invitation-status"
+                  data-test-practice-completed={{invitation.id}}
+                >
+                  {{i18n
+                    (if
+                      invitation.mutually_completed
+                      "where_is_my_friends.practice_invitations.mutually_completed"
+                      "where_is_my_friends.practice_invitations.completed_by_me"
+                    )
+                  }}
+                </span>
+              {{else}}
+                <DButton
+                  @action={{fn @on.respond "invitation" invitation "complete"}}
+                  @label="where_is_my_friends.practice_invitations.complete_action"
+                  @icon="circle-check"
+                  @disabled={{@state.busy}}
+                  class="btn-flat btn-small"
+                  data-test-complete-practice-invitation={{invitation.id}}
+                />
+              {{/if}}
             {{/if}}
           </p>
         {{/each}}

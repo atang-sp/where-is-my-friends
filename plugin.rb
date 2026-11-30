@@ -2,7 +2,7 @@
 
 # name: where-is-my-friends
 # about: Interest-based community introductions and city-first local member discovery
-# version: 1.31.0
+# version: 1.32.0
 # authors: atang
 # url: https://github.com/atang-sp/where-is-my-friends
 # required_version: 2026.7.0-latest
@@ -21,6 +21,7 @@ register_svg_icon "floppy-disk"
 register_svg_icon "plane"
 register_svg_icon "tag"
 register_svg_icon "globe"
+register_svg_icon "circle-check"
 
 require_relative "lib/where_is_my_friends/engine"
 

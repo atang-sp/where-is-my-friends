@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.32.0 — 2026-11-30
+
+- Add practice session completion credentials (`WhereIsMyFriendsPracticeCompletion`, `GET /where-is-my-friends/practice-invitations/by-channel.json`, `PUT /where-is-my-friends/practice-invitations/:id/complete.json`) via shared `<PracticeCompletionControl />`, supporting Chat DM inline composer buttons (`chat-composer-inline-buttons`), PM topic footer buttons (`topic-footer-main-buttons-before-create`), invitation inbox controls, partner completion notifications, privacy-guarded `completion_metrics`, and Growth Dashboard conversion tracking.
+- Add `mutual_intent_fallback` in `LocationDiscovery` and the results panel so `mutual_only` searches with no matches fall back to unconstrained results with an info banner instead of an empty state.
+- Persist homepage `FirstConnectionCard` dismissal cooldown (`next-action.json` returning `state: "dismissed"`) and `LocalFriendsCallout` dismissal state (`callout.json` returning `dismissed`) server-side via `WhereIsMyFriendsEvent`, reporting dismissal rate in `FunnelMetrics` and keeping `callout.json` query budget low via `CityNetwork#directory_with_totals`.
+- Add `practice_invitation_pm_fallback` allowlist telemetry, `channel_delivery` fallback metrics, and a Growth Dashboard degradation warning when Chat DM is unavailable or falls back to PM.
+- Refactor `LocationDiscovery` into `Filters`, `RadiusExpander`, `CityGrouper`, and `Serializer`; extract `results-presenter.js` and `setup-helpers.js` from `location-discovery-workflow.js`; and consolidate `PracticeInvitationEligibility` bulk preloading (including batched `UserCommScreener` communication checks) into a `BulkContext` value object.
+
 ## 1.31.0 — 2026-11-29
 
 - Prefer Discourse Chat 1-on-1 direct message channels (`Chat::CreateDirectMessageChannel` + `Chat::CreateMessage`) for accepted practice invitations (with PM fallback when Chat DM is unavailable), lower `where_is_my_friends_practice_invitation_min_trust_level` default to `0`, and allow starter topics when no shared interest tags exist.

@@ -236,6 +236,8 @@ en:
       callout_suggestion: We noticed you're in %{city} — join local discovery?
       expanded_radius_notice: No members within %{original_radius} km — expanded to
         %{expanded_radius} km
+      mutual_intent_fallback_notice: No mutual-intent matches found (one or both
+        sides may not have set "Want to meet" yet) — showing all nearby members.
       global_stats: '%{count} members across %{city_count} cities have joined local
         discovery'
       global_stats_pioneer: You're the pioneer in %{city}!
@@ -479,6 +481,12 @@ en:
         ignore: Ignore
         open_pm: Open private conversation
         open_chat: Open Chat
+        complete_action: Complete session
+        complete_action_title: Confirm this practice session is complete
+        complete_confirm: Mark this practice invitation as completed? This records
+          your completion confirmation.
+        completed_by_me: Session completed
+        mutually_completed: Confirmed by both
         withdraw: Withdraw
         manage_sent: Manage sent invitations
         done: Done
@@ -487,6 +495,8 @@ en:
         notification_title: New one-to-one practice invitation
         notification_message: sent a practice invitation
         accepted_notification_message: accepted your practice invitation
+        completed_notification_message: marked your practice session as complete — confirm
+          yours too!
         status:
           pending: Pending
           accepted: Accepted
@@ -572,6 +582,8 @@ en:
           days_option: Last %{days} days
           privacy_notice: Some invitation subgroups fell below the privacy threshold
             (%{threshold}) and are masked.
+          chat_dm_degraded_notice: Chat DM delivery degraded (%{count} PM fallback
+            event(s) in this window, or Chat DM is currently unavailable).
           limited_value: Masked (< threshold)
           daily_title: Daily trend
           empty_daily: No daily trend records for this window yet.
@@ -586,11 +598,15 @@ en:
             setup_completion_rate: Setup completion rate
             profile_conversion_rate: Profile view conversion
             message_conversion_rate: Message / chat conversion
+            first_connection_dismissal_rate: Homepage card dismissal rate
             invitations_sent: Invitations sent
             unique_senders: Unique senders
             accepted_count: Accepted invitations
             response_rate_7d: 7-day response rate
             reciprocal_rate_7d: 7-day reciprocal chat rate
+            completion_rate: Session completion rate
+            pm_fallback_rate: PM fallback rate
+            pm_fallback_events: PM fallback events
             dynamics_created: Dynamics created
             unique_dynamic_authors: Unique human authors
             dynamic_reply_rate_7d: 7-day dynamic reply rate

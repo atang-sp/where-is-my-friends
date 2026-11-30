@@ -13,38 +13,57 @@ module WhereIsMyFriends
                  serialize_many(
                    WhereIsMyFriendsPracticeInvitation
                      .where(recipient_id: current_user.id)
+                     .includes(:sender, :recipient, :practice_completions)
                      .recent_first
-                     .limit(50)
+                     .limit(50),
                  ),
                outgoing:
                  serialize_many(
                    WhereIsMyFriendsPracticeInvitation
                      .where(sender_id: current_user.id)
+                     .includes(:sender, :recipient, :practice_completions)
                      .recent_first
-                     .limit(50)
+                     .limit(50),
                  ),
                accepting_invitations:
-                 current_user.user_option.where_is_my_friends_accept_practice_invitations?
+                 current_user.user_option.where_is_my_friends_accept_practice_invitations?,
              }
+    end
+
+    def by_channel
+      channel_id = params[:chat_channel_id].to_i
+      topic_id = params[:pm_topic_id].to_i
+      return render json: { invitation: nil } if channel_id <= 0 && topic_id <= 0
+
+      scope =
+        WhereIsMyFriendsPracticeInvitation.where(status: "accepted").where(
+          "sender_id = :uid OR recipient_id = :uid",
+          uid: current_user.id,
+        )
+      scope =
+        if channel_id > 0
+          scope.where(chat_channel_id: channel_id)
+        else
+          scope.where(pm_topic_id: topic_id)
+        end
+
+      invitation =
+        scope
+          .includes(:sender, :recipient, :practice_completions)
+          .order(responded_at: :desc, id: :desc)
+          .first
+
+      render json: { invitation: invitation ? serialize(invitation) : nil }
     end
 
     def availability
       recipient = User.find_by_username(params[:username].to_s)
       raise Discourse::NotFound unless recipient
 
-      eligibility =
-        PracticeInvitationEligibility.new(
-          sender: current_user,
-          recipient: recipient
-        )
+      eligibility = PracticeInvitationEligibility.new(sender: current_user, recipient: recipient)
       unless eligibility.can_invite?
         return(
-          render json: {
-                   available: false,
-                   interests: [],
-                   starter_topics: [],
-                   channel_mode: nil
-                 }
+          render json: { available: false, interests: [], starter_topics: [], channel_mode: nil }
         )
       end
 
@@ -56,7 +75,7 @@ module WhereIsMyFriends
                available: true,
                channel_mode: eligibility.preferred_channel_mode,
                interests: interests.map { |tag| serialize_tag(tag) },
-               starter_topics: starter_topics_payload
+               starter_topics: starter_topics_payload,
              }
     end
 
@@ -64,40 +83,28 @@ module WhereIsMyFriends
       recipient = User.find_by(id: params[:recipient_id].to_i)
       raise Discourse::NotFound unless recipient
 
-      eligibility =
-        PracticeInvitationEligibility.new(
-          sender: current_user,
-          recipient: recipient
-        )
+      eligibility = PracticeInvitationEligibility.new(sender: current_user, recipient: recipient)
       reason = eligibility.unavailable_reason(require_profile: false)
-      if reason == :trust_level
-        return render_invitation_error(:trust_level, status: 403)
-      end
+      return render_invitation_error(:trust_level, status: 403) if reason == :trust_level
       return render_invitation_error(:unavailable) if reason.present?
 
       tag, interest_name = resolve_invitation_topic(eligibility, recipient)
       return render_invitation_error(:unavailable) if interest_name.blank?
 
-      if daily_limit_reached?
-        return render_invitation_error(:daily_limit, status: 429)
-      end
+      return render_invitation_error(:daily_limit, status: 429) if daily_limit_reached?
       return render_invitation_error(:duplicate) if pending_pair?(recipient)
 
       RateLimiter.new(
         current_user,
         "where-is-my-friends-practice-invitation",
         daily_limit,
-        1.day
+        1.day,
       ).performed!
 
       filtered_safety_items =
         Array(params[:safety_items])
           .map(&:to_s)
-          .select do |item|
-            WhereIsMyFriendsPracticeInvitation::VALID_SAFETY_ITEMS.include?(
-              item
-            )
-          end
+          .select { |item| WhereIsMyFriendsPracticeInvitation::VALID_SAFETY_ITEMS.include?(item) }
 
       invitation = nil
       WhereIsMyFriendsPracticeInvitation.transaction do
@@ -109,7 +116,7 @@ module WhereIsMyFriends
             interest_name: interest_name,
             proposed_at: proposed_at,
             note: params[:note].to_s.strip.presence,
-            safety_items: filtered_safety_items
+            safety_items: filtered_safety_items,
           )
         create_notification(invitation)
       end
@@ -125,20 +132,17 @@ module WhereIsMyFriends
       return render_invitation_error(:invalid_state) unless invitation.pending?
 
       invitation.with_lock do
-        unless invitation.pending?
-          return render_invitation_error(:invalid_state)
-        end
+        return render_invitation_error(:invalid_state) unless invitation.pending?
         eligibility =
           PracticeInvitationEligibility.new(
             sender: invitation.sender,
-            recipient: invitation.recipient
+            recipient: invitation.recipient,
           )
         unless eligibility.communication_available?
           return render_invitation_error(:private_messages_unavailable)
         end
 
-        channel_id, pm_topic_id =
-          create_accepted_conversation!(invitation, eligibility)
+        channel_id, pm_topic_id = create_accepted_conversation!(invitation, eligibility)
         if channel_id.nil? && pm_topic_id.nil?
           return render_invitation_error(:private_messages_unavailable)
         end
@@ -147,8 +151,11 @@ module WhereIsMyFriends
           status: "accepted",
           responded_at: Time.current,
           chat_channel_id: channel_id,
-          pm_topic_id: pm_topic_id
+          pm_topic_id: pm_topic_id,
         )
+      end
+      if invitation.pm_topic_id.present?
+        record_observability_event("practice_invitation_pm_fallback")
       end
       mark_notification_read(invitation)
       create_accepted_notification(invitation)
@@ -166,10 +173,7 @@ module WhereIsMyFriends
 
     def cancel
       invitation =
-        WhereIsMyFriendsPracticeInvitation.find_by!(
-          id: params[:id],
-          sender_id: current_user.id
-        )
+        WhereIsMyFriendsPracticeInvitation.find_by!(id: params[:id], sender_id: current_user.id)
       updated = false
       invitation.with_lock do
         if invitation.pending?
@@ -179,11 +183,31 @@ module WhereIsMyFriends
       end
       return render_invitation_error(:invalid_state) unless updated
 
-      mark_notification_read_for_user(
-        invitation,
-        user_id: invitation.recipient_id
-      )
+      mark_notification_read_for_user(invitation, user_id: invitation.recipient_id)
       render json: { invitation: serialize(invitation) }
+    end
+
+    def complete
+      invitation = participant_invitation
+      return render_invitation_error(:invalid_state) unless invitation.accepted?
+
+      created_completion = false
+      invitation.with_lock do
+        return render_invitation_error(:invalid_state) unless invitation.accepted?
+
+        already_completed = invitation.practice_completions.exists?(user_id: current_user.id)
+        WhereIsMyFriendsPracticeCompletion.record!(invitation: invitation, user: current_user)
+        created_completion = !already_completed
+      end
+      if created_completion
+        record_observability_event("practice_invitation_completed")
+        mark_notification_read(invitation)
+        unless invitation.practice_completions.where.not(user_id: current_user.id).exists?
+          create_completed_notification(invitation)
+        end
+      end
+
+      render json: { invitation: serialize(invitation.reload) }
     end
 
     private
@@ -197,25 +221,18 @@ module WhereIsMyFriends
 
     def resolve_invitation_topic(eligibility, recipient)
       if params[:tag_id].present?
-        tag =
-          eligibility.common_interests.find do |interest|
-            interest.id == params[:tag_id].to_i
-          end
+        tag = eligibility.common_interests.find { |interest| interest.id == params[:tag_id].to_i }
         return nil, nil unless tag
 
         [tag, tag.name]
       elsif params[:starter_key].present?
         starter_key = params[:starter_key].to_s
-        if WhereIsMyFriendsPracticeInvitation::STARTER_TOPICS.exclude?(
-             starter_key
-           )
-          return nil, nil
-        end
+        return nil, nil if WhereIsMyFriendsPracticeInvitation::STARTER_TOPICS.exclude?(starter_key)
 
         label =
           I18n.t(
             "where_is_my_friends.practice_invitations.starters.#{starter_key}",
-            locale: recipient.effective_locale
+            locale: recipient.effective_locale,
           )
         [nil, label]
       else
@@ -244,8 +261,8 @@ module WhereIsMyFriends
           guardian: user_guardian,
           params: {
             target_usernames: [invitation.sender.username],
-            upsert: true
-          }
+            upsert: true,
+          },
         )
       channel = channel_result&.channel
       return nil unless channel_result&.success? && channel
@@ -255,16 +272,15 @@ module WhereIsMyFriends
           guardian: user_guardian,
           params: {
             chat_channel_id: channel.id,
-            message:
-              invitation.response_message(locale: current_user.effective_locale)
-          }
+            message: invitation.response_message(locale: current_user.effective_locale),
+          },
         )
       return nil unless message_result&.success?
 
       channel.id
     rescue StandardError => e
       Rails.logger.warn(
-        "WhereIsMyFriends Chat DM fallback for invitation #{invitation.id}: #{e.class}"
+        "WhereIsMyFriends Chat DM fallback for invitation #{invitation.id}: #{e.class}",
       )
       nil
     end
@@ -278,9 +294,9 @@ module WhereIsMyFriends
           I18n.t(
             "where_is_my_friends.practice_invitations.pm_title",
             interest: invitation.interest_name,
-            locale: current_user.effective_locale
+            locale: current_user.effective_locale,
           ),
-        raw: invitation.response_message(locale: current_user.effective_locale)
+        raw: invitation.response_message(locale: current_user.effective_locale),
       )
     end
 
@@ -291,17 +307,27 @@ module WhereIsMyFriends
           name:
             I18n.t(
               "where_is_my_friends.practice_invitations.starters.#{key}",
-              locale: current_user.effective_locale
-            )
+              locale: current_user.effective_locale,
+            ),
         }
       end
     end
 
     def incoming_invitation
-      WhereIsMyFriendsPracticeInvitation.find_by!(
-        id: params[:id],
-        recipient_id: current_user.id
-      )
+      WhereIsMyFriendsPracticeInvitation.find_by!(id: params[:id], recipient_id: current_user.id)
+    end
+
+    def participant_invitation
+      WhereIsMyFriendsPracticeInvitation
+        .where(id: params[:id])
+        .where("sender_id = :uid OR recipient_id = :uid", uid: current_user.id)
+        .first!
+    end
+
+    def record_observability_event(event_name)
+      WhereIsMyFriendsEvent.create!(user_id: current_user.id, event_name: event_name)
+    rescue ActiveRecord::RecordInvalid, StandardError
+      # Observability must not block invitation flows.
     end
 
     def respond_with(status)
@@ -326,7 +352,7 @@ module WhereIsMyFriends
     def daily_limit_reached?
       WhereIsMyFriendsPracticeInvitation.where(
         sender_id: current_user.id,
-        created_at: 1.day.ago..
+        created_at: 1.day.ago..,
       ).count >= daily_limit
     end
 
@@ -337,7 +363,7 @@ module WhereIsMyFriends
           "(sender_id = :sender AND recipient_id = :recipient) OR " \
             "(sender_id = :recipient AND recipient_id = :sender)",
           sender: current_user.id,
-          recipient: recipient.id
+          recipient: recipient.id,
         )
         .exists?
     end
@@ -346,9 +372,7 @@ module WhereIsMyFriends
       return if params[:proposed_at].blank?
 
       value = Time.zone.parse(params[:proposed_at].to_s)
-      if value.blank? || value < 5.minutes.ago || value > 1.year.from_now
-        raise ArgumentError
-      end
+      raise ArgumentError if value.blank? || value < 5.minutes.ago || value > 1.year.from_now
 
       value
     end
@@ -359,19 +383,15 @@ module WhereIsMyFriends
         notification_type: Notification.types[:custom],
         data: {
           title: "where_is_my_friends.practice_invitations.notification_title",
-          message:
-            "where_is_my_friends.practice_invitations.notification_message",
+          message: "where_is_my_friends.practice_invitations.notification_message",
           display_username: invitation.sender.username,
           username: invitation.sender.username,
           user_id: invitation.sender.id,
           user_avatar_template: invitation.sender.avatar_template,
-          topic_title:
-            invitation.preset_message(
-              locale: invitation.recipient.effective_locale
-            ),
+          topic_title: invitation.preset_message(locale: invitation.recipient.effective_locale),
           action_url: "/where-is-my-friends/interests",
-          practice_invitation_id: invitation.id
-        }.to_json
+          practice_invitation_id: invitation.id,
+        }.to_json,
       )
     end
 
@@ -380,22 +400,40 @@ module WhereIsMyFriends
         user: invitation.sender,
         notification_type: Notification.types[:custom],
         data: {
-          title:
-            "where_is_my_friends.practice_invitations.accepted_notification_title",
-          message:
-            "where_is_my_friends.practice_invitations.accepted_notification_message",
+          title: "where_is_my_friends.practice_invitations.accepted_notification_title",
+          message: "where_is_my_friends.practice_invitations.accepted_notification_message",
           display_username: invitation.recipient.username,
           username: invitation.recipient.username,
           user_id: invitation.recipient.id,
           user_avatar_template: invitation.recipient.avatar_template,
           topic_title: invitation.interest_name,
-          action_url:
-            invitation.conversation_url || "/where-is-my-friends/interests",
-          practice_invitation_id: invitation.id
-        }.to_json
+          action_url: invitation.conversation_url || "/where-is-my-friends/interests",
+          practice_invitation_id: invitation.id,
+        }.to_json,
       )
     rescue StandardError
       # Notification must not block acceptance.
+    end
+
+    def create_completed_notification(invitation)
+      partner = invitation.sender_id == current_user.id ? invitation.recipient : invitation.sender
+      Notification.create!(
+        user: partner,
+        notification_type: Notification.types[:custom],
+        data: {
+          title: "where_is_my_friends.practice_invitations.completed_notification_title",
+          message: "where_is_my_friends.practice_invitations.completed_notification_message",
+          display_username: current_user.username,
+          username: current_user.username,
+          user_id: current_user.id,
+          user_avatar_template: current_user.avatar_template,
+          topic_title: invitation.interest_name,
+          action_url: invitation.conversation_url || "/where-is-my-friends/interests",
+          practice_invitation_id: invitation.id,
+        }.to_json,
+      )
+    rescue StandardError
+      # Notification must not block completion.
     end
 
     def mark_notification_read(invitation)
@@ -404,15 +442,8 @@ module WhereIsMyFriends
 
     def mark_notification_read_for_user(invitation, user_id:)
       Notification
-        .where(
-          user_id: user_id,
-          notification_type: Notification.types[:custom],
-          read: false
-        )
-        .where(
-          "data::jsonb ->> 'practice_invitation_id' = ?",
-          invitation.id.to_s
-        )
+        .where(user_id: user_id, notification_type: Notification.types[:custom], read: false)
+        .where("data::jsonb ->> 'practice_invitation_id' = ?", invitation.id.to_s)
         .update_all(read: true, updated_at: Time.current)
     end
 
@@ -421,6 +452,10 @@ module WhereIsMyFriends
     end
 
     def serialize(invitation)
+      completions = invitation.practice_completions.to_a
+      my_completion = completions.find { |c| c.user_id == current_user.id }
+      partner_completion = completions.find { |c| c.user_id != current_user.id }
+
       {
         id: invitation.id,
         status: invitation.status,
@@ -428,20 +463,24 @@ module WhereIsMyFriends
         recipient: serialize_user(invitation.recipient),
         interest: {
           id: invitation.tag_id,
-          name: invitation.interest_name
+          name: invitation.interest_name,
         },
         proposed_at: invitation.proposed_at,
         note: invitation.note,
         safety_items: Array(invitation.safety_items),
-        preset_message:
-          invitation.preset_message(locale: current_user.effective_locale),
+        preset_message: invitation.preset_message(locale: current_user.effective_locale),
         responded_at: invitation.responded_at,
         pm_topic_id: invitation.pm_topic_id,
         chat_channel_id: invitation.chat_channel_id,
-        pm_url:
-          ("/t/#{invitation.pm_topic_id}" if invitation.pm_topic_id.present?),
+        pm_url: ("/t/#{invitation.pm_topic_id}" if invitation.pm_topic_id.present?),
         conversation_url: invitation.conversation_url,
-        created_at: invitation.created_at
+        completed: completions.any?,
+        mutually_completed: completions.size >= 2,
+        completed_by_me: my_completion.present?,
+        completed_by_partner: partner_completion.present?,
+        my_completed_at: my_completion&.completed_at,
+        partner_completed_at: partner_completion&.completed_at,
+        created_at: invitation.created_at,
       }
     end
 
@@ -456,7 +495,7 @@ module WhereIsMyFriends
     def render_invitation_error(reason, status: 422)
       render_json_error(
         I18n.t("where_is_my_friends.practice_invitations.errors.#{reason}"),
-        status: status
+        status: status,
       )
     end
   end

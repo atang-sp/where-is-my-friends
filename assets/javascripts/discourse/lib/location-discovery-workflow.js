@@ -2,13 +2,24 @@ import { tracked } from "@glimmer/tracking";
 import { action } from "@ember/object";
 import { next } from "@ember/runloop";
 import { ajax } from "discourse/lib/ajax";
-import { relativeAge } from "discourse/lib/formatter";
 import { clipboardCopy } from "discourse/lib/utilities";
 import { i18n } from "discourse-i18n";
 import LocationModeDialog from "../components/location-mode-dialog";
 import VirtualLocationPicker from "../components/virtual-location-picker";
 import { createClientTelemetry } from "./client-telemetry";
-import { normalizeCityClient } from "./where-is-my-friends-city";
+import {
+  buildDiscoveryRadiusButtons,
+  buildDisplayCityGroups,
+  buildFilterGroups,
+  buildResultsSummary,
+  buildVisibleUsers,
+} from "./location-discovery/results-presenter";
+import {
+  buildCityNormalizationHint,
+  buildCityPreview,
+  buildParticipantProof,
+  buildPreviewRadiusButtons,
+} from "./location-discovery/setup-helpers";
 import { getCurrentPositionAsync } from "./where-is-my-friends-geolocation";
 
 export default class LocationDiscoveryWorkflow {
@@ -32,6 +43,7 @@ export default class LocationDiscoveryWorkflow {
   @tracked expandedRadius = false;
   @tracked originalRadiusKm = null;
   @tracked expandedRadiusKm = null;
+  @tracked mutualIntentFallback = false;
   @tracked autoCity = null;
   @tracked activeFilters = {};
   @tracked mutualOnly = false;
@@ -167,6 +179,7 @@ export default class LocationDiscoveryWorkflow {
         expandedRadius: this.expandedRadius,
         originalRadiusKm: this.originalRadiusKm,
         expandedRadiusKm: this.expandedRadiusKm,
+        mutualIntentFallback: this.mutualIntentFallback,
         summary: this.resultsSummary,
       },
       discovery: {
@@ -227,131 +240,32 @@ export default class LocationDiscoveryWorkflow {
   }
 
   get visibleUsers() {
-    const bandOrder = {
-      same_city: 0,
-      under_5: 1,
-      nearby: 2,
-      "5_to_20": 3,
-      moderate: 4,
-      over_20: 5,
-      far: 6,
-    };
-    const query = this.memberFilter.trim().toLocaleLowerCase();
-    const users = query
-      ? this.availableUsers.filter((user) =>
-          [user.name, user.username].some((value) =>
-            value?.toLocaleLowerCase().includes(query)
-          )
-        )
-      : this.availableUsers;
-
-    const useChat = this.chatEnabled;
-    const fields = this.filterableFields;
-    return [...users]
-      .sort(
-        (a, b) =>
-          (bandOrder[a.distance_band ?? "same_city"] ?? 99) -
-          (bandOrder[b.distance_band ?? "same_city"] ?? 99)
-      )
-      .map((user) => {
-        const lastActiveLabel = user.last_seen_at
-          ? relativeAge(new Date(user.last_seen_at), { format: "tiny" })
-          : null;
-        let activityLabel = null;
-        if (user.online) {
-          activityLabel = i18n("where_is_my_friends.online_now");
-        } else if (lastActiveLabel) {
-          activityLabel = i18n("where_is_my_friends.seen_recently", {
-            time: lastActiveLabel,
-          });
-        }
-
-        return {
-          ...user,
-          is_highlighted:
-            Boolean(this.highlightUsername) &&
-            user.username?.toLowerCase() ===
-              this.highlightUsername.toLowerCase(),
-          distance_label:
-            (user.distance_band ?? "same_city") === "same_city"
-              ? null
-              : i18n(
-                  `where_is_my_friends.distance_bands.${user.distance_band}`
-                ),
-          action_url: useChat
-            ? `/chat/new-message?recipients=${encodeURIComponent(user.username)}`
-            : user.message_url,
-          activity_label: activityLabel,
-          custom_field_label: fields
-            .map((field) => user.custom_fields?.[field.name])
-            .filter(Boolean)
-            .join(" / "),
-          inactive: user.activity_status === "inactive",
-        };
-      });
+    return buildVisibleUsers({
+      availableUsers: this.availableUsers,
+      memberFilter: this.memberFilter,
+      chatEnabled: this.chatEnabled,
+      filterableFields: this.filterableFields,
+      highlightUsername: this.highlightUsername,
+    });
   }
 
   get displayCityGroups() {
-    const visibleUsers = new Map(
-      this.visibleUsers.map((user) => [user.username, user])
-    );
-    const groups = this.cityGroups.length
-      ? this.cityGroups
-      : [
-          {
-            city: this.location?.city,
-            city_key: this.location?.city,
-            distance_band: "same_city",
-            approximate_distance_km: null,
-            recent_active_count: this.visibleUsers.filter(
-              (user) => !user.inactive
-            ).length,
-            joined_count: this.visibleUsers.length,
-            users: this.users,
-            synthetic: true,
-          },
-        ];
-
-    return groups
-      .map((group) => {
-        const users = group.users
-          .map((user) => visibleUsers.get(user.username))
-          .filter(Boolean);
-        const sameCity = group.distance_band === "same_city";
-        return {
-          ...group,
-          users,
-          heading_label: sameCity
-            ? i18n("where_is_my_friends.city_group_same", {
-                city: group.city,
-              })
-            : i18n("where_is_my_friends.city_group_nearby", {
-                city: group.city,
-                distance: group.approximate_distance_km,
-              }),
-          counts_label: i18n("where_is_my_friends.city_group_counts", {
-            active: group.recent_active_count,
-            joined: group.joined_count,
-          }),
-        };
-      })
-      .filter((group) => group.users.length > 0);
+    return buildDisplayCityGroups({
+      cityGroups: this.cityGroups,
+      visibleUsers: this.visibleUsers,
+      rawUsers: this.users,
+      location: this.location,
+    });
   }
 
   get resultsSummary() {
-    const count = this.availableUsers.length;
-    return i18n(
-      count === 1
-        ? "where_is_my_friends.results_count_one"
-        : "where_is_my_friends.results_count_other",
-      {
-        city: this.location.city,
-        count,
-        radius: this.expandedRadius
-          ? this.expandedRadiusKm
-          : this.discoveryRadiusKm,
-      }
-    );
+    return buildResultsSummary({
+      city: this.location.city,
+      count: this.availableUsers.length,
+      expandedRadius: this.expandedRadius,
+      expandedRadiusKm: this.expandedRadiusKm,
+      discoveryRadiusKm: this.discoveryRadiusKm,
+    });
   }
 
   get discoveryRadiusKm() {
@@ -367,11 +281,10 @@ export default class LocationDiscoveryWorkflow {
   }
 
   get discoveryRadiusButtons() {
-    return this.discoveryRadiusOptions.map((radius) => ({
-      radius,
-      selected: radius === this.discoveryRadiusKm,
-      label: i18n("where_is_my_friends.discovery_radius_option", { radius }),
-    }));
+    return buildDiscoveryRadiusButtons(
+      this.discoveryRadiusOptions,
+      this.discoveryRadiusKm
+    );
   }
 
   get filterableFields() {
@@ -399,50 +312,11 @@ export default class LocationDiscoveryWorkflow {
   }
 
   get filterGroups() {
-    return this.filterableFields.map((field) => {
-      const current = this.activeFilters[field.key];
-      const isMultiselect = field.field_type === "multiselect";
-      const hasValue = isMultiselect
-        ? Array.isArray(current) && current.length > 0
-        : Boolean(current);
-
-      return {
-        ...field,
-        isMultiselect,
-        buttons: [
-          {
-            value: null,
-            label: i18n("where_is_my_friends.filter_all"),
-            selected: !hasValue,
-          },
-          ...field.options.map((option) => ({
-            value: option,
-            label: option,
-            selected: isMultiselect
-              ? Array.isArray(current) && current.includes(option)
-              : current === option,
-          })),
-        ],
-      };
-    });
+    return buildFilterGroups(this.filterableFields, this.activeFilters);
   }
 
   get participantProof() {
-    const participants = this.model.active_participants;
-    if (!participants || participants.suppressed) {
-      return i18n("where_is_my_friends.participant_proof_generic");
-    }
-
-    if (participants.city_count) {
-      return i18n("where_is_my_friends.global_stats", {
-        count: participants.count,
-        city_count: participants.city_count,
-      });
-    }
-
-    return i18n("where_is_my_friends.participant_proof_count", {
-      count: participants.count,
-    });
+    return buildParticipantProof(this.model.active_participants);
   }
 
   get cityDirectory() {
@@ -460,19 +334,10 @@ export default class LocationDiscoveryWorkflow {
   }
 
   get previewRadiusButtons() {
-    return (this.networkPreview?.radius_options ?? []).map((option) => ({
-      ...option,
-      selected: option.radius_km === this.selectedPreviewRadius,
-      label: option.counts_suppressed
-        ? i18n("where_is_my_friends.preview_radius_counts_suppressed", {
-            radius: option.radius_km,
-          })
-        : i18n("where_is_my_friends.preview_radius_summary", {
-            radius: option.radius_km,
-            active: option.recent_active_count,
-            joined: option.joined_count,
-          }),
-    }));
+    return buildPreviewRadiusButtons(
+      this.networkPreview,
+      this.selectedPreviewRadius
+    );
   }
 
   get previewJoinLabel() {
@@ -500,46 +365,15 @@ export default class LocationDiscoveryWorkflow {
   }
 
   get cityPreview() {
-    const input = this.city.trim().toLowerCase();
-    if (!input) {
-      return null;
-    }
-
-    const normalizedInput = normalizeCityClient(input);
-    const match = this.model.city_suggestions?.find(
-      (suggestion) =>
-        suggestion.city.toLowerCase() === input ||
-        suggestion.city_key === normalizedInput
-    );
-
-    if (!Number.isFinite(match?.count) || match.count < 1) {
-      return null;
-    }
-
-    const threshold = this.model.settings?.aggregate_privacy_threshold ?? 3;
-    if (match.count < threshold) {
-      return null;
-    }
-
-    return i18n("where_is_my_friends.city_member_count", {
-      count: match.count,
-      city: match.city,
+    return buildCityPreview({
+      city: this.city,
+      suggestions: this.model.city_suggestions,
+      threshold: this.model.settings?.aggregate_privacy_threshold ?? 3,
     });
   }
 
   get cityNormalizationHint() {
-    const raw = this.city.trim();
-    if (!raw) {
-      return null;
-    }
-
-    const normalized = normalizeCityClient(raw);
-    const comparable = raw.replace(/\s+/g, " ").toLowerCase();
-    if (normalized === comparable) {
-      return null;
-    }
-
-    return i18n("where_is_my_friends.city_will_match_as", { normalized });
+    return buildCityNormalizationHint(this.city);
   }
 
   @action
@@ -626,6 +460,7 @@ export default class LocationDiscoveryWorkflow {
     if (fieldKey === "__reset") {
       this.activeFilters = {};
       this.mutualOnly = false;
+      this.mutualIntentFallback = false;
       await this.loadResults();
       return;
     }
@@ -731,6 +566,7 @@ export default class LocationDiscoveryWorkflow {
       this.expandedRadius = response.expanded_radius ?? false;
       this.originalRadiusKm = response.original_radius_km ?? null;
       this.expandedRadiusKm = response.expanded_radius_km ?? null;
+      this.mutualIntentFallback = response.mutual_intent_fallback ?? false;
       this.composeUrl = response.local_topic_compose_url ?? null;
       this.discoveryState =
         this.availableUsers.length > 0
@@ -864,6 +700,7 @@ export default class LocationDiscoveryWorkflow {
     this.memberFilter = "";
     this.activeFilters = {};
     this.mutualOnly = false;
+    this.mutualIntentFallback = false;
     this.gpsFallback = false;
   }
 
@@ -890,6 +727,7 @@ export default class LocationDiscoveryWorkflow {
       this.memberFilter = "";
       this.activeFilters = {};
       this.mutualOnly = false;
+      this.mutualIntentFallback = false;
     } catch (error) {
       this.error = this.errorMessage(error);
     } finally {

@@ -50,7 +50,22 @@ export default class GrowthReportDashboard extends Component {
       native.limited ||
       native.window?.state_breakdown?.limited ||
       native.response_cohort_7d?.limited ||
-      native.reciprocal_conversation_7d?.limited
+      native.reciprocal_conversation_7d?.limited ||
+      native.completion_metrics?.limited ||
+      native.channel_delivery?.limited
+    );
+  }
+
+  get chatDmDegraded() {
+    return (
+      this.stats.chat_dm_enabled === false ||
+      (this.stats.funnel?.practice_invitation_pm_fallback_events ?? 0) > 0
+    );
+  }
+
+  get pmFallbackEventsCount() {
+    return formatCount(
+      this.stats.funnel?.practice_invitation_pm_fallback_events
     );
   }
 
@@ -68,6 +83,8 @@ export default class GrowthReportDashboard extends Component {
     const breakdown = nativeWindow.state_breakdown ?? {};
     const cohort = native.response_cohort_7d ?? {};
     const reciprocal = native.reciprocal_conversation_7d ?? {};
+    const completion = native.completion_metrics ?? {};
+    const channelDelivery = native.channel_delivery ?? {};
     const activeLocations = stats.locations?.active?.total ?? stats.active ?? 0;
 
     return [
@@ -104,6 +121,12 @@ export default class GrowthReportDashboard extends Component {
               "where_is_my_friends.admin.growth.metrics.message_conversion_rate"
             ),
             value: formatPercent(funnel.message_conversion_rate),
+          },
+          {
+            label: i18n(
+              "where_is_my_friends.admin.growth.metrics.first_connection_dismissal_rate"
+            ),
+            value: formatPercent(funnel.first_connection?.dismissal_rate),
           },
         ],
       },
@@ -150,6 +173,28 @@ export default class GrowthReportDashboard extends Component {
             value: reciprocal.limited
               ? i18n("where_is_my_friends.admin.growth.limited_value")
               : formatPercent(reciprocal.reciprocal_conversation_rate_7d),
+          },
+          {
+            label: i18n(
+              "where_is_my_friends.admin.growth.metrics.completion_rate"
+            ),
+            value: completion.limited
+              ? i18n("where_is_my_friends.admin.growth.limited_value")
+              : formatPercent(completion.completion_rate),
+          },
+          {
+            label: i18n(
+              "where_is_my_friends.admin.growth.metrics.pm_fallback_rate"
+            ),
+            value: channelDelivery.limited
+              ? i18n("where_is_my_friends.admin.growth.limited_value")
+              : formatPercent(channelDelivery.pm_fallback_rate),
+          },
+          {
+            label: i18n(
+              "where_is_my_friends.admin.growth.metrics.pm_fallback_events"
+            ),
+            value: this.pmFallbackEventsCount,
           },
         ],
       },
@@ -291,6 +336,18 @@ export default class GrowthReportDashboard extends Component {
             {{i18n
               "where_is_my_friends.admin.growth.privacy_notice"
               threshold=this.privacyThreshold
+            }}
+          </p>
+        {{/if}}
+
+        {{#if this.chatDmDegraded}}
+          <p
+            class="alert alert-warning growth-report-dashboard__chat-warning"
+            data-test-chat-dm-degraded-notice
+          >
+            {{i18n
+              "where_is_my_friends.admin.growth.chat_dm_degraded_notice"
+              count=this.pmFallbackEventsCount
             }}
           </p>
         {{/if}}

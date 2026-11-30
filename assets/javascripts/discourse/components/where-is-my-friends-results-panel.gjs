@@ -158,6 +158,11 @@ export default class WhereIsMyFriendsResultsPanel extends Component {
             }}
           </p>
         {{/if}}
+        {{#if @state.status.mutualIntentFallback}}
+          <p class="alert alert-info" data-test-mutual-intent-fallback>
+            {{i18n "where_is_my_friends.mutual_intent_fallback_notice"}}
+          </p>
+        {{/if}}
         <div class="where-is-my-friends__results-heading">
           <h2 data-test-results-summary>{{@state.status.summary}}</h2>
         </div>

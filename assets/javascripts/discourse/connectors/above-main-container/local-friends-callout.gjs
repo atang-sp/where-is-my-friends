@@ -223,6 +223,19 @@ export default class LocalFriendsCallout extends Component {
 
     try {
       this.data = await ajax("/where-is-my-friends/callout.json");
+      if (this.data?.dismissed) {
+        this.dismissed = true;
+        const views = Math.max(this.calloutState.views, MAX_VIEWS);
+        this.calloutState = {
+          views,
+          open: false,
+          cooldownUntil: new Date(
+            Date.now() + DISMISS_DAYS * 24 * 60 * 60 * 1000
+          ).toISOString(),
+        };
+        writeCalloutState(this.calloutState);
+        return;
+      }
       if (!this.data.location && this.data.profile_location) {
         this.city = this.data.profile_location;
         this.hasSuggestion = true;

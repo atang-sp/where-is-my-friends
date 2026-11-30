@@ -3,12 +3,7 @@
 class WhereIsMyFriendsPracticeInvitation < ActiveRecord::Base
   STATUSES = %w[pending accepted declined ignored cancelled].freeze
   SOURCES = %w[native legacy_reconfirmed].freeze
-  STARTER_TOPICS = %w[
-    online_chat
-    local_meetup
-    practice_exchange
-    flying_chess
-  ].freeze
+  STARTER_TOPICS = %w[online_chat local_meetup practice_exchange flying_chess].freeze
   MAX_NOTE_LENGTH = 500
 
   VALID_SAFETY_ITEMS = %w[
@@ -24,6 +19,10 @@ class WhereIsMyFriendsPracticeInvitation < ActiveRecord::Base
   belongs_to :recipient, class_name: "User"
   belongs_to :tag, optional: true
   belongs_to :pm_topic, class_name: "Topic", optional: true
+  has_many :practice_completions,
+           class_name: "WhereIsMyFriendsPracticeCompletion",
+           foreign_key: :practice_invitation_id,
+           dependent: :destroy
 
   before_validation :snapshot_interest_name
 
@@ -38,6 +37,14 @@ class WhereIsMyFriendsPracticeInvitation < ActiveRecord::Base
 
   def pending?
     status == "pending"
+  end
+
+  def accepted?
+    status == "accepted"
+  end
+
+  def participant?(user)
+    user.present? && (sender_id == user.id || recipient_id == user.id)
   end
 
   def conversation_url
@@ -55,7 +62,7 @@ class WhereIsMyFriendsPracticeInvitation < ActiveRecord::Base
       "where_is_my_friends.practice_invitations.preset_message",
       username: recipient.username,
       interest: interest_name,
-      locale: locale
+      locale: locale,
     )
   end
 
@@ -65,45 +72,38 @@ class WhereIsMyFriendsPracticeInvitation < ActiveRecord::Base
         "where_is_my_friends.practice_invitations.accepted_message",
         username: sender.username,
         interest: interest_name,
-        locale: locale
-      )
+        locale: locale,
+      ),
     ]
     if proposed_at
       lines << I18n.t(
         "where_is_my_friends.practice_invitations.proposed_time",
         time: I18n.l(proposed_at, format: :long, locale: locale),
-        locale: locale
+        locale: locale,
       )
     end
     if note.present?
       lines << I18n.t(
         "where_is_my_friends.practice_invitations.original_note",
         note: note,
-        locale: locale
+        locale: locale,
       )
     end
     if safety_items.present?
       safety_lines = [
-        I18n.t(
-          "where_is_my_friends.practice_invitations.safety_agreement_header",
-          locale: locale
-        )
+        I18n.t("where_is_my_friends.practice_invitations.safety_agreement_header", locale: locale),
       ]
       safety_items.each do |item|
         item_text =
           I18n.t(
             "where_is_my_friends.practice_invitations.safety_items.#{item}",
             locale: locale,
-            default: item.to_s
+            default: item.to_s,
           )
         safety_lines << "- ✅ #{item_text}"
       end
       tips =
-        I18n.t(
-          "where_is_my_friends.practice_invitations.safety_tips",
-          locale: locale,
-          default: ""
-        )
+        I18n.t("where_is_my_friends.practice_invitations.safety_tips", locale: locale, default: "")
       safety_lines << "\n> #{tips}" if tips.present?
       lines << safety_lines.join("\n")
     end
@@ -115,8 +115,7 @@ class WhereIsMyFriendsPracticeInvitation < ActiveRecord::Base
   def safety_items_must_be_valid
     return if safety_items.blank?
 
-    unless safety_items.is_a?(Array) &&
-             (safety_items - VALID_SAFETY_ITEMS).empty?
+    unless safety_items.is_a?(Array) && (safety_items - VALID_SAFETY_ITEMS).empty?
       errors.add(:safety_items, :invalid)
     end
   end
@@ -126,9 +125,7 @@ class WhereIsMyFriendsPracticeInvitation < ActiveRecord::Base
   end
 
   def participants_must_be_distinct
-    if sender_id.present? && sender_id == recipient_id
-      errors.add(:recipient_id, :invalid)
-    end
+    errors.add(:recipient_id, :invalid) if sender_id.present? && sender_id == recipient_id
   end
 end
 

@@ -26,10 +26,7 @@ module WhereIsMyFriends
 
       render json: { state: "ready", location: location_metadata(location) }
     rescue ActiveRecord::RecordInvalid
-      render_json_error(
-        I18n.t("where_is_my_friends.invalid_location"),
-        status: 422
-      )
+      render_json_error(I18n.t("where_is_my_friends.invalid_location"), status: 422)
     end
 
     def preview
@@ -44,7 +41,7 @@ module WhereIsMyFriends
                  origin: current_location,
                  raw_filters: params[:filters],
                  filterable_fields: FilterableFields.resolve,
-                 mutual_only: params[:mutual_only]
+                 mutual_only: params[:mutual_only],
                ).call
     end
 
@@ -59,16 +56,17 @@ module WhereIsMyFriends
       active_locations = UserLocation.discoverable
       window_days = report_window_days
       as_of = Time.current
-      report =
-        GrowthReport.new(since: as_of - window_days.days, as_of: as_of).call
+      report = GrowthReport.new(since: as_of - window_days.days, as_of: as_of).call
 
       render json: {
                window_days: window_days,
                active: active_locations.count,
                by_mode: active_locations.group(:discovery_mode).count,
+               chat_dm_enabled:
+                 defined?(::Chat::CreateDirectMessageChannel).present? && SiteSetting.chat_enabled,
                locations: {
-                 active: location_totals(active_locations)
-               }
+                 active: location_totals(active_locations),
+               },
              }.merge(report)
     end
 
@@ -89,7 +87,7 @@ module WhereIsMyFriends
         city: location.city,
         region: location.region,
         discovery_mode: location.discovery_mode,
-        discovery_radius_km: location.effective_discovery_radius_km
+        discovery_radius_km: location.effective_discovery_radius_km,
       }
     end
 

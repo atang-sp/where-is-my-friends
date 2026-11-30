@@ -220,6 +220,24 @@ acceptance("Where Is My Friends | first connection", function (needs) {
     assert.deepEqual(api.events, []);
   });
 
+  test("a server-side dismissed response hides the card across devices and caches local cooldown", async function (assert) {
+    api.response = {
+      state: "dismissed",
+      algorithm_version: "first_connection_v1",
+    };
+    await visit("/");
+
+    assert.dom("[data-test-first-connection-loading]").doesNotExist();
+    assert.dom("[data-test-first-connection-card]").doesNotExist();
+    assert.dom("[data-test-community-discovery]").exists();
+    assert.deepEqual(api.events, []);
+    assert.true(
+      Number.isFinite(
+        Number(localStorage.getItem(FIRST_CONNECTION_COOLDOWN_KEY))
+      )
+    );
+  });
+
   test("an API error leaves no homepage gap", async function (assert) {
     api.responseStatus = 500;
     await visit("/");

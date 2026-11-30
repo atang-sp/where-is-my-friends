@@ -13,12 +13,12 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
       privacy_threshold: 3,
       by_source: {
         "native" => {
-          limited: true
+          limited: true,
         },
         "legacy_reconfirmed" => {
-          limited: true
-        }
-      }
+          limited: true,
+        },
+      },
     )
   end
 
@@ -30,15 +30,11 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
         sender: senders.fetch(index),
         recipient: recipients.fetch(index),
         interest_name: "shared-interest",
-        created_at: as_of - 2.days
+        created_at: as_of - 2.days,
       )
     end
 
-    native =
-      described_class
-        .new(since: since, as_of: as_of)
-        .call
-        .dig(:by_source, "native")
+    native = described_class.new(since: since, as_of: as_of).call.dig(:by_source, "native")
 
     expect(native).to include(limited: false)
     expect(native.fetch(:window)).to eq(
@@ -52,14 +48,14 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
         accepted: 0,
         declined: 0,
         ignored: 0,
-        cancelled: 0
-      }
+        cancelled: 0,
+      },
     )
     expect(native.fetch(:response_cohort_7d)).to include(
       limited: false,
       mature_invitations: 0,
       in_progress_invitations: 3,
-      unresolved_within_7d: 0
+      unresolved_within_7d: 0,
     )
   end
 
@@ -71,62 +67,46 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
         interest_name: "shared-interest",
         status: status,
         created_at: as_of - 10.days,
-        responded_at: as_of + 1.day
+        responded_at: as_of + 1.day,
       )
     end
 
-    native =
-      described_class
-        .new(since: since, as_of: as_of)
-        .call
-        .dig(:by_source, "native")
+    native = described_class.new(since: since, as_of: as_of).call.dig(:by_source, "native")
 
     expect(native.dig(:window, :state_breakdown)).to include(
       responded_at_present: 0,
       pending: 3,
       accepted: 0,
       declined: 0,
-      ignored: 0
+      ignored: 0,
     )
     expect(native.fetch(:response_cohort_7d)).to include(
       mature_invitations: 3,
       responded_within_7d: 0,
       unresolved_within_7d: 3,
       response_rate_7d: 0.0,
-      median_response_seconds: nil
+      median_response_seconds: nil,
     )
   end
 
   it "reports every current state and the mature response outcomes" do
     senders = 3.times.map { Fabricate(:user) }
     recipients = 3.times.map { Fabricate(:user) }
-    %w[
-      pending
-      accepted
-      declined
-      ignored
-      cancelled
-    ].each_with_index do |status, index|
+    %w[pending accepted declined ignored cancelled].each_with_index do |status, index|
       2.times do |offset|
-        responded_at = as_of - 9.days if %w[accepted declined ignored].include?(
-          status
-        )
+        responded_at = as_of - 9.days if %w[accepted declined ignored].include?(status)
         WhereIsMyFriendsPracticeInvitation.create!(
           sender: senders.fetch((index + offset) % senders.length),
           recipient: recipients.fetch((index + offset) % recipients.length),
           interest_name: "shared-interest",
           status: status,
           created_at: as_of - 10.days,
-          responded_at: responded_at
+          responded_at: responded_at,
         )
       end
     end
 
-    native =
-      described_class
-        .new(since: since, as_of: as_of)
-        .call
-        .dig(:by_source, "native")
+    native = described_class.new(since: since, as_of: as_of).call.dig(:by_source, "native")
 
     expect(native.fetch(:window)).to eq(
       invitations_sent: 10,
@@ -139,8 +119,8 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
         accepted: 2,
         declined: 2,
         ignored: 2,
-        cancelled: 2
-      }
+        cancelled: 2,
+      },
     )
     expect(native.fetch(:response_cohort_7d)).to eq(
       limited: false,
@@ -155,7 +135,7 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
       acceptance_rate_of_mature_7d: 0.2,
       acceptance_rate_of_responded_7d: 0.3333,
       median_response_seconds: 86_400,
-      late_responses: 0
+      late_responses: 0,
     )
   end
 
@@ -170,7 +150,7 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
         interest_name: "shared-interest",
         status: "accepted",
         created_at: created_at,
-        responded_at: created_at + 7.days
+        responded_at: created_at + 7.days,
       )
       WhereIsMyFriendsPracticeInvitation.create!(
         sender: senders.fetch(index + 3),
@@ -178,7 +158,7 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
         interest_name: "shared-interest",
         status: "accepted",
         created_at: created_at,
-        responded_at: created_at + 7.days + 1.second
+        responded_at: created_at + 7.days + 1.second,
       )
     end
     3.times do |index|
@@ -186,13 +166,13 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
         sender: senders.fetch(index),
         recipient: recipients.fetch(index + 3),
         interest_name: "shared-interest",
-        created_at: as_of - 7.days
+        created_at: as_of - 7.days,
       )
       WhereIsMyFriendsPracticeInvitation.create!(
         sender: senders.fetch(index + 3),
         recipient: recipients.fetch(index),
         interest_name: "shared-interest",
-        created_at: as_of - 7.days + 1.second
+        created_at: as_of - 7.days + 1.second,
       )
     end
 
@@ -208,7 +188,7 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
       responded_within_7d: 3,
       accepted_within_7d: 3,
       unresolved_within_7d: 6,
-      late_responses: 3
+      late_responses: 3,
     )
   end
 
@@ -250,7 +230,7 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
       mature_accepted_invitations: 0,
       accepted_in_progress: 0,
       sender_followed_up_within_7d: 0,
-      reciprocal_conversation_rate_7d: 0.0
+      reciprocal_conversation_rate_7d: 0.0,
     )
   end
 
@@ -258,11 +238,7 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
     3.times { create_accepted_pm_invitation(responded_at: as_of - 10.days) }
     create_accepted_responses([1.hour])
 
-    source =
-      described_class
-        .new(since: since, as_of: as_of)
-        .call
-        .dig(:by_source, "native")
+    source = described_class.new(since: since, as_of: as_of).call.dig(:by_source, "native")
 
     expect(source.dig(:response_cohort_7d, :accepted_within_7d)).to eq(4)
     expect(source.fetch(:reciprocal_conversation_7d)).to eq(limited: true)
@@ -270,17 +246,10 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
 
   it "anchors reciprocal cohorts on acceptance inside the report window" do
     3.times do
-      create_accepted_pm_invitation(
-        responded_at: as_of - 10.days,
-        created_at: since - 1.day
-      )
+      create_accepted_pm_invitation(responded_at: as_of - 10.days, created_at: since - 1.day)
     end
 
-    source =
-      described_class
-        .new(since: since, as_of: as_of)
-        .call
-        .dig(:by_source, "native")
+    source = described_class.new(since: since, as_of: as_of).call.dig(:by_source, "native")
 
     expect(source.fetch(:window)).to eq(limited: true)
     expect(source.fetch(:response_cohort_7d)).to eq(limited: true)
@@ -289,7 +258,7 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
       mature_accepted_invitations: 3,
       accepted_in_progress: 0,
       sender_followed_up_within_7d: 0,
-      reciprocal_conversation_rate_7d: 0.0
+      reciprocal_conversation_rate_7d: 0.0,
     )
   end
 
@@ -307,20 +276,19 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
       mature_accepted_invitations: 3,
       accepted_in_progress: 0,
       sender_followed_up_within_7d: 0,
-      reciprocal_conversation_rate_7d: 0.0
+      reciprocal_conversation_rate_7d: 0.0,
     )
   end
 
   it "counts a regular sender reply inside seven days as reciprocal conversation" do
     3.times do
-      invitation, first_post =
-        create_accepted_pm_invitation(responded_at: as_of - 10.days)
+      invitation, first_post = create_accepted_pm_invitation(responded_at: as_of - 10.days)
       Fabricate(
         :post,
         topic: first_post.topic,
         user: invitation.sender,
         post_number: 2,
-        created_at: invitation.responded_at + 3.days
+        created_at: invitation.responded_at + 3.days,
       )
     end
 
@@ -333,20 +301,19 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
     expect(reciprocal).to include(
       mature_accepted_invitations: 3,
       sender_followed_up_within_7d: 3,
-      reciprocal_conversation_rate_7d: 1.0
+      reciprocal_conversation_rate_7d: 1.0,
     )
   end
 
   it "does not count a sender reply after the seven-day follow-up window" do
     3.times do
-      invitation, first_post =
-        create_accepted_pm_invitation(responded_at: as_of - 10.days)
+      invitation, first_post = create_accepted_pm_invitation(responded_at: as_of - 10.days)
       Fabricate(
         :post,
         topic: first_post.topic,
         user: invitation.sender,
         post_number: 2,
-        created_at: invitation.responded_at + 7.days + 1.second
+        created_at: invitation.responded_at + 7.days + 1.second,
       )
     end
 
@@ -359,7 +326,7 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
     expect(reciprocal).to include(
       mature_accepted_invitations: 3,
       sender_followed_up_within_7d: 0,
-      reciprocal_conversation_rate_7d: 0.0
+      reciprocal_conversation_rate_7d: 0.0,
     )
   end
 
@@ -370,21 +337,18 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
       { post_type: Post.types[:moderator_action] },
       { user: Fabricate(:user) },
       { user: Discourse.system_user },
-      { created_at: nil }
+      { created_at: nil },
     ]
 
     invalid_attributes.each do |attributes|
-      invitation, first_post =
-        create_accepted_pm_invitation(responded_at: as_of - 10.days)
+      invitation, first_post = create_accepted_pm_invitation(responded_at: as_of - 10.days)
       defaults = {
         topic: first_post.topic,
         user: invitation.sender,
         post_number: 2,
-        created_at: invitation.responded_at + 1.day
+        created_at: invitation.responded_at + 1.day,
       }
-      defaults[:created_at] = invitation.responded_at if attributes[
-        :created_at
-      ].nil?
+      defaults[:created_at] = invitation.responded_at if attributes[:created_at].nil?
       Fabricate(:post, **defaults.merge(attributes.compact))
     end
 
@@ -397,7 +361,7 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
     expect(reciprocal).to include(
       mature_accepted_invitations: 6,
       sender_followed_up_within_7d: 0,
-      reciprocal_conversation_rate_7d: 0.0
+      reciprocal_conversation_rate_7d: 0.0,
     )
   end
 
@@ -415,7 +379,7 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
       mature_accepted_invitations: 0,
       accepted_in_progress: 3,
       sender_followed_up_within_7d: 0,
-      reciprocal_conversation_rate_7d: 0.0
+      reciprocal_conversation_rate_7d: 0.0,
     )
   end
 
@@ -426,7 +390,7 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
         recipient: Fabricate(:user),
         interest_name: "native-interest",
         source: "native",
-        created_at: as_of - 2.days
+        created_at: as_of - 2.days,
       )
     end
     4.times do
@@ -435,18 +399,14 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
         recipient: Fabricate(:user),
         interest_name: "legacy-interest",
         source: "legacy_reconfirmed",
-        created_at: as_of - 2.days
+        created_at: as_of - 2.days,
       )
     end
 
     report = described_class.new(since: since, as_of: as_of).call
 
-    expect(report.dig(:by_source, "native", :window, :invitations_sent)).to eq(
-      3
-    )
-    expect(
-      report.dig(:by_source, "legacy_reconfirmed", :window, :invitations_sent)
-    ).to eq(4)
+    expect(report.dig(:by_source, "native", :window, :invitations_sent)).to eq(3)
+    expect(report.dig(:by_source, "legacy_reconfirmed", :window, :invitations_sent)).to eq(4)
     expect(report).not_to include(:total, :invitations_sent)
   end
 
@@ -456,7 +416,7 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
       recipient: Fabricate(:user),
       interest_name: "native-interest",
       source: "native",
-      created_at: as_of - 2.days
+      created_at: as_of - 2.days,
     )
     3.times do
       WhereIsMyFriendsPracticeInvitation.create!(
@@ -464,21 +424,19 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
         recipient: Fabricate(:user),
         interest_name: "legacy-interest",
         source: "legacy_reconfirmed",
-        created_at: as_of - 2.days
+        created_at: as_of - 2.days,
       )
     end
 
     report = described_class.new(since: since, as_of: as_of).call
 
     expect(report.dig(:by_source, "native")).to eq(limited: true)
-    expect(
-      report.dig(:by_source, "legacy_reconfirmed", :window, :invitations_sent)
-    ).to eq(3)
+    expect(report.dig(:by_source, "legacy_reconfirmed", :window, :invitations_sent)).to eq(3)
     expect(report.keys).to contain_exactly(
       :as_of,
       :seven_day_cutoff,
       :privacy_threshold,
-      :by_source
+      :by_source,
     )
   end
 
@@ -491,14 +449,14 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
         interest_name: "shared-interest",
         status: "accepted",
         created_at: created_at,
-        responded_at: created_at + 1.day
+        responded_at: created_at + 1.day,
       )
       WhereIsMyFriendsPracticeInvitation.create!(
         sender: Fabricate(:user),
         recipient: Fabricate(:user),
         interest_name: "shared-interest",
         status: "pending",
-        created_at: created_at
+        created_at: created_at,
       )
     end
     WhereIsMyFriendsPracticeInvitation.create!(
@@ -507,7 +465,7 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
       interest_name: "shared-interest",
       status: "accepted",
       created_at: created_at,
-      responded_at: created_at + 8.days
+      responded_at: created_at + 8.days,
     )
 
     cohort =
@@ -525,7 +483,7 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
         sender: Fabricate(:user),
         recipient: Fabricate(:user),
         interest_name: "shared-interest",
-        created_at: as_of - 2.days
+        created_at: as_of - 2.days,
       )
     end
     WhereIsMyFriendsPracticeInvitation.create!(
@@ -534,34 +492,29 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
       interest_name: "shared-interest",
       status: "declined",
       created_at: as_of - 2.days,
-      responded_at: as_of - 1.day
+      responded_at: as_of - 1.day,
     )
 
-    window =
-      described_class
-        .new(since: since, as_of: as_of)
-        .call
-        .dig(:by_source, "native", :window)
+    window = described_class.new(since: since, as_of: as_of).call.dig(:by_source, "native", :window)
 
     expect(window).to include(
       invitations_sent: 4,
       unique_senders: 4,
       unique_recipients: 4,
       state_breakdown: {
-        limited: true
-      }
+        limited: true,
+      },
     )
   end
 
   it "hides the reciprocal breakdown when only a small sender subgroup follows up" do
-    invitation, first_post =
-      create_accepted_pm_invitation(responded_at: as_of - 10.days)
+    invitation, first_post = create_accepted_pm_invitation(responded_at: as_of - 10.days)
     Fabricate(
       :post,
       topic: first_post.topic,
       user: invitation.sender,
       post_number: 2,
-      created_at: invitation.responded_at + 1.day
+      created_at: invitation.responded_at + 1.day,
     )
     2.times { create_accepted_pm_invitation(responded_at: as_of - 10.days) }
 
@@ -589,28 +542,21 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
     skip("Chat plugin not loaded") unless defined?(::Chat::DirectMessageChannel)
 
     SiteSetting.chat_enabled = true
-    SiteSetting.direct_message_enabled_groups =
-      Group::AUTO_GROUPS[:trust_level_0].to_s
+    SiteSetting.direct_message_enabled_groups = Group::AUTO_GROUPS[:trust_level_0].to_s
     SiteSetting.chat_allowed_groups = Group::AUTO_GROUPS[:trust_level_0].to_s
 
     3.times do
       sender = Fabricate(:user, refresh_auto_groups: true)
       recipient = Fabricate(:user, refresh_auto_groups: true)
-      sender.user_option.update!(
-        chat_enabled: true,
-        allow_private_messages: true
-      )
-      recipient.user_option.update!(
-        chat_enabled: true,
-        allow_private_messages: true
-      )
+      sender.user_option.update!(chat_enabled: true, allow_private_messages: true)
+      recipient.user_option.update!(chat_enabled: true, allow_private_messages: true)
       channel =
         ::Chat::CreateDirectMessageChannel.call(
           guardian: Guardian.new(recipient),
           params: {
             target_usernames: [sender.username],
-            upsert: true
-          }
+            upsert: true,
+          },
         ).channel
       responded_at = as_of - 10.days
       WhereIsMyFriendsPracticeInvitation.create!(
@@ -620,7 +566,7 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
         status: "accepted",
         created_at: responded_at - 1.day,
         responded_at: responded_at,
-        chat_channel_id: channel.id
+        chat_channel_id: channel.id,
       )
       channel.add(sender)
       ::Chat::Message.create!(
@@ -629,7 +575,7 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
         last_editor: sender,
         message: "Hello in chat",
         cooked: "<p>Hello in chat</p>",
-        created_at: responded_at + 2.days
+        created_at: responded_at + 2.days,
       )
     end
 
@@ -643,8 +589,64 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
       limited: false,
       mature_accepted_invitations: 3,
       sender_followed_up_within_7d: 3,
-      reciprocal_conversation_rate_7d: 1.0
+      reciprocal_conversation_rate_7d: 1.0,
     )
+  end
+
+  it "tracks completion metrics and channel delivery fallback with privacy guards" do
+    invitations =
+      3.times.map do |idx|
+        sender = Fabricate(:user)
+        recipient = Fabricate(:user)
+        responded_at = as_of - 2.days
+        inv =
+          WhereIsMyFriendsPracticeInvitation.create!(
+            sender: sender,
+            recipient: recipient,
+            interest_name: "shared-interest",
+            status: "accepted",
+            created_at: responded_at - 1.day,
+            responded_at: responded_at,
+            chat_channel_id: 1000 + idx,
+          )
+        WhereIsMyFriendsPracticeCompletion.record!(
+          invitation: inv,
+          user: sender,
+          at: responded_at + 1.hour,
+        )
+        WhereIsMyFriendsPracticeCompletion.record!(
+          invitation: inv,
+          user: recipient,
+          at: responded_at + 2.hours,
+        )
+        inv
+      end
+
+    native = described_class.new(since: since, as_of: as_of).call.dig(:by_source, "native")
+
+    expect(native.fetch(:completion_metrics)).to eq(
+      limited: false,
+      accepted_invitations: 3,
+      completed_invitations: 3,
+      mutually_completed_invitations: 3,
+      completion_rate: 1.0,
+      mutual_completion_rate: 1.0,
+    )
+    expect(native.fetch(:channel_delivery)).to eq(
+      limited: false,
+      chat_dm_count: 3,
+      pm_fallback_count: 0,
+      pm_fallback_rate: 0.0,
+    )
+
+    # Small PM fallback and completed subgroups (< privacy threshold 3) are suppressed
+    create_accepted_pm_invitation(responded_at: as_of - 2.days)
+    invitations.first(2).each { |inv| inv.practice_completions.destroy_all }
+
+    updated_native = described_class.new(since: since, as_of: as_of).call.dig(:by_source, "native")
+
+    expect(updated_native.fetch(:completion_metrics)).to eq(limited: true)
+    expect(updated_native.fetch(:channel_delivery)).to eq(limited: true)
   end
 
   def create_accepted_responses(delays)
@@ -656,7 +658,7 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
         interest_name: "shared-interest",
         status: "accepted",
         created_at: created_at,
-        responded_at: created_at + delay
+        responded_at: created_at + delay,
       )
     end
   end
@@ -674,7 +676,7 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
         user: recipient,
         recipient: sender,
         post_number: 1,
-        created_at: responded_at
+        created_at: responded_at,
       )
     invitation =
       WhereIsMyFriendsPracticeInvitation.create!(
@@ -685,14 +687,14 @@ RSpec.describe WhereIsMyFriends::ConnectionMetrics do
         status: "accepted",
         created_at: created_at,
         responded_at: responded_at,
-        pm_topic: first_post.topic
+        pm_topic: first_post.topic,
       )
     [invitation, first_post]
   end
 
   def connection_queries
-    track_sql_queries do
-      described_class.new(since: since, as_of: as_of).call
-    end.grep(/where_is_my_friends_practice_invitations|FROM "posts"/).length
+    track_sql_queries { described_class.new(since: since, as_of: as_of).call }.grep(
+      /where_is_my_friends_practice_invitations|FROM "posts"/,
+    ).length
   end
 end

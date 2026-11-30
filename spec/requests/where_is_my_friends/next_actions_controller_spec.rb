@@ -9,13 +9,9 @@ module WhereIsMyFriends
           purpose: "learn",
           personalization_enabled: true,
           recommendable: true,
-          completed_at: Time.current
+          completed_at: Time.current,
         )
-      [
-        interest,
-        design_interest,
-        community_interest
-      ].each_with_index do |tag, index|
+      [interest, design_interest, community_interest].each_with_index do |tag, index|
         profile.interests.create!(tag: tag, position: index)
       end
       profile
@@ -31,7 +27,7 @@ module WhereIsMyFriends
             user: recipient,
             recipient: user,
             post_number: 1,
-            created_at: accepted_at
+            created_at: accepted_at,
           )
         WhereIsMyFriendsPracticeInvitation.create!(
           sender: user,
@@ -39,7 +35,7 @@ module WhereIsMyFriends
           interest_name: "shared-interest",
           status: "accepted",
           responded_at: accepted_at,
-          pm_topic: first_post.topic
+          pm_topic: first_post.topic,
         )
       end
     end
@@ -51,13 +47,11 @@ module WhereIsMyFriends
             WhereIsMyFriends::NextAction.new(
               user: user,
               guardian: Guardian.new(user),
-              as_of: Time.current
+              as_of: Time.current,
             ).call
           end
         end
-      queries.grep(
-        /where_is_my_friends_practice_invitations|FROM "topics"|FROM "posts"/
-      ).length
+      queries.grep(/where_is_my_friends_practice_invitations|FROM "topics"|FROM "posts"/).length
     end
 
     def all_next_action_query_count
@@ -67,7 +61,7 @@ module WhereIsMyFriends
             WhereIsMyFriends::NextAction.new(
               user: user,
               guardian: Guardian.new(user),
-              as_of: Time.current
+              as_of: Time.current,
             ).call
           end
         end
@@ -84,7 +78,7 @@ module WhereIsMyFriends
             purpose: "share",
             personalization_enabled: true,
             recommendable: true,
-            completed_at: Time.current
+            completed_at: Time.current,
           )
         profile.interests.create!(tag: interest, position: 0)
       end
@@ -116,8 +110,7 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
     sign_in(user) unless RSpec.current_example.metadata[:anonymous]
   end
 
-  it "fails closed for anonymous users and disabled feature switches",
-     :anonymous do
+  it "fails closed for anonymous users and disabled feature switches", :anonymous do
     get "/where-is-my-friends/next-action.json"
     expect(response.status).to eq(403)
 
@@ -139,13 +132,10 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
       WhereIsMyFriends::NextAction.new(
         user: user,
         guardian: Guardian.new(user),
-        as_of: Time.current
+        as_of: Time.current,
       ).call
 
-    expect(result).to eq(
-      state: "empty",
-      algorithm_version: "first_connection_v1"
-    )
+    expect(result).to eq(state: "empty", algorithm_version: "first_connection_v1")
   end
 
   it "skips invitation and recommendation actions when their settings are off" do
@@ -153,7 +143,7 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
       sender: sender,
       recipient: user,
       tag: interest,
-      interest_name: interest.name
+      interest_name: interest.name,
     )
     SiteSetting.where_is_my_friends_practice_invitations_enabled = false
 
@@ -172,14 +162,13 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
     expect(response.parsed_body).to eq(
       "state" => "onboarding",
       "title_key" => "where_is_my_friends.first_connection.onboarding.title",
-      "description_key" =>
-        "where_is_my_friends.first_connection.onboarding.description",
+      "description_key" => "where_is_my_friends.first_connection.onboarding.description",
       "primary_action" => {
         "kind" => "open_onboarding",
         "label_key" => "where_is_my_friends.first_connection.onboarding.cta",
-        "url" => "/where-is-my-friends/interests"
+        "url" => "/where-is-my-friends/interests",
       },
-      "algorithm_version" => "first_connection_v1"
+      "algorithm_version" => "first_connection_v1",
     )
   end
 
@@ -190,7 +179,7 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
         recipient: user,
         tag: interest,
         interest_name: interest.name,
-        note: "Private invitation note"
+        note: "Private invitation note",
       )
 
     get "/where-is-my-friends/next-action.json"
@@ -198,23 +187,20 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
     expect(response.status).to eq(200)
     expect(response.parsed_body).to eq(
       "state" => "incoming_invitation",
-      "title_key" =>
-        "where_is_my_friends.first_connection.incoming_invitation.title",
-      "description_key" =>
-        "where_is_my_friends.first_connection.incoming_invitation.description",
+      "title_key" => "where_is_my_friends.first_connection.incoming_invitation.title",
+      "description_key" => "where_is_my_friends.first_connection.incoming_invitation.description",
       "primary_action" => {
         "kind" => "open_invitation",
-        "label_key" =>
-          "where_is_my_friends.first_connection.incoming_invitation.cta",
-        "url" => "/where-is-my-friends/interests"
+        "label_key" => "where_is_my_friends.first_connection.incoming_invitation.cta",
+        "url" => "/where-is-my-friends/interests",
       },
-      "algorithm_version" => "first_connection_v1"
+      "algorithm_version" => "first_connection_v1",
     )
     expect(response.body).not_to include(
       invitation.id.to_s,
       invitation.note,
       sender.username,
-      interest.name
+      interest.name,
     )
   end
 
@@ -226,7 +212,7 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
         user: sender,
         recipient: user,
         post_number: 1,
-        created_at: accepted_at
+        created_at: accepted_at,
       )
     WhereIsMyFriendsPracticeInvitation.create!(
       sender: user,
@@ -235,13 +221,13 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
       interest_name: interest.name,
       status: "accepted",
       responded_at: accepted_at,
-      pm_topic: first_post.topic
+      pm_topic: first_post.topic,
     )
     WhereIsMyFriendsPracticeInvitation.create!(
       sender: outsider,
       recipient: user,
       tag: interest,
-      interest_name: interest.name
+      interest_name: interest.name,
     )
 
     get "/where-is-my-friends/next-action.json"
@@ -257,7 +243,7 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
         user: sender,
         recipient: user,
         post_number: 1,
-        created_at: accepted_at
+        created_at: accepted_at,
       )
     WhereIsMyFriendsPracticeInvitation.create!(
       sender: user,
@@ -266,7 +252,7 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
       interest_name: interest.name,
       status: "accepted",
       responded_at: accepted_at,
-      pm_topic: first_post.topic
+      pm_topic: first_post.topic,
     )
 
     get "/where-is-my-friends/next-action.json"
@@ -274,17 +260,14 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
     expect(response.status).to eq(200)
     expect(response.parsed_body).to eq(
       "state" => "continue_conversation",
-      "title_key" =>
-        "where_is_my_friends.first_connection.continue_conversation.title",
-      "description_key" =>
-        "where_is_my_friends.first_connection.continue_conversation.description",
+      "title_key" => "where_is_my_friends.first_connection.continue_conversation.title",
+      "description_key" => "where_is_my_friends.first_connection.continue_conversation.description",
       "primary_action" => {
         "kind" => "open_conversation",
-        "label_key" =>
-          "where_is_my_friends.first_connection.continue_conversation.cta",
-        "url" => "/t/#{first_post.topic_id}"
+        "label_key" => "where_is_my_friends.first_connection.continue_conversation.cta",
+        "url" => "/t/#{first_post.topic_id}",
       },
-      "algorithm_version" => "first_connection_v1"
+      "algorithm_version" => "first_connection_v1",
     )
     expect(response.body).not_to include(first_post.raw, sender.username)
   end
@@ -297,7 +280,7 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
         user: sender,
         recipient: user,
         post_number: 1,
-        created_at: accepted_at
+        created_at: accepted_at,
       )
     WhereIsMyFriendsPracticeInvitation.create!(
       sender: user,
@@ -306,14 +289,14 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
       interest_name: interest.name,
       status: "accepted",
       responded_at: accepted_at,
-      pm_topic: first_post.topic
+      pm_topic: first_post.topic,
     )
     Fabricate(
       :post,
       topic: first_post.topic,
       user: user,
       post_number: 2,
-      created_at: accepted_at + 1.hour
+      created_at: accepted_at + 1.hour,
     )
 
     get "/where-is-my-friends/next-action.json"
@@ -331,7 +314,7 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
         user: sender,
         recipient: user,
         post_number: 1,
-        created_at: accepted_at
+        created_at: accepted_at,
       )
     invitation =
       WhereIsMyFriendsPracticeInvitation.create!(
@@ -341,24 +324,16 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
         interest_name: interest.name,
         status: "accepted",
         responded_at: accepted_at,
-        pm_topic: first_post.topic
+        pm_topic: first_post.topic,
       )
 
     action =
-      WhereIsMyFriends::NextAction.new(
-        user: user,
-        guardian: Guardian.new(user),
-        as_of: as_of
-      ).call
+      WhereIsMyFriends::NextAction.new(user: user, guardian: Guardian.new(user), as_of: as_of).call
     expect(action.fetch(:state)).to eq("continue_conversation")
 
     invitation.update!(responded_at: accepted_at - 1.second)
     action =
-      WhereIsMyFriends::NextAction.new(
-        user: user,
-        guardian: Guardian.new(user),
-        as_of: as_of
-      ).call
+      WhereIsMyFriends::NextAction.new(user: user, guardian: Guardian.new(user), as_of: as_of).call
     expect(action.fetch(:state)).to eq("onboarding")
   end
 
@@ -370,7 +345,7 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
         user: sender,
         recipient: outsider,
         post_number: 1,
-        created_at: accepted_at
+        created_at: accepted_at,
       )
     WhereIsMyFriendsPracticeInvitation.create!(
       sender: user,
@@ -379,7 +354,7 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
       interest_name: interest.name,
       status: "accepted",
       responded_at: accepted_at,
-      pm_topic: first_post.topic
+      pm_topic: first_post.topic,
     )
     get "/where-is-my-friends/next-action.json"
 
@@ -396,7 +371,7 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
         title: "A fresh Ruby question waiting for a first reply",
         tags: [interest],
         created_at: 2.hours.ago,
-        bumped_at: 2.hours.ago
+        bumped_at: 2.hours.ago,
       )
     topic.update_columns(posts_count: 1, highest_post_number: 1)
 
@@ -406,25 +381,24 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
     expect(response.parsed_body).to eq(
       "state" => "topic",
       "title_key" => "where_is_my_friends.first_connection.topic.title",
-      "description_key" =>
-        "where_is_my_friends.first_connection.topic.description",
+      "description_key" => "where_is_my_friends.first_connection.topic.description",
       "primary_action" => {
         "kind" => "open_topic",
         "label_key" => "where_is_my_friends.first_connection.topic.cta",
-        "url" => "/t/#{topic.slug}/#{topic.id}"
+        "url" => "/t/#{topic.slug}/#{topic.id}",
       },
       "secondary_action" => {
         "kind" => "open_recommendations",
         "label_key" => "where_is_my_friends.first_connection.more",
-        "url" => "/where-is-my-friends/interests"
+        "url" => "/where-is-my-friends/interests",
       },
       "recommendation_group" => "topics",
-      "algorithm_version" => "first_connection_v1"
+      "algorithm_version" => "first_connection_v1",
     )
     expect(response.body).not_to include(
       "matching_interests",
       "reason_interests",
-      "invitation_interests"
+      "invitation_interests",
     )
   end
 
@@ -439,7 +413,7 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
           tags: [interest, design_interest, community_interest],
           created_at: 5.days.ago,
           bumped_at: index.minutes.ago,
-          like_count: 100 - index
+          like_count: 100 - index,
         )
       3.times { Fabricate(:post, topic: unread, user: sender) }
       unread.update_columns(posts_count: 4, highest_post_number: 4)
@@ -451,7 +425,7 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
         title: "A small Ruby question still waiting for a reply",
         tags: [interest],
         created_at: 2.hours.ago,
-        bumped_at: 2.hours.ago
+        bumped_at: 2.hours.ago,
       )
     waiting.update_columns(posts_count: 1, highest_post_number: 1)
 
@@ -460,7 +434,7 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
     expect(response.status).to eq(200)
     expect(response.parsed_body).to include(
       "state" => "topic",
-      "primary_action" => include("url" => "/t/#{waiting.slug}/#{waiting.id}")
+      "primary_action" => include("url" => "/t/#{waiting.slug}/#{waiting.id}"),
     )
   end
 
@@ -472,7 +446,7 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
         purpose: "share",
         personalization_enabled: true,
         recommendable: true,
-        completed_at: Time.current
+        completed_at: Time.current,
       )
     candidate_profile.interests.create!(tag: interest, position: 0)
     candidate_topic =
@@ -482,23 +456,11 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
         title: "Ruby practices from the community",
         tags: [interest],
         created_at: 5.days.ago,
-        bumped_at: 1.day.ago
+        bumped_at: 1.day.ago,
       )
-    Fabricate(
-      :post,
-      topic: candidate_topic,
-      user: sender,
-      post_number: 1,
-      created_at: 5.days.ago
-    )
+    Fabricate(:post, topic: candidate_topic, user: sender, post_number: 1, created_at: 5.days.ago)
     public_topic = Fabricate(:topic, user: outsider, created_at: 2.days.ago)
-    Fabricate(
-      :post,
-      topic: public_topic,
-      user: user,
-      post_number: 2,
-      created_at: 1.day.ago
-    )
+    Fabricate(:post, topic: public_topic, user: user, post_number: 2, created_at: 1.day.ago)
 
     get "/where-is-my-friends/next-action.json"
 
@@ -506,25 +468,24 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
     expect(response.parsed_body).to eq(
       "state" => "person",
       "title_key" => "where_is_my_friends.first_connection.person.title",
-      "description_key" =>
-        "where_is_my_friends.first_connection.person.description",
+      "description_key" => "where_is_my_friends.first_connection.person.description",
       "primary_action" => {
         "kind" => "open_person_topic",
         "label_key" => "where_is_my_friends.first_connection.person.topic_cta",
-        "url" => "/t/#{candidate_topic.slug}/#{candidate_topic.id}"
+        "url" => "/t/#{candidate_topic.slug}/#{candidate_topic.id}",
       },
       "secondary_action" => {
         "kind" => "open_recommendations",
         "label_key" => "where_is_my_friends.first_connection.more_people",
-        "url" => "/where-is-my-friends/interests"
+        "url" => "/where-is-my-friends/interests",
       },
       "recommendation_group" => "people",
-      "algorithm_version" => "first_connection_v1"
+      "algorithm_version" => "first_connection_v1",
     )
     expect(response.body).not_to include(
       sender.username,
       "reason_interests",
-      "invitation_interests"
+      "invitation_interests",
     )
   end
 
@@ -536,7 +497,7 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
         purpose: "share",
         personalization_enabled: true,
         recommendable: true,
-        completed_at: Time.current
+        completed_at: Time.current,
       )
     candidate_profile.interests.create!(tag: interest, position: 0)
     candidate_topic =
@@ -545,35 +506,22 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
         user: sender,
         title: "A public Ruby topic for the next action",
         tags: [interest],
-        created_at: 5.days.ago
+        created_at: 5.days.ago,
       )
     Fabricate(:post, topic: candidate_topic, user: sender, post_number: 1)
-    Fabricate(
-      :private_message_post,
-      user: user,
-      recipient: outsider,
-      created_at: 1.day.ago
-    )
+    Fabricate(:private_message_post, user: user, recipient: outsider, created_at: 1.day.ago)
     members = Group.find(Group::AUTO_GROUPS[:trust_level_0])
     private_category = Fabricate(:private_category, group: members)
-    private_topic =
-      Fabricate(:topic, user: outsider, category: private_category)
-    Fabricate(
-      :post,
-      topic: private_topic,
-      user: user,
-      post_number: 2,
-      created_at: 1.day.ago
-    )
+    private_topic = Fabricate(:topic, user: outsider, category: private_category)
+    Fabricate(:post, topic: private_topic, user: user, post_number: 2, created_at: 1.day.ago)
 
     get "/where-is-my-friends/next-action.json"
 
     expect(response.status).to eq(200)
     expect(response.parsed_body).to include(
       "state" => "topic",
-      "primary_action" =>
-        include("url" => "/t/#{candidate_topic.slug}/#{candidate_topic.id}"),
-      "recommendation_group" => "topics"
+      "primary_action" => include("url" => "/t/#{candidate_topic.slug}/#{candidate_topic.id}"),
+      "recommendation_group" => "topics",
     )
   end
 
@@ -585,17 +533,11 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
         purpose: "share",
         personalization_enabled: true,
         recommendable: true,
-        completed_at: Time.current
+        completed_at: Time.current,
       )
     candidate_profile.interests.create!(tag: interest, position: 0)
     public_topic = Fabricate(:topic, user: outsider, created_at: 2.days.ago)
-    Fabricate(
-      :post,
-      topic: public_topic,
-      user: user,
-      post_number: 2,
-      created_at: 1.day.ago
-    )
+    Fabricate(:post, topic: public_topic, user: user, post_number: 2, created_at: 1.day.ago)
 
     get "/where-is-my-friends/next-action.json"
 
@@ -604,11 +546,10 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
       "state" => "person",
       "primary_action" => {
         "kind" => "open_person_profile",
-        "label_key" =>
-          "where_is_my_friends.first_connection.person.profile_cta",
-        "url" => "/u/#{sender.username}"
+        "label_key" => "where_is_my_friends.first_connection.person.profile_cta",
+        "url" => "/u/#{sender.username}",
       },
-      "recommendation_group" => "people"
+      "recommendation_group" => "people",
     )
   end
 
@@ -624,37 +565,23 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
           purpose: "share",
           personalization_enabled: true,
           recommendable: true,
-          completed_at: Time.current
+          completed_at: Time.current,
         )
       profile.interests.create!(tag: interest, position: 0)
     end
-    IgnoredUser.create!(
-      user: user,
-      ignored_user: sender,
-      expiring_at: 1.year.from_now
-    )
+    IgnoredUser.create!(user: user, ignored_user: sender, expiring_at: 1.year.from_now)
     MutedUser.create!(user: muted, muted_user: user)
     SiteSetting.allow_users_to_hide_profile = true
     hidden.user_option.update!(hide_profile: true)
     public_topic = Fabricate(:topic, user: outsider, created_at: 2.days.ago)
-    Fabricate(
-      :post,
-      topic: public_topic,
-      user: user,
-      post_number: 2,
-      created_at: 1.day.ago
-    )
+    Fabricate(:post, topic: public_topic, user: user, post_number: 2, created_at: 1.day.ago)
     SiteSetting.where_is_my_friends_dynamics_enabled = false
 
     get "/where-is-my-friends/next-action.json"
 
     expect(response.status).to eq(200)
     expect(response.parsed_body.fetch("state")).to eq("local_discovery")
-    expect(response.body).not_to include(
-      sender.username,
-      muted.username,
-      hidden.username
-    )
+    expect(response.body).not_to include(sender.username, muted.username, hidden.username)
   end
 
   it "falls back to a visible recent dynamic when recommendations are empty" do
@@ -664,20 +591,14 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
     SiteSetting.where_is_my_friends_dynamics_enabled = true
     SiteSetting.where_is_my_friends_dynamics_category_id = category.id
     SiteSetting.default_categories_muted = category.id.to_s
-    dynamic =
-      Fabricate(
-        :topic,
-        user: sender,
-        category: category,
-        title: "A private member dynamic"
-      )
+    dynamic = Fabricate(:topic, user: sender, category: category, title: "A private member dynamic")
     first_post =
       Fabricate(
         :post,
         topic: dynamic,
         user: sender,
         post_number: 1,
-        raw: "Private dynamic body that must not reach the card"
+        raw: "Private dynamic body that must not reach the card",
       )
     dynamic.custom_fields[WhereIsMyFriends::DynamicFeed::FIELD] = true
     dynamic.save_custom_fields
@@ -689,15 +610,14 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
     expect(response.parsed_body).to eq(
       "state" => "dynamic",
       "title_key" => "where_is_my_friends.first_connection.dynamic.title",
-      "description_key" =>
-        "where_is_my_friends.first_connection.dynamic.description",
+      "description_key" => "where_is_my_friends.first_connection.dynamic.description",
       "primary_action" => {
         "kind" => "open_dynamic",
         "label_key" => "where_is_my_friends.first_connection.dynamic.cta",
-        "url" => "/t/#{dynamic.slug}/#{dynamic.id}"
+        "url" => "/t/#{dynamic.slug}/#{dynamic.id}",
       },
       "recommendation_group" => "dynamics",
-      "algorithm_version" => "first_connection_v1"
+      "algorithm_version" => "first_connection_v1",
     )
     expect(response.body).not_to include(first_post.raw, sender.username)
   end
@@ -711,17 +631,14 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
     expect(response.status).to eq(200)
     expect(response.parsed_body).to eq(
       "state" => "local_discovery",
-      "title_key" =>
-        "where_is_my_friends.first_connection.local_discovery.title",
-      "description_key" =>
-        "where_is_my_friends.first_connection.local_discovery.description",
+      "title_key" => "where_is_my_friends.first_connection.local_discovery.title",
+      "description_key" => "where_is_my_friends.first_connection.local_discovery.description",
       "primary_action" => {
         "kind" => "open_local_discovery",
-        "label_key" =>
-          "where_is_my_friends.first_connection.local_discovery.cta",
-        "url" => "/where-is-my-friends"
+        "label_key" => "where_is_my_friends.first_connection.local_discovery.cta",
+        "url" => "/where-is-my-friends",
       },
-      "algorithm_version" => "first_connection_v1"
+      "algorithm_version" => "first_connection_v1",
     )
   end
 
@@ -729,28 +646,27 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
     WhereIsMyFriendsInterestProfile.create!(
       user: user,
       personalization_enabled: false,
-      dismissed_at: Time.current
+      dismissed_at: Time.current,
     )
     SiteSetting.where_is_my_friends_dynamics_enabled = false
     service =
       WhereIsMyFriends::NextAction.new(
         user: user,
         guardian: Guardian.new(user),
-        as_of: Time.current
+        as_of: Time.current,
       )
     allow(service).to receive(:local_discovery_available?).and_return(false)
 
     expect(service.call).to eq(
       state: "recommendations",
       title_key: "where_is_my_friends.first_connection.recommendations.title",
-      description_key:
-        "where_is_my_friends.first_connection.recommendations.description",
+      description_key: "where_is_my_friends.first_connection.recommendations.description",
       primary_action: {
         kind: "open_recommendations",
         label_key: "where_is_my_friends.first_connection.recommendations.cta",
-        url: "/where-is-my-friends/interests"
+        url: "/where-is-my-friends/interests",
       },
-      algorithm_version: "first_connection_v1"
+      algorithm_version: "first_connection_v1",
     )
   end
 
@@ -761,14 +677,11 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
       WhereIsMyFriends::NextAction.new(
         user: user,
         guardian: Guardian.new(user),
-        as_of: Time.current
+        as_of: Time.current,
       )
     allow(service).to receive(:local_discovery_available?).and_return(false)
 
-    expect(service.call).to eq(
-      state: "empty",
-      algorithm_version: "first_connection_v1"
-    )
+    expect(service.call).to eq(state: "empty", algorithm_version: "first_connection_v1")
   end
 
   it "keeps accepted-PM follow-up queries bounded as candidates grow" do
@@ -787,13 +700,7 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
   it "keeps person-action queries constant as recommendation candidates grow" do
     complete_interest_profile
     public_topic = Fabricate(:topic, user: outsider, created_at: 2.days.ago)
-    Fabricate(
-      :post,
-      topic: public_topic,
-      user: user,
-      post_number: 2,
-      created_at: 1.day.ago
-    )
+    Fabricate(:post, topic: public_topic, user: user, post_number: 2, created_at: 1.day.ago)
     create_recommended_people(1)
     all_next_action_query_count
     small_count = all_next_action_query_count
@@ -806,13 +713,10 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
   end
 
   it "prompts the original sender to continue an accepted Chat DM and stops after sender replies" do
-    unless defined?(::Chat::CreateDirectMessageChannel)
-      skip("Chat plugin not loaded")
-    end
+    skip("Chat plugin not loaded") unless defined?(::Chat::CreateDirectMessageChannel)
 
     SiteSetting.chat_enabled = true
-    SiteSetting.direct_message_enabled_groups =
-      Group::AUTO_GROUPS[:trust_level_0].to_s
+    SiteSetting.direct_message_enabled_groups = Group::AUTO_GROUPS[:trust_level_0].to_s
     SiteSetting.chat_allowed_groups = Group::AUTO_GROUPS[:trust_level_0].to_s
     user.change_trust_level!(TrustLevel[1])
     user.user_option.update!(chat_enabled: true, allow_private_messages: true)
@@ -823,15 +727,15 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
         guardian: Guardian.new(sender),
         params: {
           target_usernames: [user.username],
-          upsert: true
-        }
+          upsert: true,
+        },
       ).channel
     ::Chat::CreateMessage.call(
       guardian: Guardian.new(sender),
       params: {
         chat_channel_id: channel.id,
-        message: "Accepted invitation!"
-      }
+        message: "Accepted invitation!",
+      },
     )
 
     WhereIsMyFriendsPracticeInvitation.create!(
@@ -841,27 +745,51 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
       interest_name: interest.name,
       status: "accepted",
       responded_at: 1.hour.ago,
-      chat_channel_id: channel.id
+      chat_channel_id: channel.id,
     )
 
     get "/where-is-my-friends/next-action.json"
     expect(response.status).to eq(200)
     expect(response.parsed_body.fetch("state")).to eq("continue_conversation")
-    expect(response.parsed_body.dig("primary_action", "url")).to eq(
-      "/chat/c/-/#{channel.id}"
-    )
+    expect(response.parsed_body.dig("primary_action", "url")).to eq("/chat/c/-/#{channel.id}")
 
     ::Chat::CreateMessage.call(
       guardian: Guardian.new(user),
       params: {
         chat_channel_id: channel.id,
-        message: "Hi back!"
-      }
+        message: "Hi back!",
+      },
     )
 
     get "/where-is-my-friends/next-action.json"
-    expect(response.parsed_body.fetch("state")).not_to eq(
-      "continue_conversation"
+    expect(response.parsed_body.fetch("state")).not_to eq("continue_conversation")
+  end
+
+  it "returns dismissed while a first_connection_card_dismissed event is within cooldown and recovers after 7 days" do
+    SiteSetting.where_is_my_friends_interest_onboarding_enabled = true
+    sign_in(user)
+
+    WhereIsMyFriendsEvent.create!(
+      user: user,
+      event_name: "first_connection_card_dismissed",
+      surface: "homepage",
+      created_at: 2.days.ago,
     )
+
+    get "/where-is-my-friends/next-action.json"
+    expect(response.status).to eq(200)
+    expect(response.parsed_body).to eq(
+      "state" => "dismissed",
+      "algorithm_version" => "first_connection_v1",
+    )
+
+    WhereIsMyFriendsEvent.where(
+      user_id: user.id,
+      event_name: "first_connection_card_dismissed",
+    ).update_all(created_at: 8.days.ago)
+
+    get "/where-is-my-friends/next-action.json"
+    expect(response.status).to eq(200)
+    expect(response.parsed_body.fetch("state")).not_to eq("dismissed")
   end
 end

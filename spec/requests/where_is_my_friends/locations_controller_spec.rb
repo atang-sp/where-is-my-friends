@@ -8,16 +8,10 @@ RSpec.describe WhereIsMyFriends::LocationsController do
     category = Fabricate(:category, minimum_required_tags: 2)
     SiteSetting.where_is_my_friends_target_category_id = category.id
     china = Tag.find_or_create_by!(name: "中国")
-    areas =
-      area_names.to_h { |name| [name, Tag.find_or_create_by!(name: name)] }
+    areas = area_names.to_h { |name| [name, Tag.find_or_create_by!(name: name)] }
     top_level_group = Fabricate(:tag_group, tags: [china], one_per_topic: true)
     province_group =
-      Fabricate(
-        :tag_group,
-        parent_tag: china,
-        tags: areas.values,
-        one_per_topic: true
-      )
+      Fabricate(:tag_group, parent_tag: china, tags: areas.values, one_per_topic: true)
     CategoryTagGroup.create!(category: category, tag_group: top_level_group)
     CategoryTagGroup.create!(category: category, tag_group: province_group)
     [category, { "中国" => china }.merge(areas)]
@@ -56,15 +50,8 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       get "/where-is-my-friends.json"
 
       expect(response.status).to eq(200)
-      expect(response.parsed_body).to include(
-        "state" => "setup",
-        "location" => nil
-      )
-      expect(response.body).not_to include(
-        "latitude",
-        "longitude",
-        "location_accuracy"
-      )
+      expect(response.parsed_body).to include("state" => "setup", "location" => nil)
+      expect(response.body).not_to include("latitude", "longitude", "location_accuracy")
     end
 
     it "deduplicates city suggestions by normalized city key" do
@@ -79,9 +66,7 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       suggestions = response.parsed_body.fetch("city_suggestions")
       expect(suggestions.pluck("city_key")).to contain_exactly("上海", "北京")
       expect(suggestions.count { |entry| entry["city_key"] == "上海" }).to eq(1)
-      expect(suggestions.find { |entry| entry["city_key"] == "上海" }).to include(
-        "count" => 2
-      )
+      expect(suggestions.find { |entry| entry["city_key"] == "上海" }).to include("count" => 2)
     end
 
     it "merges seed cities that are not already active" do
@@ -95,7 +80,7 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       expect(suggestions.pluck("city_key")).to eq(%w[上海 深圳 tokyo])
       expect(suggestions.find { |entry| entry["city_key"] == "深圳" }).to include(
         "city" => "深圳",
-        "count" => 0
+        "count" => 0,
       )
     end
 
@@ -111,40 +96,24 @@ RSpec.describe WhereIsMyFriends::LocationsController do
         [active_shanghai, "上海", 2.days.ago],
         [second_shanghai, "上海市", 2.days.ago],
         [active_suzhou, "苏州", 1.day.ago],
-        [active_beijing, "北京", 40.days.ago]
+        [active_beijing, "北京", 40.days.ago],
       ].each do |member, city, joined_at|
         location = UserLocation.upsert_city_location(member.id, city: city)
         location.update_columns(
           created_at: joined_at,
           updated_at: joined_at,
-          city_joined_at: joined_at
+          city_joined_at: joined_at,
         )
       end
 
       get "/where-is-my-friends.json"
 
       directory = response.parsed_body.fetch("city_directory")
-      shanghai =
-        directory.fetch("cities").find { |entry| entry["city_key"] == "上海" }
-      expect(shanghai).to include(
-        "city" => "上海",
-        "recent_active_count" => 2,
-        "joined_count" => 2
-      )
-      expect(directory.fetch("cities").pluck("city_key")).to contain_exactly(
-        "上海",
-        "苏州",
-        "北京"
-      )
-      expect(directory.fetch("active").pluck("city_key")).to include(
-        "上海",
-        "苏州",
-        "北京"
-      )
-      expect(directory.fetch("growing").pluck("city_key")).to include(
-        "上海",
-        "苏州"
-      )
+      shanghai = directory.fetch("cities").find { |entry| entry["city_key"] == "上海" }
+      expect(shanghai).to include("city" => "上海", "recent_active_count" => 2, "joined_count" => 2)
+      expect(directory.fetch("cities").pluck("city_key")).to contain_exactly("上海", "苏州", "北京")
+      expect(directory.fetch("active").pluck("city_key")).to include("上海", "苏州", "北京")
+      expect(directory.fetch("growing").pluck("city_key")).to include("上海", "苏州")
       expect(directory.fetch("growing").pluck("city_key")).not_to include("北京")
       expect(directory["activity_window_days"]).to eq(90)
     end
@@ -155,21 +124,9 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       get "/where-is-my-friends.json"
 
       shanghai =
-        response
-          .parsed_body
-          .fetch("city_catalogue")
-          .find { |entry| entry["city_key"] == "上海" }
-      expect(shanghai).to eq(
-        "city" => "上海",
-        "city_key" => "上海",
-        "region" => "上海"
-      )
-      expect(response.body).not_to include(
-        "lat",
-        "lng",
-        "latitude",
-        "longitude"
-      )
+        response.parsed_body.fetch("city_catalogue").find { |entry| entry["city_key"] == "上海" }
+      expect(shanghai).to eq("city" => "上海", "city_key" => "上海", "region" => "上海")
+      expect(response.body).not_to include("lat", "lng", "latitude", "longitude")
     end
 
     it "exposes aggregate privacy threshold in client settings" do
@@ -178,9 +135,7 @@ RSpec.describe WhereIsMyFriends::LocationsController do
 
       get "/where-is-my-friends.json"
 
-      expect(response.parsed_body.fetch("settings")).to include(
-        "aggregate_privacy_threshold" => 5
-      )
+      expect(response.parsed_body.fetch("settings")).to include("aggregate_privacy_threshold" => 5)
     end
 
     it "suppresses exact city aggregates below the privacy threshold" do
@@ -192,10 +147,7 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       get "/where-is-my-friends.json"
 
       suggestion =
-        response
-          .parsed_body
-          .fetch("city_suggestions")
-          .find { |entry| entry["city_key"] == "上海" }
+        response.parsed_body.fetch("city_suggestions").find { |entry| entry["city_key"] == "上海" }
       expect(suggestion).to include("count" => nil, "count_suppressed" => true)
 
       city =
@@ -210,7 +162,7 @@ RSpec.describe WhereIsMyFriends::LocationsController do
         "joined_count_suppressed" => true,
         "new_member_count" => nil,
         "new_member_count_suppressed" => true,
-        "counts_suppressed" => true
+        "counts_suppressed" => true,
       )
 
       get "/where-is-my-friends/cities/preview.json", params: { city: "上海" }
@@ -219,13 +171,13 @@ RSpec.describe WhereIsMyFriends::LocationsController do
         "recent_active_count" => nil,
         "recent_active_count_suppressed" => true,
         "joined_count" => nil,
-        "joined_count_suppressed" => true
+        "joined_count_suppressed" => true,
       )
       expect(response.parsed_body.fetch("radius_options").first).to include(
         "recent_active_count" => nil,
         "recent_active_count_suppressed" => true,
         "joined_count" => nil,
-        "joined_count_suppressed" => true
+        "joined_count_suppressed" => true,
       )
     end
 
@@ -238,10 +190,7 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       get "/where-is-my-friends.json"
 
       settings = response.parsed_body.fetch("settings")
-      expect(settings).to include(
-        "map_provider" => "amap",
-        "amap_api_key" => "amap-browser-key"
-      )
+      expect(settings).to include("map_provider" => "amap", "amap_api_key" => "amap-browser-key")
       expect(settings).not_to have_key("baidu_api_key")
     end
   end
@@ -258,21 +207,14 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       get "/where-is-my-friends/location-presence.json"
 
       page_queries =
-        ActiveRecord::Base.uncached do
-          track_sql_queries { get "/where-is-my-friends.json" }
-        end
+        ActiveRecord::Base.uncached { track_sql_queries { get "/where-is-my-friends.json" } }
       presence_queries =
         ActiveRecord::Base.uncached do
-          track_sql_queries do
-            get "/where-is-my-friends/location-presence.json"
-          end
+          track_sql_queries { get "/where-is-my-friends/location-presence.json" }
         end
 
       expect(response.status).to eq(200)
-      expect(response.parsed_body).to eq(
-        "has_location" => true,
-        "profile_location" => "杭州"
-      )
+      expect(response.parsed_body).to eq("has_location" => true, "profile_location" => "杭州")
       expect(presence_queries.length).to be < page_queries.length
     end
 
@@ -281,9 +223,7 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       get "/where-is-my-friends/callout.json"
 
       page_queries =
-        ActiveRecord::Base.uncached do
-          track_sql_queries { get "/where-is-my-friends.json" }
-        end
+        ActiveRecord::Base.uncached { track_sql_queries { get "/where-is-my-friends.json" } }
       callout_queries =
         ActiveRecord::Base.uncached do
           track_sql_queries { get "/where-is-my-friends/callout.json" }
@@ -292,15 +232,39 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       expect(response.status).to eq(200)
       expect(response.parsed_body.keys).to contain_exactly(
         "state",
+        "dismissed",
         "location",
         "profile_location",
         "active_participants",
         "city_directory",
         "new_nearby_count",
-        "new_nearby_count_suppressed"
+        "new_nearby_count_suppressed",
       )
       expect(response.parsed_body.dig("location", "city")).to eq("上海")
       expect(callout_queries.length).to be < page_queries.length
+    end
+
+    it "returns dismissed true from callout.json while local_callout_dismissed is within cooldown" do
+      UserLocation.upsert_city_location(user.id, city: "上海")
+      WhereIsMyFriendsEvent.create!(
+        user: user,
+        event_name: "local_callout_dismissed",
+        surface: "homepage",
+        created_at: 2.days.ago,
+      )
+
+      get "/where-is-my-friends/callout.json"
+      expect(response.status).to eq(200)
+      expect(response.parsed_body.fetch("dismissed")).to eq(true)
+
+      WhereIsMyFriendsEvent.where(
+        user_id: user.id,
+        event_name: "local_callout_dismissed",
+      ).update_all(created_at: 8.days.ago)
+
+      get "/where-is-my-friends/callout.json"
+      expect(response.status).to eq(200)
+      expect(response.parsed_body.fetch("dismissed")).to eq(false)
     end
   end
 
@@ -326,26 +290,22 @@ RSpec.describe WhereIsMyFriends::LocationsController do
         "recent_active_count_suppressed" => true,
         "joined_count" => nil,
         "joined_count_suppressed" => true,
-        "counts_suppressed" => true
+        "counts_suppressed" => true,
       )
       expect(
         response
           .parsed_body
           .fetch("radius_options")
-          .map { |option| [option["radius_km"], option["recent_active_count"]] }
+          .map { |option| [option["radius_km"], option["recent_active_count"]] },
       ).to eq([[50, nil], [100, 3], [200, 3]])
       expect(response.parsed_body["recommended_radius_km"]).to eq(100)
       expect(response.parsed_body.fetch("nearby_cities").first).to include(
         "city" => "苏州",
         "recent_active_count" => 2,
-        "joined_count" => 2
+        "joined_count" => 2,
       )
       expect(UserLocation.find_by(user_id: user.id)).to be_nil
-      expect(response.body).not_to include(
-        "latitude",
-        "longitude",
-        "location_accuracy"
-      )
+      expect(response.body).not_to include("latitude", "longitude", "location_accuracy")
     end
 
     it "returns existing target-category topics for the previewed activity area" do
@@ -357,7 +317,7 @@ RSpec.describe WhereIsMyFriends::LocationsController do
           :topic,
           category: category,
           title: "Shanghai weekend picnic",
-          tags: tags.values_at("中国", "上海")
+          tags: tags.values_at("中国", "上海"),
         )
 
       get "/where-is-my-friends/cities/preview.json", params: { city: "上海" }
@@ -366,10 +326,10 @@ RSpec.describe WhereIsMyFriends::LocationsController do
         "id" => local_topic.id,
         "title" => "Shanghai weekend picnic",
         "url" => local_topic.relative_url,
-        "activity_area" => "上海"
+        "activity_area" => "上海",
       )
       expect(response.parsed_body.fetch("local_topic_compose_url")).to eq(
-        "/new-topic?category_id=#{category.id}&tags=%E4%B8%AD%E5%9B%BD,%E4%B8%8A%E6%B5%B7"
+        "/new-topic?category_id=#{category.id}&tags=%E4%B8%AD%E5%9B%BD,%E4%B8%8A%E6%B5%B7",
       )
     end
 
@@ -378,24 +338,18 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       sign_in(user)
       category, = configure_practice_category("上海")
 
-      get "/where-is-my-friends/cities/preview.json",
-          params: {
-            city: "Singapore"
-          }
+      get "/where-is-my-friends/cities/preview.json", params: { city: "Singapore" }
 
       expect(response.parsed_body).to include(
         "local_topics" => [],
-        "local_topic_compose_url" => "/new-topic?category_id=#{category.id}"
+        "local_topic_compose_url" => "/new-topic?category_id=#{category.id}",
       )
     end
 
     it "marks unknown cities unverified without claiming radius matches" do
       sign_in(user)
 
-      get "/where-is-my-friends/cities/preview.json",
-          params: {
-            city: "A Small Unmapped Place"
-          }
+      get "/where-is-my-friends/cities/preview.json", params: { city: "A Small Unmapped Place" }
 
       expect(response.parsed_body.fetch("city")).to include(
         "canonical" => false,
@@ -403,13 +357,13 @@ RSpec.describe WhereIsMyFriends::LocationsController do
         "recent_active_count_suppressed" => true,
         "joined_count" => nil,
         "joined_count_suppressed" => true,
-        "counts_suppressed" => true
+        "counts_suppressed" => true,
       )
       expect(response.parsed_body).to include(
         "radius_options" => [],
         "recommended_radius_km" => nil,
         "nearby_cities" => [],
-        "local_topics" => []
+        "local_topics" => [],
       )
     end
   end
@@ -418,24 +372,16 @@ RSpec.describe WhereIsMyFriends::LocationsController do
     before { sign_in(user) }
 
     it "saves city mode and returns coordinate-free metadata" do
-      post "/where-is-my-friends/locations.json",
-           params: {
-             city: "上海市",
-             region: "上海"
-           }
+      post "/where-is-my-friends/locations.json", params: { city: "上海市", region: "上海" }
 
       expect(response.status).to eq(200)
       expect(response.parsed_body).to include("state" => "ready")
       expect(response.parsed_body.fetch("location")).to include(
         "city" => "上海市",
         "region" => "上海",
-        "discovery_mode" => "city"
+        "discovery_mode" => "city",
       )
-      expect(response.body).not_to include(
-        "latitude",
-        "longitude",
-        "location_accuracy"
-      )
+      expect(response.body).not_to include("latitude", "longitude", "location_accuracy")
     end
 
     it "persists the two independent join notification choices" do
@@ -443,22 +389,18 @@ RSpec.describe WhereIsMyFriends::LocationsController do
            params: {
              city: "上海",
              notify_city: false,
-             notify_nearby: true
+             notify_nearby: true,
            }
 
       expect(response.status).to eq(200)
       expect(user.user_option.reload).to have_attributes(
         where_is_my_friends_notify_city: false,
-        where_is_my_friends_notify_nearby: true
+        where_is_my_friends_notify_nearby: true,
       )
     end
 
     it "rejects precise mode without coordinates" do
-      post "/where-is-my-friends/locations.json",
-           params: {
-             city: "上海",
-             discovery_mode: "gps"
-           }
+      post "/where-is-my-friends/locations.json", params: { city: "上海", discovery_mode: "gps" }
 
       expect(response.status).to eq(422)
       expect(UserLocation.find_by(user_id: user.id)).to be_nil
@@ -472,7 +414,7 @@ RSpec.describe WhereIsMyFriends::LocationsController do
              city: "上海",
              discovery_mode: "gps",
              latitude: 31.2304,
-             longitude: 121.4737
+             longitude: 121.4737,
            }
 
       expect(response.status).to eq(422)
@@ -492,7 +434,7 @@ RSpec.describe WhereIsMyFriends::LocationsController do
         city: "上海",
         discovery_mode: "map",
         latitude: 31.2304,
-        longitude: 121.4737
+        longitude: 121.4737,
       )
       nearby_user = Fabricate(:user)
       UserLocation.upsert_city_location(nearby_user.id, city: "上海市")
@@ -505,14 +447,14 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       get "/where-is-my-friends/locations/nearby.json",
           params: {
             latitude: 39.9042,
-            longitude: 116.4074
+            longitude: 116.4074,
           }
 
       expect(response.status).to eq(200)
       expect(response.parsed_body["state"]).to eq("ready")
-      expect(
-        response.parsed_body.fetch("users").pluck("username")
-      ).to contain_exactly(nearby_user.username)
+      expect(response.parsed_body.fetch("users").pluck("username")).to contain_exactly(
+        nearby_user.username,
+      )
     end
 
     it "excludes ineligible accounts and profiles the viewer cannot see" do
@@ -538,17 +480,15 @@ RSpec.describe WhereIsMyFriends::LocationsController do
         staged_user,
         suspended_user,
         silenced_user,
-        hidden_profile_user
-      ].each do |nearby_user|
-        UserLocation.upsert_city_location(nearby_user.id, city: "上海")
-      end
+        hidden_profile_user,
+      ].each { |nearby_user| UserLocation.upsert_city_location(nearby_user.id, city: "上海") }
 
       get "/where-is-my-friends/locations/nearby.json"
 
       expect(response.status).to eq(200)
-      expect(
-        response.parsed_body.fetch("users").pluck("username")
-      ).to contain_exactly(visible_user.username)
+      expect(response.parsed_body.fetch("users").pluck("username")).to contain_exactly(
+        visible_user.username,
+      )
     end
 
     it "continues past hidden profiles to fill the visible result limit" do
@@ -557,20 +497,18 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       UserLocation.upsert_city_location(user.id, city: "上海")
 
       10.times do
-        hidden_user =
-          Fabricate(:user, trust_level: 2, last_seen_at: 1.minute.ago)
+        hidden_user = Fabricate(:user, trust_level: 2, last_seen_at: 1.minute.ago)
         hidden_user.user_option.update!(hide_profile: true)
         UserLocation.upsert_city_location(hidden_user.id, city: "上海")
       end
-      visible_user =
-        Fabricate(:user, trust_level: 2, last_seen_at: 100.days.ago)
+      visible_user = Fabricate(:user, trust_level: 2, last_seen_at: 100.days.ago)
       UserLocation.upsert_city_location(visible_user.id, city: "上海")
 
       get "/where-is-my-friends/locations/nearby.json"
 
-      expect(
-        response.parsed_body.fetch("users").pluck("username")
-      ).to contain_exactly(visible_user.username)
+      expect(response.parsed_body.fetch("users").pluck("username")).to contain_exactly(
+        visible_user.username,
+      )
     end
 
     it "distinguishes a complete hidden scan from a truncated scan" do
@@ -578,12 +516,8 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       SiteSetting.where_is_my_friends_max_users_display = 10
       UserLocation.upsert_city_location(user.id, city: "上海")
 
-      (
-        10 *
-          WhereIsMyFriends::ViewerAwareMemberSelection::DEFAULT_SCAN_MULTIPLIER
-      ).times do
-        hidden_user =
-          Fabricate(:user, trust_level: 2, last_seen_at: 1.minute.ago)
+      (10 * WhereIsMyFriends::ViewerAwareMemberSelection::DEFAULT_SCAN_MULTIPLIER).times do
+        hidden_user = Fabricate(:user, trust_level: 2, last_seen_at: 1.minute.ago)
         hidden_user.user_option.update!(hide_profile: true)
         UserLocation.upsert_city_location(hidden_user.id, city: "上海")
       end
@@ -592,8 +526,7 @@ RSpec.describe WhereIsMyFriends::LocationsController do
 
       expect(response.parsed_body).to include("state" => "empty", "users" => [])
 
-      outside_scan_budget =
-        Fabricate(:user, trust_level: 2, last_seen_at: 100.days.ago)
+      outside_scan_budget = Fabricate(:user, trust_level: 2, last_seen_at: 100.days.ago)
       UserLocation.upsert_city_location(outside_scan_budget.id, city: "上海")
 
       get "/where-is-my-friends/locations/nearby.json"
@@ -601,7 +534,7 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       expect(response.parsed_body).to include(
         "state" => "limited",
         "users" => [],
-        "results_limited" => true
+        "results_limited" => true,
       )
     end
 
@@ -611,7 +544,7 @@ RSpec.describe WhereIsMyFriends::LocationsController do
         city: "上海",
         discovery_mode: "map",
         latitude: 31.2304,
-        longitude: 121.4737
+        longitude: 121.4737,
       )
       nearby_user = Fabricate(:user)
       nearby_user.custom_fields["secret_token"] = "must-not-leak"
@@ -621,7 +554,7 @@ RSpec.describe WhereIsMyFriends::LocationsController do
         city: "上海",
         discovery_mode: "map",
         latitude: 31.2304,
-        longitude: 121.49
+        longitude: 121.49,
       )
 
       get "/where-is-my-friends/locations/nearby.json"
@@ -652,7 +585,7 @@ RSpec.describe WhereIsMyFriends::LocationsController do
         "can_invite",
         "channel_mode",
         "latest_dynamic",
-        "user_tags"
+        "user_tags",
       )
       expect(result["custom_fields"]).to eq({})
       expect(result["user_tags"]).to eq([])
@@ -661,7 +594,7 @@ RSpec.describe WhereIsMyFriends::LocationsController do
         "longitude",
         "location_accuracy",
         "secret_token",
-        "must-not-leak"
+        "must-not-leak",
       )
     end
 
@@ -675,19 +608,15 @@ RSpec.describe WhereIsMyFriends::LocationsController do
 
       get "/where-is-my-friends/locations/nearby.json"
 
-      members =
-        response
-          .parsed_body
-          .fetch("users")
-          .index_by { |entry| entry.fetch("username") }
+      members = response.parsed_body.fetch("users").index_by { |entry| entry.fetch("username") }
       expect(members.fetch(visible_online.username)).to include(
         "online" => true,
-        "activity_status" => "online"
+        "activity_status" => "online",
       )
       expect(members.fetch(hidden_online.username)).to include(
         "online" => false,
         "activity_status" => "recent",
-        "last_seen_at" => nil
+        "last_seen_at" => nil,
       )
     end
 
@@ -695,16 +624,14 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       UserLocation.upsert_city_location(user.id, city: "上海")
       nearby_user = Fabricate(:user)
       nearby_user.user_profile.update!(
-        bio_raw: "Loves hiking around the city parks and weekend coffee."
+        bio_raw: "Loves hiking around the city parks and weekend coffee.",
       )
       UserLocation.upsert_city_location(nearby_user.id, city: "上海")
 
       get "/where-is-my-friends/locations/nearby.json"
 
       result = response.parsed_body.fetch("users").first
-      expect(result["bio_excerpt"]).to eq(
-        "Loves hiking around the city parks and weekend coffee."
-      )
+      expect(result["bio_excerpt"]).to eq("Loves hiking around the city parks and weekend coffee.")
     end
 
     it "returns explicit empty and setup states" do
@@ -712,11 +639,7 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       expect(response.parsed_body["state"]).to eq("setup")
 
       SiteSetting.allow_users_to_hide_profile = true
-      UserLocation.upsert_city_location(
-        user.id,
-        city: "上海",
-        discovery_radius_km: 100
-      )
+      UserLocation.upsert_city_location(user.id, city: "上海", discovery_radius_km: 100)
       nearby_user = Fabricate(:user, trust_level: 2)
       nearby_user.user_option.update!(hide_profile: true)
       UserLocation.upsert_city_location(nearby_user.id, city: "苏州")
@@ -725,16 +648,12 @@ RSpec.describe WhereIsMyFriends::LocationsController do
         "state" => "empty",
         "users" => [],
         "nearby_city_count" => nil,
-        "nearby_city_count_suppressed" => true
+        "nearby_city_count_suppressed" => true,
       )
     end
 
     it "includes members from nearby cities within the discovery radius" do
-      UserLocation.upsert_city_location(
-        user.id,
-        city: "上海",
-        discovery_radius_km: 100
-      )
+      UserLocation.upsert_city_location(user.id, city: "上海", discovery_radius_km: 100)
       same_city = Fabricate(:user)
       UserLocation.upsert_city_location(same_city.id, city: "上海")
       nearby_city = Fabricate(:user)
@@ -748,21 +667,13 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       expect(usernames).to include(same_city.username, nearby_city.username)
       expect(usernames).not_to include(far_city.username)
 
-      bands =
-        response
-          .parsed_body
-          .fetch("users")
-          .index_by { |entry| entry["username"] }
+      bands = response.parsed_body.fetch("users").index_by { |entry| entry["username"] }
       expect(bands[same_city.username]["distance_band"]).to eq("same_city")
       expect(bands[nearby_city.username]["distance_band"]).to eq("moderate")
     end
 
     it "groups members by distance-ordered city and marks inactive profiles" do
-      UserLocation.upsert_city_location(
-        user.id,
-        city: "上海",
-        discovery_radius_km: 200
-      )
+      UserLocation.upsert_city_location(user.id, city: "上海", discovery_radius_km: 200)
       active_same_city = Fabricate(:user, last_seen_at: 1.day.ago)
       UserLocation.upsert_city_location(active_same_city.id, city: "上海")
       inactive_same_city = Fabricate(:user, last_seen_at: 100.days.ago)
@@ -778,63 +689,57 @@ RSpec.describe WhereIsMyFriends::LocationsController do
         "city" => "上海",
         "distance_band" => "same_city",
         "recent_active_count" => 1,
-        "joined_count" => 2
+        "joined_count" => 2,
       )
       expect(groups.first.fetch("users").pluck("username")).to eq(
-        [active_same_city.username, inactive_same_city.username]
+        [active_same_city.username, inactive_same_city.username],
       )
-      expect(groups.first.fetch("users").pluck("activity_status")).to eq(
-        %w[recent inactive]
-      )
+      expect(groups.first.fetch("users").pluck("activity_status")).to eq(%w[recent inactive])
       expect(groups.second).to include(
         "city" => "苏州",
         "recent_active_count" => 1,
-        "joined_count" => 1
+        "joined_count" => 1,
       )
       expect(groups.second["approximate_distance_km"]).to be_between(10, 200)
     end
 
     it "aggregates readable local topics across the selected city radius" do
       SiteSetting.tagging_enabled = true
-      UserLocation.upsert_city_location(
-        user.id,
-        city: "上海",
-        discovery_radius_km: 100
-      )
+      UserLocation.upsert_city_location(user.id, city: "上海", discovery_radius_km: 100)
       category, tags = configure_practice_category("上海", "江苏", "浙江")
       ambiguous_topic =
         Fabricate(
           :topic,
           category: category,
           title: "Ambiguous activity",
-          tags: tags.values_at("中国", "上海", "江苏")
+          tags: tags.values_at("中国", "上海", "江苏"),
         )
       shanghai_topic =
         Fabricate(
           :topic,
           category: category,
           title: "Shanghai activity",
-          tags: tags.values_at("中国", "上海")
+          tags: tags.values_at("中国", "上海"),
         )
       jiangsu_topic =
         Fabricate(
           :topic,
           category: category,
           title: "Jiangsu activity",
-          tags: tags.values_at("中国", "江苏")
+          tags: tags.values_at("中国", "江苏"),
         )
       zhejiang_topic =
         Fabricate(
           :topic,
           category: category,
           title: "Zhejiang activity",
-          tags: tags.values_at("中国", "浙江")
+          tags: tags.values_at("中国", "浙江"),
         )
       Fabricate(
         :topic,
         category: Fabricate(:category),
         title: "Outside Zhejiang activity",
-        tags: tags.values_at("中国", "浙江")
+        tags: tags.values_at("中国", "浙江"),
       )
 
       get "/where-is-my-friends/locations/nearby.json"
@@ -843,7 +748,7 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       expect(topics.pluck("id")).to contain_exactly(
         shanghai_topic.id,
         jiangsu_topic.id,
-        zhejiang_topic.id
+        zhejiang_topic.id,
       )
       expect(topics.pluck("id")).not_to include(ambiguous_topic.id)
       expect(topics.pluck("activity_area")).to contain_exactly("上海", "江苏", "浙江")
@@ -851,11 +756,7 @@ RSpec.describe WhereIsMyFriends::LocationsController do
     end
 
     it "expands a tighter discovery radius when it would otherwise be empty" do
-      UserLocation.upsert_city_location(
-        user.id,
-        city: "上海",
-        discovery_radius_km: 50
-      )
+      UserLocation.upsert_city_location(user.id, city: "上海", discovery_radius_km: 50)
       nearby_city = Fabricate(:user)
       UserLocation.upsert_city_location(nearby_city.id, city: "苏州")
 
@@ -865,11 +766,11 @@ RSpec.describe WhereIsMyFriends::LocationsController do
         "state" => "ready",
         "expanded_radius" => true,
         "original_radius_km" => 50,
-        "expanded_radius_km" => 200
+        "expanded_radius_km" => 200,
       )
-      expect(
-        response.parsed_body.fetch("users").pluck("username")
-      ).to contain_exactly(nearby_city.username)
+      expect(response.parsed_body.fetch("users").pluck("username")).to contain_exactly(
+        nearby_city.username,
+      )
     end
   end
 
@@ -880,21 +781,13 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       get "/where-is-my-friends.json"
       expect(response.parsed_body.fetch("settings")).to include(
         "default_discovery_radius_km" => 100,
-        "discovery_radius_options_km" => [50, 100, 200]
+        "discovery_radius_options_km" => [50, 100, 200],
       )
 
-      post "/where-is-my-friends/locations.json",
-           params: {
-             city: "上海",
-             discovery_radius_km: 200
-           }
+      post "/where-is-my-friends/locations.json", params: { city: "上海", discovery_radius_km: 200 }
 
-      expect(response.parsed_body.fetch("location")).to include(
-        "discovery_radius_km" => 200
-      )
-      expect(UserLocation.find_by(user_id: user.id).discovery_radius_km).to eq(
-        200
-      )
+      expect(response.parsed_body.fetch("location")).to include("discovery_radius_km" => 200)
+      expect(UserLocation.find_by(user_id: user.id).discovery_radius_km).to eq(200)
     end
 
     it "updates radius without clearing a precise location" do
@@ -904,14 +797,14 @@ RSpec.describe WhereIsMyFriends::LocationsController do
         discovery_mode: "map",
         latitude: 31.2304,
         longitude: 121.4737,
-        discovery_radius_km: 100
+        discovery_radius_km: 100,
       )
 
       post "/where-is-my-friends/locations.json",
            params: {
              city: "上海",
              discovery_mode: "map",
-             discovery_radius_km: 200
+             discovery_radius_km: 200,
            }
 
       location = UserLocation.find_by(user_id: user.id)
@@ -920,7 +813,7 @@ RSpec.describe WhereIsMyFriends::LocationsController do
         discovery_mode: "map",
         discovery_radius_km: 200,
         latitude: 31.2304,
-        longitude: 121.4737
+        longitude: 121.4737,
       )
     end
   end
@@ -932,15 +825,15 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       existing = Fabricate(:user)
       UserLocation.upsert_city_location(existing.id, city: "上海")
 
-      expect do
-        post "/where-is-my-friends/locations.json", params: { city: "上海" }
-      end.to change { Jobs::WhereIsMyFriendsNotifyCityMembers.jobs.size }.by(1)
+      expect do post "/where-is-my-friends/locations.json", params: { city: "上海" } end.to change {
+        Jobs::WhereIsMyFriendsNotifyCityMembers.jobs.size
+      }.by(1)
 
       job = Jobs::WhereIsMyFriendsNotifyCityMembers.jobs.last
       expect(job["args"].first).to include(
         "joiner_id" => user.id,
         "city" => "上海",
-        "city_key" => "上海"
+        "city_key" => "上海",
       )
     end
 
@@ -960,7 +853,7 @@ RSpec.describe WhereIsMyFriends::LocationsController do
           name: "性别",
           description: "Test gender field",
           field_type: "dropdown",
-          editable: true
+          editable: true,
         )
       %w[男 女 其他].each { |v| field.user_field_options.create!(value: v) }
       field
@@ -972,7 +865,7 @@ RSpec.describe WhereIsMyFriends::LocationsController do
           name: "属性",
           description: "Test role field",
           field_type: "dropdown",
-          editable: true
+          editable: true,
         )
       %w[主动 被动 双].each { |v| field.user_field_options.create!(value: v) }
       field
@@ -1013,7 +906,7 @@ RSpec.describe WhereIsMyFriends::LocationsController do
           name: "bio_extra",
           description: "Test text field",
           field_type: "text",
-          editable: true
+          editable: true,
         )
       SiteSetting.where_is_my_friends_filterable_user_fields = "性别|bio_extra"
 
@@ -1037,8 +930,8 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       get "/where-is-my-friends/locations/nearby.json",
           params: {
             filters: {
-              "user_field_#{gender_field.id}" => "男"
-            }
+              "user_field_#{gender_field.id}" => "男",
+            },
           }
 
       usernames = response.parsed_body.fetch("users").pluck("username")
@@ -1062,8 +955,8 @@ RSpec.describe WhereIsMyFriends::LocationsController do
           params: {
             filters: {
               "user_field_#{gender_field.id}" => "男",
-              "user_field_#{role_field.id}" => "被动"
-            }
+              "user_field_#{role_field.id}" => "被动",
+            },
           }
 
       usernames = response.parsed_body.fetch("users").pluck("username")
@@ -1082,8 +975,8 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       get "/where-is-my-friends/locations/nearby.json",
           params: {
             filters: {
-              "user_field_#{gender_field.id}" => "男"
-            }
+              "user_field_#{gender_field.id}" => "男",
+            },
           }
 
       usernames = response.parsed_body.fetch("users").pluck("username")
@@ -1096,7 +989,7 @@ RSpec.describe WhereIsMyFriends::LocationsController do
           name: "secret",
           description: "Test secret field",
           field_type: "dropdown",
-          editable: true
+          editable: true,
         )
       secret_field.user_field_options.create!(value: "yes")
 
@@ -1108,8 +1001,8 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       get "/where-is-my-friends/locations/nearby.json",
           params: {
             filters: {
-              "user_field_#{secret_field.id}" => "yes"
-            }
+              "user_field_#{secret_field.id}" => "yes",
+            },
           }
 
       usernames = response.parsed_body.fetch("users").pluck("username")
@@ -1125,8 +1018,8 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       get "/where-is-my-friends/locations/nearby.json",
           params: {
             filters: {
-              "user_field_#{gender_field.id}" => "invalid_value"
-            }
+              "user_field_#{gender_field.id}" => "invalid_value",
+            },
           }
 
       usernames = response.parsed_body.fetch("users").pluck("username")
@@ -1175,24 +1068,14 @@ RSpec.describe WhereIsMyFriends::LocationsController do
   describe "multiselect filtering, mutual matching, and privacy boundaries" do
     let!(:gender_field) do
       field =
-        UserField.create!(
-          name: "性别",
-          description: "Gender",
-          field_type: "dropdown",
-          editable: true
-        )
+        UserField.create!(name: "性别", description: "Gender", field_type: "dropdown", editable: true)
       %w[男 女].each { |opt| field.user_field_options.create!(value: opt) }
       field
     end
 
     let!(:role_field) do
       field =
-        UserField.create!(
-          name: "属性",
-          description: "Role",
-          field_type: "dropdown",
-          editable: true
-        )
+        UserField.create!(name: "属性", description: "Role", field_type: "dropdown", editable: true)
       %w[主动 被动].each { |opt| field.user_field_options.create!(value: opt) }
       field
     end
@@ -1203,21 +1086,14 @@ RSpec.describe WhereIsMyFriends::LocationsController do
           name: "想认识",
           description: "Want to meet",
           field_type: "multiselect",
-          editable: true
+          editable: true,
         )
-      %w[女主 女被 男主 男被].each do |opt|
-        field.user_field_options.create!(value: opt)
-      end
+      %w[女主 女被 男主 男被].each { |opt| field.user_field_options.create!(value: opt) }
       field
     end
 
     let!(:region_field) do
-      UserField.create!(
-        name: "地区",
-        description: "Region",
-        field_type: "text",
-        editable: true
-      )
+      UserField.create!(name: "地区", description: "Region", field_type: "text", editable: true)
     end
 
     it "filters multiselect values without duplicates, supports mutual_only, and keeps text fields self-only" do
@@ -1230,19 +1106,15 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       user.user_profile.update!(location: nil)
       user.save_custom_fields
 
-      matched =
-        Fabricate(:user, trust_level: TrustLevel[1], last_seen_at: 1.day.ago)
+      matched = Fabricate(:user, trust_level: TrustLevel[1], last_seen_at: 1.day.ago)
       matched.custom_fields["user_field_#{gender_field.id}"] = "女"
       matched.custom_fields["user_field_#{role_field.id}"] = "被动"
       matched.custom_fields["user_field_#{want_field.id}"] = %w[男主 女主]
-      matched.custom_fields[
-        "user_field_#{region_field.id}"
-      ] = "Private District 9"
+      matched.custom_fields["user_field_#{region_field.id}"] = "Private District 9"
       matched.save_custom_fields
       UserLocation.upsert_city_location(matched.id, city: "上海")
 
-      mismatched =
-        Fabricate(:user, trust_level: TrustLevel[1], last_seen_at: 1.day.ago)
+      mismatched = Fabricate(:user, trust_level: TrustLevel[1], last_seen_at: 1.day.ago)
       mismatched.custom_fields["user_field_#{gender_field.id}"] = "男"
       mismatched.custom_fields["user_field_#{role_field.id}"] = "主动"
       mismatched.custom_fields["user_field_#{want_field.id}"] = ["女被"]
@@ -1255,18 +1127,14 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       get "/where-is-my-friends.json"
       expect(response.status).to eq(200)
       expect(response.parsed_body.fetch("profile_location")).to eq("上海")
-      want_meta =
-        response
-          .parsed_body
-          .fetch("filterable_fields")
-          .find { |f| f["name"] == "想认识" }
+      want_meta = response.parsed_body.fetch("filterable_fields").find { |f| f["name"] == "想认识" }
       expect(want_meta.fetch("field_type")).to eq("multiselect")
 
       get "/where-is-my-friends/locations/nearby.json",
           params: {
             filters: {
-              "user_field_#{want_field.id}" => %w[男主 女主]
-            }
+              "user_field_#{want_field.id}" => %w[男主 女主],
+            },
           }
       users = response.parsed_body.fetch("users")
       expect(users.pluck("username")).to contain_exactly(matched.username)
@@ -1277,23 +1145,33 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       SiteSetting.where_is_my_friends_max_users_display = 10
       mismatched.update!(last_seen_at: 1.minute.ago)
       9.times do
-        extra =
-          Fabricate(
-            :user,
-            trust_level: TrustLevel[1],
-            last_seen_at: 1.minute.ago
-          )
+        extra = Fabricate(:user, trust_level: TrustLevel[1], last_seen_at: 1.minute.ago)
         UserLocation.upsert_city_location(extra.id, city: "上海")
       end
       matched.update!(last_seen_at: 2.days.ago)
 
-      get "/where-is-my-friends/locations/nearby.json",
-          params: {
-            mutual_only: "true"
-          }
-      expect(
-        response.parsed_body.fetch("users").pluck("username")
-      ).to contain_exactly(matched.username)
+      get "/where-is-my-friends/locations/nearby.json", params: { mutual_only: "true" }
+      expect(response.parsed_body.fetch("users").pluck("username")).to contain_exactly(
+        matched.username,
+      )
+    end
+
+    it "falls back to unconstrained results with mutual_intent_fallback when neither side has mutual intent" do
+      SiteSetting.where_is_my_friends_filterable_user_fields = "性别|属性|想认识"
+      SiteSetting.hide_new_user_profiles = false
+
+      candidate = Fabricate(:user, trust_level: TrustLevel[1], last_seen_at: 1.day.ago)
+      UserLocation.upsert_city_location(candidate.id, city: "上海")
+      UserLocation.upsert_city_location(user.id, city: "上海")
+
+      sign_in(user)
+      get "/where-is-my-friends/locations/nearby.json", params: { mutual_only: "true" }
+
+      expect(response.status).to eq(200)
+      expect(response.parsed_body).to include("state" => "ready", "mutual_intent_fallback" => true)
+      expect(response.parsed_body.fetch("users").pluck("username")).to contain_exactly(
+        candidate.username,
+      )
     end
   end
 end

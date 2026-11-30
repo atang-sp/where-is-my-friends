@@ -129,8 +129,11 @@ export default class FirstConnectionCard extends Component {
 
     try {
       const payload = await ajax("/where-is-my-friends/next-action.json");
-      if (payload?.state === "empty") {
-        this.status = "empty";
+      if (payload?.state === "empty" || payload?.state === "dismissed") {
+        this.status = payload.state;
+        if (payload.state === "dismissed") {
+          startFirstConnectionCooldown();
+        }
         this.firstConnectionHomepage.release(this);
       } else if (
         validActionPayload(payload) &&

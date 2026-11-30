@@ -60,18 +60,14 @@ class WhereIsMyFriendsEvent < ActiveRecord::Base
     user_tag_removed
     user_tag_endorsed
     user_tag_endorsement_removed
+    practice_invitation_completed
+    practice_invitation_pm_fallback
   ].freeze
   LOCATION_MODES = %w[city gps map].freeze
   RESULT_BUCKETS = %w[zero one_to_four five_to_nineteen twenty_plus].freeze
   SURFACES = %w[homepage category interest_page topic_footer profile].freeze
   RECOMMENDATION_GROUPS = %w[topics people interests dynamics].freeze
-  CANDIDATE_SOURCES = %w[
-    interest
-    behavior
-    city
-    relationship_bridge
-    exploration
-  ].freeze
+  CANDIDATE_SOURCES = %w[interest behavior city relationship_bridge exploration].freeze
   RANK_BUCKETS = %w[one_to_two three_to_five six_plus].freeze
   ALGORITHM_VERSIONS = %w[participation_v1 first_connection_v1].freeze
 
@@ -81,22 +77,10 @@ class WhereIsMyFriendsEvent < ActiveRecord::Base
   validates :location_mode, inclusion: { in: LOCATION_MODES }, allow_nil: true
   validates :result_bucket, inclusion: { in: RESULT_BUCKETS }, allow_nil: true
   validates :surface, inclusion: { in: SURFACES }, allow_nil: true
-  validates :recommendation_group,
-            inclusion: {
-              in: RECOMMENDATION_GROUPS
-            },
-            allow_nil: true
-  validates :candidate_source,
-            inclusion: {
-              in: CANDIDATE_SOURCES
-            },
-            allow_nil: true
+  validates :recommendation_group, inclusion: { in: RECOMMENDATION_GROUPS }, allow_nil: true
+  validates :candidate_source, inclusion: { in: CANDIDATE_SOURCES }, allow_nil: true
   validates :rank_bucket, inclusion: { in: RANK_BUCKETS }, allow_nil: true
-  validates :algorithm_version,
-            inclusion: {
-              in: ALGORITHM_VERSIONS
-            },
-            allow_nil: true
+  validates :algorithm_version, inclusion: { in: ALGORITHM_VERSIONS }, allow_nil: true
 
   def self.result_bucket(count)
     value = count.to_i

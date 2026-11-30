@@ -23,11 +23,13 @@ WhereIsMyFriends::Engine.routes.draw do
   get "/practice-invitations" => "practice_invitations#index"
   get "/practice-invitations/availability" =>
         "practice_invitations#availability"
+  get "/practice-invitations/by-channel" => "practice_invitations#by_channel"
   post "/practice-invitations" => "practice_invitations#create"
   put "/practice-invitations/:id/accept" => "practice_invitations#accept"
   put "/practice-invitations/:id/decline" => "practice_invitations#decline"
   put "/practice-invitations/:id/ignore" => "practice_invitations#ignore"
   put "/practice-invitations/:id/cancel" => "practice_invitations#cancel"
+  put "/practice-invitations/:id/complete" => "practice_invitations#complete"
   get "/legacy-practice-bookmarks" => "legacy_practice_bookmarks#index"
   put "/legacy-practice-bookmarks/:id/reconfirm" =>
         "legacy_practice_bookmarks#reconfirm"

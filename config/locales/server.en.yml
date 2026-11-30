@@ -154,6 +154,8 @@ en:
       notification_message: "where_is_my_friends.practice_invitations.notification_message"
       accepted_notification_title: "Your practice invitation was accepted"
       accepted_notification_message: "where_is_my_friends.practice_invitations.accepted_notification_message"
+      completed_notification_title: "Practice session marked complete"
+      completed_notification_message: "where_is_my_friends.practice_invitations.completed_notification_message"
       errors:
         trust_level: "Your trust level is not high enough to send practice invitations."
         unavailable: "This member or shared interest is not available for an invitation."
