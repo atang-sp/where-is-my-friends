@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.32.2 — 2026-11-30
+
+- Update partial index schema annotations in `WhereIsMyFriendsLicensedImport` to match PostgreSQL / `annotaterb` CI output.
+
 ## 1.32.1 — 2026-11-30
 
 - Eliminate per-recipient `UserCommScreener` and group membership queries inside `PracticeInvitationEligibility::BulkContext` for both PM and Chat DM availability checks on newer Discourse core (`tests-passed` / `latest`).
