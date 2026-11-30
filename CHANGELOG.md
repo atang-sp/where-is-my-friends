@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.32.1 — 2026-11-30
+
+- Eliminate per-recipient `UserCommScreener` and group membership queries inside `PracticeInvitationEligibility::BulkContext` for both PM and Chat DM availability checks on newer Discourse core (`tests-passed` / `latest`).
+
 ## 1.32.0 — 2026-11-30
 
 - Add practice session completion credentials (`WhereIsMyFriendsPracticeCompletion`, `GET /where-is-my-friends/practice-invitations/by-channel.json`, `PUT /where-is-my-friends/practice-invitations/:id/complete.json`) via shared `<PracticeCompletionControl />`, supporting Chat DM inline composer buttons (`chat-composer-inline-buttons`), PM topic footer buttons (`topic-footer-main-buttons-before-create`), invitation inbox controls, partner completion notifications, privacy-guarded `completion_metrics`, and Growth Dashboard conversion tracking.

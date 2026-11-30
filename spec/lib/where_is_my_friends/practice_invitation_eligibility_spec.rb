@@ -53,6 +53,34 @@ RSpec.describe WhereIsMyFriends::PracticeInvitationEligibility do
     expect(result[recipient_b.id][:can_invite]).to eq(false)
   end
 
+  it "batches Chat DM and PM eligibility checks without per-recipient queries when chat is enabled" do
+    SiteSetting.chat_enabled = true
+    if defined?(::Chat::CreateDirectMessageChannel)
+      SiteSetting.direct_message_enabled_groups = Group::AUTO_GROUPS[:trust_level_0].to_s
+      SiteSetting.chat_allowed_groups = Group::AUTO_GROUPS[:trust_level_0].to_s
+    end
+    [sender, recipient_a, recipient_b].each do |member|
+      member.user_option.update!(chat_enabled: true)
+      member.reload
+    end
+    Group.refresh_automatic_groups!
+
+    context =
+      described_class::BulkContext.build(sender: sender, recipients: [recipient_a, recipient_b])
+    eligibility = described_class.new(sender: sender, recipient: recipient_a, bulk_context: context)
+
+    queries =
+      track_sql_queries do
+        expect(eligibility.can_invite?).to eq(true)
+        expect(eligibility.preferred_channel_mode).to be_present
+        expect(eligibility.common_interests).to eq([])
+      end
+
+    expect(
+      queries.grep(/where_is_my_friends_interest_profiles|muted_users|ignored_users|group_users/),
+    ).to be_empty
+  end
+
   it "shares common interests and blocked status via BulkContext" do
     sender_profile =
       WhereIsMyFriendsInterestProfile.create!(

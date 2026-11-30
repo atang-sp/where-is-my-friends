@@ -18,6 +18,11 @@ module WhereIsMyFriends
         :blocked_by_recipients,
         :sender_blocks_all_pms,
         :sender_blocked_recipients,
+        :sender_can_send_pm,
+        :recipient_pm_allowed_ids,
+        :sender_can_chat_dm,
+        :recipient_chat_allowed_ids,
+        :recipient_dm_allowed_ids,
       ) do
         def self.build(sender:, recipients:)
           recipient_ids = recipients.map(&:id).uniq
@@ -82,6 +87,25 @@ module WhereIsMyFriends
           sender_blocks_all_pms = screener.actor_disallowing_all_pms?
           sender_blocked_recipients = screener.actor_preventing_communication.to_set
 
+          sender_can_send_pm = guardian.can_send_private_messages?
+          recipient_pm_allowed_ids =
+            bulk_group_member_ids(recipient_ids, SiteSetting.personal_message_enabled_groups_map)
+
+          chat_dm_ready =
+            SiteSetting.chat_enabled && defined?(::Chat::CreateDirectMessageChannel) &&
+              guardian.respond_to?(:can_create_direct_message?)
+          sender_can_chat_dm =
+            chat_dm_ready && guardian.can_chat? && guardian.can_create_direct_message? &&
+              guardian.allowing_direct_messages?
+          recipient_chat_allowed_ids =
+            chat_dm_ready ? bulk_group_member_ids(recipient_ids, Chat.allowed_group_ids) : Set.new
+          recipient_dm_allowed_ids =
+            if chat_dm_ready
+              bulk_group_member_ids(recipient_ids, SiteSetting.direct_message_enabled_groups_map)
+            else
+              Set.new
+            end
+
           new(
             guardian: guardian,
             member_selection: member_selection,
@@ -95,7 +119,19 @@ module WhereIsMyFriends
             blocked_by_recipients: blocked_by_recipients,
             sender_blocks_all_pms: sender_blocks_all_pms,
             sender_blocked_recipients: sender_blocked_recipients,
+            sender_can_send_pm: sender_can_send_pm,
+            recipient_pm_allowed_ids: recipient_pm_allowed_ids,
+            sender_can_chat_dm: sender_can_chat_dm,
+            recipient_chat_allowed_ids: recipient_chat_allowed_ids,
+            recipient_dm_allowed_ids: recipient_dm_allowed_ids,
           )
+        end
+
+        def self.bulk_group_member_ids(user_ids, group_ids)
+          return Set.new if user_ids.empty? || group_ids.blank?
+          return user_ids.to_set if group_ids.include?(Group::AUTO_GROUPS[:everyone])
+
+          GroupUser.where(user_id: user_ids, group_id: group_ids).distinct.pluck(:user_id).to_set
         end
 
         def self.bulk_blocked_user_ids(sender:, target_ids:)
@@ -139,6 +175,31 @@ module WhereIsMyFriends
         def communication_allowed_to_sender?(recipient)
           recipient.staff? ||
             (!sender_blocks_all_pms && sender_blocked_recipients.exclude?(recipient.id))
+        end
+
+        def pm_available_with?(sender, recipient)
+          sender_can_send_pm &&
+            (recipient.is_system_user? || recipient_pm_allowed_ids.include?(recipient.id)) &&
+            (
+              sender.staff? ||
+                (recipient.user_option.allow_private_messages && !recipient.suspended?)
+            ) &&
+            (
+              recipient.staff? || (sender.user_option.allow_private_messages && !sender.suspended?)
+            ) && (!sender.silenced? || recipient.staff?) &&
+            (!recipient.silenced? || sender.staff?) &&
+            communication_allowed_from_sender?(recipient.id) &&
+            communication_allowed_to_sender?(recipient)
+        end
+
+        def chat_dm_available_with?(sender, recipient)
+          sender_can_chat_dm && recipient.user_option.chat_enabled &&
+            recipient.user_option.allow_private_messages &&
+            recipient_chat_allowed_ids.include?(recipient.id) &&
+            (recipient.staff? || recipient_dm_allowed_ids.include?(recipient.id)) &&
+            (sender.staff? || !recipient.suspended?) && (recipient.staff? || !sender.suspended?) &&
+            !blocked?(recipient.id) && communication_allowed_from_sender?(recipient.id) &&
+            communication_allowed_to_sender?(recipient)
         end
       end
 
@@ -188,27 +249,23 @@ module WhereIsMyFriends
     end
 
     def chat_dm_available?
-      return false unless SiteSetting.chat_enabled
-      return false unless defined?(::Chat::CreateDirectMessageChannel)
-      return false unless @guardian.respond_to?(:can_create_direct_message?)
+      return @chat_dm_available if defined?(@chat_dm_available)
 
-      recipient_guardian = Guardian.new(@recipient)
-      @guardian.can_chat? && @guardian.can_create_direct_message? &&
-        @guardian.allowing_direct_messages? && @guardian.recipient_can_chat?(@recipient) &&
-        @guardian.recipient_allows_direct_messages?(@recipient) && recipient_guardian.can_chat? &&
-        recipient_guardian.can_create_direct_message? &&
-        recipient_guardian.allowing_direct_messages? &&
-        recipient_guardian.recipient_can_chat?(@sender) &&
-        recipient_guardian.recipient_allows_direct_messages?(@sender) &&
-        communication_allowed?(@sender, @recipient) && communication_allowed?(@recipient, @sender)
-    rescue StandardError
-      false
+      @chat_dm_available = compute_chat_dm_available?
     end
 
     def pm_available?
-      @guardian.can_send_private_message?(@recipient) &&
-        Guardian.new(@recipient).can_send_private_message?(@sender) &&
-        communication_allowed?(@sender, @recipient) && communication_allowed?(@recipient, @sender)
+      return @pm_available if defined?(@pm_available)
+
+      @pm_available =
+        if @bulk_context && !@sender.bot? && !@recipient.bot?
+          @bulk_context.pm_available_with?(@sender, @recipient)
+        else
+          @guardian.can_send_private_message?(@recipient) &&
+            Guardian.new(@recipient).can_send_private_message?(@sender) &&
+            communication_allowed?(@sender, @recipient) &&
+            communication_allowed?(@recipient, @sender)
+        end
     end
 
     def preferred_channel_mode
@@ -260,6 +317,28 @@ module WhereIsMyFriends
 
     def channel_available?
       chat_dm_available? || pm_available?
+    end
+
+    def compute_chat_dm_available?
+      return false unless SiteSetting.chat_enabled
+      return false unless defined?(::Chat::CreateDirectMessageChannel)
+      return false unless @guardian.respond_to?(:can_create_direct_message?)
+
+      if @bulk_context && !@sender.bot? && !@recipient.bot?
+        return @bulk_context.chat_dm_available_with?(@sender, @recipient)
+      end
+
+      recipient_guardian = Guardian.new(@recipient)
+      @guardian.can_chat? && @guardian.can_create_direct_message? &&
+        @guardian.allowing_direct_messages? && @guardian.recipient_can_chat?(@recipient) &&
+        @guardian.recipient_allows_direct_messages?(@recipient) && recipient_guardian.can_chat? &&
+        recipient_guardian.can_create_direct_message? &&
+        recipient_guardian.allowing_direct_messages? &&
+        recipient_guardian.recipient_can_chat?(@sender) &&
+        recipient_guardian.recipient_allows_direct_messages?(@sender) &&
+        communication_allowed?(@sender, @recipient) && communication_allowed?(@recipient, @sender)
+    rescue StandardError
+      false
     end
 
     def minimum_trust_level
