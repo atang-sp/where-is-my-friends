@@ -4,12 +4,20 @@ RSpec.describe "User login locale sync" do
   fab!(:user) { Fabricate(:user, locale: "zh_CN") }
   let(:email_token) { Fabricate(:email_token, user: user) }
 
+  def set_user_locales_allowed(enabled)
+    if SiteSetting.respond_to?(:allowed_user_locales=)
+      SiteSetting.allowed_user_locales = enabled ? "all" : ""
+    else
+      SiteSetting.allow_user_locale = enabled
+    end
+  end
+
   before do
     user.update_columns(locale: "zh_CN")
     user.reload
     EmailToken.confirm(email_token.token)
     SiteSetting.where_is_my_friends_enabled = true
-    SiteSetting.allow_user_locale = true
+    set_user_locales_allowed(true)
     SiteSetting.set_locale_from_cookie = true
     SiteSetting.set_locale_from_param = true
   end
@@ -54,7 +62,7 @@ RSpec.describe "User login locale sync" do
     end
 
     it "does not update user locale when allow_user_locale setting is disabled" do
-      SiteSetting.allow_user_locale = false
+      set_user_locales_allowed(false)
       cookies["locale"] = "en"
 
       post "/session.json",

@@ -3,6 +3,7 @@
 ## 1.32.3 — 2026-12-05
 
 - Show member card custom attributes as labeled chips (field name plus value) instead of a slash-joined string, and highlight the `想认识` preference field so self gender/role and desired attributes are unambiguous.
+- Support Discourse core's `allowed_user_locales` setting while retaining the legacy `allow_user_locale` fallback, keeping the plugin bootable on newer `tests-passed` cores.
 
 ## 1.32.2 — 2026-11-30
 

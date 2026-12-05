@@ -27,7 +27,11 @@ require_relative "lib/where_is_my_friends/engine"
 
 after_initialize do
   SiteSetting.set_locale_from_accept_language_header = true
-  SiteSetting.allow_user_locale = true
+  if SiteSetting.respond_to?(:allowed_user_locales=)
+    SiteSetting.allowed_user_locales = "all" if SiteSetting.allowed_user_locales.blank?
+  elsif SiteSetting.respond_to?(:allow_user_locale=)
+    SiteSetting.allow_user_locale = true
+  end
   SiteSetting.set_locale_from_cookie = true
   SiteSetting.set_locale_from_param = true
 
