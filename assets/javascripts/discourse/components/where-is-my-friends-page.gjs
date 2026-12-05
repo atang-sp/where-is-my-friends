@@ -40,6 +40,7 @@ export default class WhereIsMyFriendsPage extends Component {
       {{#if this.workflow.view.error}}
         <div
           class="alert alert-error"
+          role="alert"
           data-test-error
         >{{this.workflow.view.error}}</div>
       {{/if}}

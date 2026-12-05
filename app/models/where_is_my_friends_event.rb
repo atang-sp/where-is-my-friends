@@ -126,6 +126,7 @@ end
 #
 # Indexes
 #
+#  idx_wimf_events_created_at_event_name                          (created_at,event_name)
 #  index_where_is_my_friends_events_on_event_name_and_created_at  (event_name,created_at)
 #  index_where_is_my_friends_events_on_user_id_and_created_at     (user_id,created_at)
 #  index_wimf_events_on_name_dynamic_preview_created_at           (event_name,has_dynamic_preview,created_at)

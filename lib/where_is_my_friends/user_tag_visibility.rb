@@ -102,6 +102,22 @@ module WhereIsMyFriends
       end
     end
 
+    def self.visible_tag?(tag, viewer:)
+      return false unless feature_enabled?
+      return false unless viewer.is_a?(User)
+      return false unless tag&.approved?
+
+      member_selection =
+        ViewerAwareMemberSelection.new(
+          viewer: viewer,
+          guardian: Guardian.new(viewer)
+        )
+      return false unless member_selection.visible?(tag.target_user)
+      return false if blocked_relationship?(viewer, tag.target_user)
+
+      true
+    end
+
     def self.serialize_tag(tag, viewer)
       {
         id: tag.id,

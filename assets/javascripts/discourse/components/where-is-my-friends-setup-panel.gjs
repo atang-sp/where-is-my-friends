@@ -2,6 +2,7 @@ import Component from "@glimmer/component";
 import { fn } from "@ember/helper";
 import { on } from "@ember/modifier";
 import { action } from "@ember/object";
+import { or } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
 import LocalTopicsPanel from "./local-topics-panel";
@@ -37,6 +38,38 @@ export default class WhereIsMyFriendsSetupPanel extends Component {
     this.args.on.change({
       notifyNearby: !this.args.state.notifications.nearby,
     });
+  }
+
+  get cityBlank() {
+    return !this.args.state.form.city?.trim();
+  }
+
+  @action
+  attemptPreview() {
+    if (!this.cityBlank) {
+      this.args.on.previewCity();
+    }
+  }
+
+  @action
+  attemptSave() {
+    if (!this.cityBlank) {
+      this.args.on.save();
+    }
+  }
+
+  @action
+  handleCityKeydown(event) {
+    if (event.key !== "Enter" || this.cityBlank) {
+      return;
+    }
+
+    event.preventDefault();
+    if (this.args.state.directory.visible && !this.args.state.preview.value) {
+      this.attemptPreview();
+    } else {
+      this.attemptSave();
+    }
   }
 
   <template>
@@ -123,6 +156,7 @@ export default class WhereIsMyFriendsSetupPanel extends Component {
         placeholder={{i18n "where_is_my_friends.city_placeholder"}}
         data-test-city-input
         {{on "input" this.updateCity}}
+        {{on "keydown" this.handleCityKeydown}}
       />
       <datalist id="where-is-my-friends-city-suggestions">
         {{#each @state.directory.options as |suggestion|}}
@@ -173,10 +207,10 @@ export default class WhereIsMyFriendsSetupPanel extends Component {
       {{/if}}
       {{#if @state.directory.visible}}
         <DButton
-          @action={{@on.previewCity}}
+          @action={{this.attemptPreview}}
           @label="where_is_my_friends.preview_city"
           @icon="magnifying-glass-location"
-          @disabled={{@state.preview.loading}}
+          @disabled={{or @state.preview.loading this.cityBlank}}
           class="btn-primary"
           data-test-preview-city
         />
@@ -214,6 +248,7 @@ export default class WhereIsMyFriendsSetupPanel extends Component {
                   <DButton
                     @action={{fn this.selectPreviewRadius option.radius_km}}
                     @translatedLabel={{option.label}}
+                    aria-pressed={{if option.selected "true" "false"}}
                     class={{if option.selected "btn-primary" "btn-flat"}}
                     data-test-preview-radius={{option.radius_km}}
                   />
@@ -275,15 +310,25 @@ export default class WhereIsMyFriendsSetupPanel extends Component {
               </label>
             </fieldset>
             <DButton
-              @action={{@on.save}}
+              @action={{this.attemptSave}}
               @translatedLabel={{@state.preview.joinLabel}}
               @icon="location-dot"
-              @disabled={{@state.saving}}
+              @disabled={{or @state.saving this.cityBlank}}
               class="btn-primary"
               data-test-join-city
               data-test-save-city
             />
           </section>
+        {{else}}
+          <DButton
+            @action={{this.attemptSave}}
+            @label="where_is_my_friends.save_city"
+            @icon="location-dot"
+            @disabled={{or @state.saving this.cityBlank}}
+            class="btn-primary"
+            data-test-save-city
+            data-test-fallback-save-city
+          />
         {{/if}}
       {{else}}
         <fieldset class="where-is-my-friends__join-notifications">
@@ -308,10 +353,10 @@ export default class WhereIsMyFriendsSetupPanel extends Component {
           </label>
         </fieldset>
         <DButton
-          @action={{@on.save}}
+          @action={{this.attemptSave}}
           @label="where_is_my_friends.save_city"
           @icon="location-dot"
-          @disabled={{@state.saving}}
+          @disabled={{or @state.saving this.cityBlank}}
           class="btn-primary"
           data-test-save-city
         />

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.32.4 — 2026-12-05
+
+- Filter `latitude`, `longitude`, and `location_accuracy` from Rails parameter logs and add regression coverage.
+- Harden user tags with visible-target checks for endorsement, locked state transitions, pending-first ordering, re-proposal after rejection, duplicate-race handling, and a pending-only uniqueness index.
+- Rate-limit analytics events per user and add a `(created_at, event_name)` index for pruning and funnel queries.
+- Improve discovery reliability: stale-response guards, member-search empty state, city-preview failure fallback, Enter-to-submit, empty-city validation, ARIA selection states, and login/feature route guards.
+
 ## 1.32.3 — 2026-12-05
 
 - Show member card custom attributes as labeled chips (field name plus value) instead of a slash-joined string, and highlight the `想认识` preference field so self gender/role and desired attributes are unambiguous.

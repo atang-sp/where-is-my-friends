@@ -2,7 +2,7 @@
 
 # name: where-is-my-friends
 # about: Interest-based community introductions and city-first local member discovery
-# version: 1.32.3
+# version: 1.32.4
 # authors: atang
 # url: https://github.com/atang-sp/where-is-my-friends
 # required_version: 2026.7.0-latest
@@ -146,7 +146,14 @@ after_initialize do
     .join("plugins/where-is-my-friends/db/fixtures")
     .to_s
 
-  Rails.application.config.filter_parameters |= %i[api_key token claim_token]
+  Rails.application.config.filter_parameters |= %i[
+    api_key
+    token
+    claim_token
+    latitude
+    longitude
+    location_accuracy
+  ]
 
   require_relative "lib/where_is_my_friends/avatar_frame_helper"
   require_relative "lib/where_is_my_friends/interest_visibility"

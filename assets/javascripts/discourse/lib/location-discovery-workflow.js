@@ -52,6 +52,8 @@ export default class LocationDiscoveryWorkflow {
   @tracked previewLoading = false;
   @tracked selectedPreviewRadius = null;
   @tracked composeUrl = null;
+  resultsRequestId = 0;
+  previewRequestId = 0;
 
   constructor({
     model,
@@ -173,6 +175,7 @@ export default class LocationDiscoveryWorkflow {
       status: {
         loading: this.loading,
         hasUsers: this.hasUsers,
+        hasVisibleUsers: this.hasVisibleUsers,
         isEmpty: this.isEmpty,
         isLimited: this.isLimited,
         resultsLimited: this.resultsLimited,
@@ -229,6 +232,10 @@ export default class LocationDiscoveryWorkflow {
 
   get hasUsers() {
     return this.availableUsers.length > 0;
+  }
+
+  get hasVisibleUsers() {
+    return this.visibleUsers.length > 0;
   }
 
   get showMemberFilter() {
@@ -397,6 +404,8 @@ export default class LocationDiscoveryWorkflow {
       this.city = patch.city;
       this.networkPreview = null;
       this.selectedPreviewRadius = null;
+      this.previewRequestId += 1;
+      this.previewLoading = false;
     }
     if (Object.hasOwn(patch, "region")) {
       this.region = patch.region;
@@ -425,10 +434,11 @@ export default class LocationDiscoveryWorkflow {
 
   async loadCityPreview(city) {
     const requestedCity = city.trim();
-    if (!requestedCity || this.previewLoading) {
+    if (!requestedCity) {
       return;
     }
 
+    const requestId = ++this.previewRequestId;
     this.previewLoading = true;
     this.error = null;
     try {
@@ -436,6 +446,9 @@ export default class LocationDiscoveryWorkflow {
         "/where-is-my-friends/cities/preview.json",
         { data: { city: requestedCity } }
       );
+      if (requestId !== this.previewRequestId) {
+        return;
+      }
       this.networkPreview = response;
       this.city = response.city?.city ?? requestedCity;
       this.selectedPreviewRadius =
@@ -444,9 +457,13 @@ export default class LocationDiscoveryWorkflow {
         100;
       void this.telemetry.record("city_previewed");
     } catch (error) {
-      this.error = this.errorMessage(error);
+      if (requestId === this.previewRequestId) {
+        this.error = this.errorMessage(error);
+      }
     } finally {
-      this.previewLoading = false;
+      if (requestId === this.previewRequestId) {
+        this.previewLoading = false;
+      }
     }
   }
 
@@ -536,6 +553,7 @@ export default class LocationDiscoveryWorkflow {
   }
 
   async loadResults() {
+    const requestId = ++this.resultsRequestId;
     this.loading = true;
     this.error = null;
 
@@ -557,6 +575,9 @@ export default class LocationDiscoveryWorkflow {
         "/where-is-my-friends/locations/nearby.json",
         { data }
       );
+      if (requestId !== this.resultsRequestId) {
+        return;
+      }
       this.users = response.users ?? [];
       this.cityGroups = response.city_groups ?? [];
       this.nearbyCityCount = response.nearby_city_count ?? 0;
@@ -579,9 +600,13 @@ export default class LocationDiscoveryWorkflow {
         resultCount: this.availableUsers.length,
       });
     } catch (error) {
-      this.error = this.errorMessage(error);
+      if (requestId === this.resultsRequestId) {
+        this.error = this.errorMessage(error);
+      }
     } finally {
-      this.loading = false;
+      if (requestId === this.resultsRequestId) {
+        this.loading = false;
+      }
     }
   }
 
@@ -693,6 +718,9 @@ export default class LocationDiscoveryWorkflow {
 
   @action
   editLocation() {
+    this.resultsRequestId += 1;
+    this.loading = false;
+    this.error = null;
     this.discoveryState = "setup";
     this.showRegion = Boolean(this.region);
     this.users = [];
@@ -710,6 +738,7 @@ export default class LocationDiscoveryWorkflow {
       return;
     }
 
+    this.resultsRequestId += 1;
     this.loading = true;
     this.error = null;
     try {

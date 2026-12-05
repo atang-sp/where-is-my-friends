@@ -2,12 +2,21 @@
 
 module WhereIsMyFriends
   class EventsController < ::ApplicationController
+    RATE_LIMIT_PER_HOUR = 300
+
     requires_plugin "where-is-my-friends"
 
     before_action :ensure_logged_in
     before_action :ensure_plugin_enabled
 
     def create
+      RateLimiter.new(
+        current_user,
+        "where-is-my-friends-events",
+        RATE_LIMIT_PER_HOUR,
+        1.hour
+      ).performed!
+
       event =
         WhereIsMyFriendsEvent.create!(
           user_id: current_user.id,

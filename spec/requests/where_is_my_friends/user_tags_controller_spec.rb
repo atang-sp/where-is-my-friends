@@ -84,6 +84,32 @@ RSpec.describe WhereIsMyFriends::UserTagsController do
       expect(response.status).to eq(422)
     end
 
+    it "allows re-proposing a rejected label" do
+      tag =
+        WhereIsMyFriendsUserTag.create!(
+          proposer: proposer,
+          target_user: target,
+          label: "热心肠"
+        )
+      tag.reject!
+
+      post "/where-is-my-friends/user-tags.json",
+           params: {
+             username: target.username,
+             label: "热心肠"
+           }
+
+      expect(response.status).to eq(200)
+      expect(tag.reload.status).to eq("rejected")
+      expect(
+        WhereIsMyFriendsUserTag.where(
+          proposer_id: proposer.id,
+          target_user_id: target.id,
+          status: "pending"
+        ).count
+      ).to eq(1)
+    end
+
     it "enforces the daily proposal limit" do
       limit = SiteSetting.where_is_my_friends_user_tag_daily_proposal_limit
       limit.times do |i|
@@ -348,6 +374,26 @@ RSpec.describe WhereIsMyFriends::UserTagsController do
           user: proposer
         )
       ).to be(false)
+    end
+
+    it "refuses to endorse a tag whose target is not visible" do
+      MutedUser.create!(user: proposer, muted_user: third)
+
+      post "/where-is-my-friends/user-tags/#{approved_tag.id}/endorse.json"
+
+      expect(response.status).to eq(422)
+      expect(
+        WhereIsMyFriendsTagEndorsement.exists?(
+          tag: approved_tag,
+          user: proposer
+        )
+      ).to be(false)
+    end
+
+    it "returns a tag error instead of raising for a missing tag" do
+      delete "/where-is-my-friends/user-tags/0/endorse.json"
+
+      expect(response.status).to eq(422)
     end
   end
 

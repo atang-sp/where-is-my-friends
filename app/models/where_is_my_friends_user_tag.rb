@@ -20,7 +20,14 @@ class WhereIsMyFriendsUserTag < ActiveRecord::Base
   validates :status, inclusion: { in: STATUSES }
   validate :participants_must_be_distinct
 
-  scope :pending_first, -> { order(status: :asc, created_at: :desc, id: :desc) }
+  scope :pending_first,
+        -> do
+          order(
+            Arel.sql("CASE status WHEN 'pending' THEN 0 ELSE 1 END"),
+            created_at: :desc,
+            id: :desc
+          )
+        end
   scope :for_target, ->(user) { where(target_user_id: user.id) }
   scope :by_proposer, ->(user) { where(proposer_id: user.id) }
   scope :approved, -> { where(status: "approved") }
@@ -87,8 +94,8 @@ end
 #
 # Indexes
 #
-#  idx_wimf_user_tags_proposer_target_label  (proposer_id,target_user_id,label) UNIQUE
-#  idx_wimf_user_tags_target_status          (target_user_id,status)
+#  idx_wimf_user_tags_pending_target_label  (proposer_id, target_user_id, lower((label)::text)) UNIQUE WHERE ((status)::text = 'pending'::text)
+#  idx_wimf_user_tags_target_status         (target_user_id,status)
 #
 # Foreign Keys
 #

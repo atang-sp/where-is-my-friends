@@ -19,6 +19,7 @@ module WhereIsMyFriends
         WhereIsMyFriendsUserTag
           .for_target(current_user)
           .or(WhereIsMyFriendsUserTag.by_proposer(current_user))
+          .includes(:proposer, :target_user)
           .pending_first
           .limit(100)
 
@@ -79,6 +80,8 @@ module WhereIsMyFriends
       end
       record_event("user_tag_proposed")
       render json: { user_tag: serialize(tag) }
+    rescue ActiveRecord::RecordNotUnique
+      render_tag_error(:duplicate)
     rescue ActiveRecord::RecordInvalid
       render_tag_error(:invalid)
     rescue RateLimiter::LimitExceeded
@@ -114,6 +117,8 @@ module WhereIsMyFriends
 
     def unendorse
       tag = own_or_visible_tag
+      return render_tag_error(:invalid_state) unless tag
+
       endorsement =
         WhereIsMyFriendsTagEndorsement.find_by(tag: tag, user: current_user)
       if endorsement
@@ -136,12 +141,14 @@ module WhereIsMyFriends
         end
       return render_tag_error(:invalid_state) unless tag
 
+      changed = tag.with_lock { tag.public_send(action) }
+      return render_tag_error(:invalid_state) unless changed
+
       event = {
         approve!: "user_tag_approved",
         reject!: "user_tag_rejected",
         remove!: "user_tag_removed"
       }.fetch(action)
-      tag.send(action)
       record_event(event)
       render json: { user_tag: serialize(tag) }
     end
@@ -161,7 +168,10 @@ module WhereIsMyFriends
     end
 
     def own_or_visible_tag
-      WhereIsMyFriendsUserTag.find_by(id: params[:id].to_i)
+      tag = WhereIsMyFriendsUserTag.find_by(id: params[:id].to_i)
+      return unless tag
+
+      tag if UserTagVisibility.visible_tag?(tag, viewer: current_user)
     end
 
     def public_tags_for(target)
@@ -197,6 +207,7 @@ module WhereIsMyFriends
       WhereIsMyFriendsUserTag
         .by_proposer(current_user)
         .for_target(target)
+        .where(status: "pending")
         .where("LOWER(label) = LOWER(?)", normalized)
         .exists?
     end

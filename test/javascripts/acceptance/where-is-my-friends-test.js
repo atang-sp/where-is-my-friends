@@ -60,6 +60,9 @@ function setupApi(needs, state) {
     server.get("/where-is-my-friends/cities/preview.json", (request) => {
       state.previewRequests += 1;
       state.lastPreviewParams = request.queryParams;
+      if (state.previewError) {
+        return helper.response(500, { errors: ["Preview unavailable"] });
+      }
       return helper.response(
         state.preview ?? {
           city: {
@@ -170,6 +173,7 @@ acceptance("Where Is My Friends | city discovery", function (needs) {
       sentInvitations: [],
       lastNearbyParams: null,
       preview: null,
+      previewError: false,
       previewRequests: 0,
       lastPreviewParams: null,
     });
@@ -1075,6 +1079,47 @@ acceptance("Where Is My Friends | city discovery", function (needs) {
 
     assert.dom("[data-test-user-card='alice']").exists();
     assert.dom("[data-test-user-card='member-0']").doesNotExist();
+
+    await fillIn("[data-test-member-filter]", "no-such-member");
+    assert.dom("[data-test-member-filter-empty]").exists();
+    assert.dom("[data-test-user-card='alice']").doesNotExist();
+
+    await click("[data-test-clear-member-filter]");
+    assert.dom("[data-test-member-filter-empty]").doesNotExist();
+    assert.dom("[data-test-user-card='alice']").exists();
+  });
+
+  test("a failed city preview still offers a direct save path", async function (assert) {
+    api.initial = readyState(
+      {},
+      {
+        state: "setup",
+        location: null,
+        city_directory: {
+          active: [
+            {
+              city: "上海",
+              city_key: "上海",
+              recent_active_count: 3,
+              joined_count: 5,
+            },
+          ],
+          growing: [],
+          cities: [],
+        },
+      }
+    );
+    api.previewError = true;
+
+    await visit("/where-is-my-friends");
+    await fillIn("[data-test-city-input]", "上海");
+    await click("[data-test-preview-city]");
+    await waitFor("[data-test-fallback-save-city]");
+
+    await click("[data-test-fallback-save-city]");
+
+    assert.strictEqual(api.savedLocations.length, 1);
+    assert.strictEqual(api.savedLocations[0].city, "上海");
   });
 
   test("update and removal controls are visible and removal is measured", async function (assert) {

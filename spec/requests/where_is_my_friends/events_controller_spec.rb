@@ -131,6 +131,32 @@ RSpec.describe WhereIsMyFriends::EventsController do
       )
     end
 
+    it "applies the per-user event rate limit" do
+      limiter = instance_double(RateLimiter, performed!: true)
+      allow(RateLimiter).to receive(:new).and_call_original
+      allow(RateLimiter).to receive(:new).with(
+        user,
+        "where-is-my-friends-events",
+        WhereIsMyFriends::EventsController::RATE_LIMIT_PER_HOUR,
+        1.hour
+      ).and_return(limiter)
+      sign_in(user)
+
+      post "/where-is-my-friends/events.json",
+           params: {
+             event_name: "page_view"
+           }
+
+      expect(response.status).to eq(200)
+      expect(RateLimiter).to have_received(:new).with(
+        user,
+        "where-is-my-friends-events",
+        WhereIsMyFriends::EventsController::RATE_LIMIT_PER_HOUR,
+        1.hour
+      )
+      expect(limiter).to have_received(:performed!)
+    end
+
     it "rejects unknown event names" do
       sign_in(user)
 

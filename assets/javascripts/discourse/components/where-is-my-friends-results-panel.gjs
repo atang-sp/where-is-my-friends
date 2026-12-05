@@ -29,6 +29,7 @@ const AttributeFilters = <template>
               @action={{fn @onChangeFilter group.key btn.value}}
               @translatedLabel={{btn.label}}
               @disabled={{@loading}}
+              aria-pressed={{if btn.selected "true" "false"}}
               class={{if btn.selected "btn-primary" "btn-flat"}}
               data-test-filter-option={{if btn.value btn.value "all"}}
             />
@@ -51,6 +52,7 @@ const AttributeFilters = <template>
             @label="where_is_my_friends.mutual_intent_only"
             @icon="sparkles"
             @disabled={{@loading}}
+            aria-pressed={{if @discovery.mutualOnly "true" "false"}}
             class={{if @discovery.mutualOnly "btn-primary" "btn-flat"}}
             data-test-mutual-intent-filter
           />
@@ -64,6 +66,11 @@ export default class WhereIsMyFriendsResultsPanel extends Component {
   @action
   updateMemberFilter(event) {
     this.args.on.setMemberFilter(event.target.value);
+  }
+
+  @action
+  clearMemberFilter() {
+    this.args.on.setMemberFilter("");
   }
 
   <template>
@@ -87,6 +94,7 @@ export default class WhereIsMyFriendsResultsPanel extends Component {
             @action={{fn @on.changeRadius option.radius}}
             @translatedLabel={{option.label}}
             @disabled={{@state.status.loading}}
+            aria-pressed={{if option.selected "true" "false"}}
             class={{if option.selected "btn-primary" "btn-flat"}}
             data-test-discovery-radius-option={{option.radius}}
           />
@@ -105,6 +113,7 @@ export default class WhereIsMyFriendsResultsPanel extends Component {
               @action={{fn @on.manageLocation "advanced"}}
               @label="where_is_my_friends.advanced_location"
               @icon="map-location-dot"
+              @disabled={{@state.status.loading}}
               class="btn-flat"
               data-test-advanced-location
             />
@@ -113,6 +122,7 @@ export default class WhereIsMyFriendsResultsPanel extends Component {
             @action={{fn @on.manageLocation "edit"}}
             @label="where_is_my_friends.update_city"
             @icon="pencil"
+            @disabled={{@state.status.loading}}
             class="btn-flat"
             data-test-update-location
           />
@@ -120,6 +130,7 @@ export default class WhereIsMyFriendsResultsPanel extends Component {
             @action={{fn @on.manageLocation "remove"}}
             @label="where_is_my_friends.remove_location"
             @icon="trash-can"
+            @disabled={{@state.status.loading}}
             class="btn-danger"
             data-test-remove-location
           />
@@ -187,6 +198,21 @@ export default class WhereIsMyFriendsResultsPanel extends Component {
               {{on "input" this.updateMemberFilter}}
             />
           </label>
+        {{/if}}
+        {{#if @state.discovery.memberFilter}}
+          {{#unless @state.status.hasVisibleUsers}}
+            <section
+              class="where-is-my-friends__empty"
+              data-test-member-filter-empty
+            >
+              <p>{{i18n "where_is_my_friends.no_results_with_filters"}}</p>
+              <DButton
+                @action={{this.clearMemberFilter}}
+                @label="where_is_my_friends.clear_filters"
+                data-test-clear-member-filter
+              />
+            </section>
+          {{/unless}}
         {{/if}}
         {{#each @state.discovery.cityGroups as |group|}}
           <section
