@@ -117,6 +117,10 @@ export default class CommunityMemberCard extends Component {
     return null;
   }
 
+  get attributeItems() {
+    return this.args.user?.attribute_items ?? [];
+  }
+
   @action
   openInvite() {
     this.args.onConnect?.("recommended_user_invite_started");
@@ -203,13 +207,26 @@ export default class CommunityMemberCard extends Component {
             data-test-user-activity
           >{{@user.activity_label}}</p>
         {{/if}}
-        {{#if @user.custom_field_label}}
-          <p>
-            <span
-              class="where-is-my-friends__user-attrs"
-              data-test-user-attrs
-            >{{@user.custom_field_label}}</span>
-          </p>
+        {{#if this.attributeItems.length}}
+          <div class="where-is-my-friends__user-attrs" data-test-user-attrs>
+            {{#each this.attributeItems as |attribute|}}
+              <span
+                class={{if
+                  attribute.is_interest
+                  "where-is-my-friends__user-attr is-interest"
+                  "where-is-my-friends__user-attr"
+                }}
+                data-test-user-attr={{attribute.name}}
+              >
+                <span
+                  class="where-is-my-friends__user-attr-label"
+                >{{attribute.name}}</span>
+                <span
+                  class="where-is-my-friends__user-attr-value"
+                >{{attribute.value}}</span>
+              </span>
+            {{/each}}
+          </div>
         {{/if}}
         {{#if this.displayInterests}}
           <div

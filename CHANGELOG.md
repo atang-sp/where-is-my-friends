@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.32.3 — 2026-12-05
+
+- Show member card custom attributes as labeled chips (field name plus value) instead of a slash-joined string, and highlight the `想认识` preference field so self gender/role and desired attributes are unambiguous.
+
 ## 1.32.2 — 2026-11-30
 
 - Update partial index schema annotations in `WhereIsMyFriendsLicensedImport` to match PostgreSQL / `annotaterb` CI output.

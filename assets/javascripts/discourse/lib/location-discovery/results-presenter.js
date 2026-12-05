@@ -1,6 +1,8 @@
 import { relativeAge } from "discourse/lib/formatter";
 import { i18n } from "discourse-i18n";
 
+const INTEREST_FIELD_NAME = "想认识";
+
 const BAND_ORDER = Object.freeze({
   same_city: 0,
   under_5: 1,
@@ -59,10 +61,19 @@ export function buildVisibleUsers({
           ? `/chat/new-message?recipients=${encodeURIComponent(user.username)}`
           : user.message_url,
         activity_label: activityLabel,
-        custom_field_label: filterableFields
-          .map((field) => user.custom_fields?.[field.name])
+        attribute_items: filterableFields
+          .map((field) => {
+            const value = user.custom_fields?.[field.name];
+            return value
+              ? {
+                  name: field.name,
+                  value,
+                  is_interest: field.name === INTEREST_FIELD_NAME,
+                }
+              : null;
+          })
           .filter(Boolean)
-          .join(" / "),
+          .sort((a, b) => Number(a.is_interest) - Number(b.is_interest)),
         inactive: user.activity_status === "inactive",
       };
     });

@@ -1301,8 +1301,13 @@ acceptance("Where Is My Friends | city discovery", function (needs) {
       .dom("[data-test-presence-note]")
       .includesText("Online status is approximate");
     assert
-      .dom("[data-test-user-card='alice'] [data-test-user-attrs]")
-      .hasText("Woman / Bottom");
+      .dom("[data-test-user-card='alice'] [data-test-user-attr='Gender']")
+      .includesText("Gender")
+      .includesText("Woman");
+    assert
+      .dom("[data-test-user-card='alice'] [data-test-user-attr='Role']")
+      .includesText("Role")
+      .includesText("Bottom");
     assert
       .dom("[data-test-user-card='alice'] [data-test-profile-link='alice']")
       .hasAttribute("href", "/u/alice");
@@ -1457,6 +1462,12 @@ acceptance("Where Is My Friends | city discovery", function (needs) {
             key: "user_field_5",
             options: ["主动", "被动", "双"],
           },
+          {
+            name: "想认识",
+            key: "user_field_7",
+            field_type: "multiselect",
+            options: ["男主", "女主"],
+          },
         ],
       }
     );
@@ -1465,7 +1476,7 @@ acceptance("Where Is My Friends | city discovery", function (needs) {
       users: [
         {
           ...localUser("alice", "Alice"),
-          custom_fields: { 性别: "女", 属性: "被动" },
+          custom_fields: { 性别: "女", 属性: "被动", 想认识: "男主、女主" },
         },
       ],
     };
@@ -1473,8 +1484,18 @@ acceptance("Where Is My Friends | city discovery", function (needs) {
     await visit("/where-is-my-friends");
 
     assert
-      .dom("[data-test-user-card='alice'] [data-test-user-attrs]")
-      .hasText("女 / 被动");
+      .dom("[data-test-user-card='alice'] [data-test-user-attr='性别']")
+      .includesText("性别")
+      .includesText("女");
+    assert
+      .dom("[data-test-user-card='alice'] [data-test-user-attr='属性']")
+      .includesText("属性")
+      .includesText("被动");
+    assert
+      .dom("[data-test-user-card='alice'] [data-test-user-attr='想认识']")
+      .includesText("想认识")
+      .includesText("男主、女主")
+      .hasClass("is-interest");
   });
 
   test("filter UI is hidden when no filterable fields are configured", async function (assert) {
