@@ -85,8 +85,13 @@ module WhereIsMyFriendsProductionClosureHelpers
           requests << request.url
         end
       end
-    page.driver.with_playwright_page do |playwright_page|
-      playwright_page.on("request", callback)
+    driver = page.driver
+    if driver.respond_to?(:on)
+      driver.on("request", callback)
+    elsif driver.respond_to?(:with_playwright_page)
+      driver.with_playwright_page do |playwright_page|
+        playwright_page.on("request", callback)
+      end
     end
     requests
   end
