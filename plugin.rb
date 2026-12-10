@@ -2,7 +2,7 @@
 
 # name: where-is-my-friends
 # about: Interest-based community introductions and city-first local member discovery
-# version: 1.32.4
+# version: 1.32.5
 # authors: atang
 # url: https://github.com/atang-sp/where-is-my-friends
 # required_version: 2026.7.0-latest
@@ -323,8 +323,8 @@ after_initialize do
     :where_is_my_friends_practice_invitation_interests
   ) do
     if scope.user
-      WhereIsMyFriends::PracticeInvitationEligibility
-        .new(sender: scope.user, recipient: object)
+      WhereIsMyFriends::CurrentContext
+        .invitation_eligibility(sender: scope.user, recipient: object)
         .public_common_interests
         .map { |tag| { id: tag.id, name: tag.name } }
     else
@@ -334,10 +334,9 @@ after_initialize do
 
   add_to_serializer(:user_card, :where_is_my_friends_can_invite) do
     if scope.user
-      WhereIsMyFriends::PracticeInvitationEligibility.new(
-        sender: scope.user,
-        recipient: object
-      ).can_invite?
+      WhereIsMyFriends::CurrentContext
+        .invitation_eligibility(sender: scope.user, recipient: object)
+        .can_invite?
     else
       false
     end
@@ -345,10 +344,9 @@ after_initialize do
 
   add_to_serializer(:user, :where_is_my_friends_can_invite) do
     if scope.user
-      WhereIsMyFriends::PracticeInvitationEligibility.new(
-        sender: scope.user,
-        recipient: object
-      ).can_invite?
+      WhereIsMyFriends::CurrentContext
+        .invitation_eligibility(sender: scope.user, recipient: object)
+        .can_invite?
     else
       false
     end
@@ -370,8 +368,8 @@ after_initialize do
     :where_is_my_friends_practice_invitation_interests
   ) do
     if scope.user
-      WhereIsMyFriends::PracticeInvitationEligibility
-        .new(sender: scope.user, recipient: object)
+      WhereIsMyFriends::CurrentContext
+        .invitation_eligibility(sender: scope.user, recipient: object)
         .public_common_interests
         .map { |tag| { id: tag.id, name: tag.name } }
     else

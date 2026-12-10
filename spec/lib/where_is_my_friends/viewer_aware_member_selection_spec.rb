@@ -41,4 +41,17 @@ RSpec.describe WhereIsMyFriends::ViewerAwareMemberSelection do
     expect(result.items).to be_empty
     expect(result.limited).to eq(true)
   end
+
+  it "excludes muted and ignored relationships in both directions" do
+    MutedUser.create!(user: viewer, muted_user: first_member)
+    IgnoredUser.create!(
+      user: second_member,
+      ignored_user: viewer,
+      expiring_at: 1.day.from_now
+    )
+
+    result = selection.select(scope: scope, limit: 4, scan_limit: 4)
+
+    expect(result.items.map(&:id)).to contain_exactly(overflow_member.id)
+  end
 end

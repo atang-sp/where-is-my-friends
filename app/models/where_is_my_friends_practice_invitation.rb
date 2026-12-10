@@ -5,6 +5,7 @@ class WhereIsMyFriendsPracticeInvitation < ActiveRecord::Base
   SOURCES = %w[native legacy_reconfirmed].freeze
   STARTER_TOPICS = %w[online_chat local_meetup practice_exchange flying_chess].freeze
   MAX_NOTE_LENGTH = 500
+  ACCEPT_CLAIM_TTL = 5.minutes
 
   VALID_SAFETY_ITEMS = %w[
     ssc_consensus
@@ -41,6 +42,18 @@ class WhereIsMyFriendsPracticeInvitation < ActiveRecord::Base
 
   def accepted?
     status == "accepted"
+  end
+
+  def accepting?
+    accepting_at.present?
+  end
+
+  def accept_claim_active?
+    accepting? && accepting_at > ACCEPT_CLAIM_TTL.ago
+  end
+
+  def conversation_ready?
+    conversation_url.present?
   end
 
   def participant?(user)
@@ -134,6 +147,7 @@ end
 # Table name: where_is_my_friends_practice_invitations
 #
 #  id              :bigint           not null, primary key
+#  accepting_at    :datetime
 #  interest_name   :string           not null
 #  note            :text
 #  proposed_at     :datetime
@@ -144,6 +158,7 @@ end
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #  chat_channel_id :bigint
+#  chat_message_id :bigint
 #  pm_topic_id     :integer
 #  recipient_id    :integer          not null
 #  sender_id       :integer          not null

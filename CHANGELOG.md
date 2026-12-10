@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.32.5 — 2026-12-10
+
+- Make practice invitation acceptance idempotent with a short claim window, resumable conversation creation, duplicate-safe repeated accepts, and persisted Chat message IDs.
+- Exclude muted and ignored relationships in both directions across member discovery, member-joined notifications, and tag visibility, while reusing bulk blocked IDs to avoid N+1 queries.
+- Cache invitation eligibility per viewer/member pair within a request and resolve role badges from the configured `属性` user field instead of hardcoded `user_field_1`.
+
 ## 1.32.4 — 2026-12-05
 
 - Filter `latitude`, `longitude`, and `location_accuracy` from Rails parameter logs and add regression coverage.

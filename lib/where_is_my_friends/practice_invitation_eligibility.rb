@@ -37,7 +37,6 @@ module WhereIsMyFriends
           sender_interest_ids = sender_profile ? sender_profile.interests.map(&:tag_id) : []
 
           guardian = Guardian.new(sender)
-          member_selection = ViewerAwareMemberSelection.new(viewer: sender, guardian: guardian)
 
           visible_sender_interests =
             if sender_interest_ids.present?
@@ -82,6 +81,13 @@ module WhereIsMyFriends
             end
 
           blocked_ids = bulk_blocked_user_ids(sender: sender, target_ids: recipient_ids)
+          member_selection =
+            ViewerAwareMemberSelection.new(
+              viewer: sender,
+              guardian: guardian,
+              blocked_user_ids: blocked_ids
+            )
+
           screener = UserCommScreener.new(acting_user: sender, target_user_ids: recipient_ids)
           blocked_by_recipients = screener.preventing_actor_communication.to_set
           sender_blocks_all_pms = screener.actor_disallowing_all_pms?
@@ -360,15 +366,22 @@ module WhereIsMyFriends
     end
 
     def recipient_available?
-      @member_selection.visible?(@recipient)
+      return @recipient_available if defined?(@recipient_available)
+
+      @recipient_available = @member_selection.visible?(@recipient)
     end
 
     def sender_available?
-      @member_selection.account_eligible?(@sender)
+      return @sender_available if defined?(@sender_available)
+
+      @sender_available = @member_selection.account_eligible?(@sender)
     end
 
     def recipient_accepts_invitations?
-      @recipient.user_option.where_is_my_friends_accept_practice_invitations?
+      return @recipient_accepts_invitations if defined?(@recipient_accepts_invitations)
+
+      @recipient_accepts_invitations =
+        @recipient.user_option.where_is_my_friends_accept_practice_invitations?
     end
 
     def communication_allowed?(actor, target)
@@ -388,6 +401,12 @@ module WhereIsMyFriends
     end
 
     def blocked_relationship?
+      return @blocked_relationship if defined?(@blocked_relationship)
+
+      @blocked_relationship = compute_blocked_relationship?
+    end
+
+    def compute_blocked_relationship?
       return @bulk_context.blocked?(@recipient.id) if @bulk_context
 
       ids = [@sender.id, @recipient.id]

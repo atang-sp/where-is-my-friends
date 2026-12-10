@@ -2,7 +2,8 @@
 
 module WhereIsMyFriends
   class CurrentContext < ActiveSupport::CurrentAttributes
-    attribute :level_cache, :role_cache
+    attribute :level_cache, :role_cache, :role_field_key
+    attribute :invitation_eligibility_cache
 
     def self.level_map
       self.level_cache ||= {}
@@ -10,6 +11,27 @@ module WhereIsMyFriends
 
     def self.role_map
       self.role_cache ||= {}
+    end
+
+    def self.resolved_role_field_key
+      self.role_field_key ||=
+        begin
+          field =
+            WhereIsMyFriends::FilterableFields.resolve.find do |candidate|
+              candidate[:name] == "属性"
+            end
+          field ? field[:key] : "user_field_1"
+        end
+    end
+
+    def self.invitation_eligibility(sender:, recipient:)
+      self.invitation_eligibility_cache ||= {}
+      key = [sender.id, recipient.id]
+      self.invitation_eligibility_cache[key] ||=
+        WhereIsMyFriends::PracticeInvitationEligibility.new(
+          sender: sender,
+          recipient: recipient
+        )
     end
   end
 
@@ -37,7 +59,13 @@ module WhereIsMyFriends
         return nil unless user_id
 
         CurrentContext.role_map[user_id] ||= begin
-          val = UserCustomField.where(user_id: user_id, name: "user_field_1").pick(:value)
+          val =
+            UserCustomField
+              .where(
+                user_id: user_id,
+                name: CurrentContext.resolved_role_field_key
+              )
+              .pick(:value)
           UserLocationSerializer.map_role_value(val)
         end
       rescue StandardError

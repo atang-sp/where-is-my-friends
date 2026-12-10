@@ -129,31 +129,56 @@ module WhereIsMyFriends
 
     def accept
       invitation = incoming_invitation
-      return render_invitation_error(:invalid_state) unless invitation.pending?
+      if invitation.accepted? && invitation.conversation_ready?
+        return render json: { invitation: serialize(invitation) }
+      end
 
       invitation.with_lock do
+        if invitation.accepted? && invitation.conversation_ready?
+          return render json: { invitation: serialize(invitation) }
+        end
         return render_invitation_error(:invalid_state) unless invitation.pending?
+        return render_invitation_error(:invalid_state) if invitation.accept_claim_active?
+
+        invitation.update!(accepting_at: Time.current)
+      end
+
+      begin
         eligibility =
           PracticeInvitationEligibility.new(
             sender: invitation.sender,
             recipient: invitation.recipient,
           )
         unless eligibility.communication_available?
+          release_accept_claim(invitation)
           return render_invitation_error(:private_messages_unavailable)
         end
 
-        channel_id, pm_topic_id = create_accepted_conversation!(invitation, eligibility)
+        channel_id, pm_topic_id =
+          create_accepted_conversation!(invitation, eligibility)
         if channel_id.nil? && pm_topic_id.nil?
+          release_accept_claim(invitation)
           return render_invitation_error(:private_messages_unavailable)
         end
 
-        invitation.update!(
-          status: "accepted",
-          responded_at: Time.current,
-          chat_channel_id: channel_id,
-          pm_topic_id: pm_topic_id,
-        )
+        invitation.with_lock do
+          unless invitation.pending? || invitation.accepting?
+            return render_invitation_error(:invalid_state)
+          end
+
+          invitation.update!(
+            status: "accepted",
+            responded_at: Time.current,
+            chat_channel_id: channel_id || invitation.chat_channel_id,
+            pm_topic_id: pm_topic_id || invitation.pm_topic_id,
+            accepting_at: nil,
+          )
+        end
+      rescue StandardError
+        release_accept_claim(invitation)
+        raise
       end
+
       if invitation.pm_topic_id.present?
         record_observability_event("practice_invitation_pm_fallback")
       end
@@ -241,63 +266,106 @@ module WhereIsMyFriends
     end
 
     def create_accepted_conversation!(invitation, eligibility)
-      if eligibility.chat_dm_available?
-        channel_id = create_chat_dm!(invitation)
-        return channel_id, nil if channel_id.present?
+      if invitation.chat_channel_id.present?
+        return [invitation.chat_channel_id, nil] if ensure_chat_message!(invitation)
+
+        return [nil, nil]
       end
+
+      if eligibility.chat_dm_available?
+        channel = create_chat_channel!(invitation)
+        if channel
+          invitation.update_columns(chat_channel_id: channel.id)
+          return [channel.id, nil] if ensure_chat_message!(invitation)
+
+          return [nil, nil]
+        end
+      end
+
+      return [nil, invitation.pm_topic_id] if invitation.pm_topic_id.present?
 
       if eligibility.pm_available?
         post = create_pm!(invitation)
-        return nil, post.topic_id if post&.topic_id.present?
+        return [nil, post.topic_id] if post&.topic_id.present?
       end
 
       [nil, nil]
     end
 
-    def create_chat_dm!(invitation)
-      user_guardian = Guardian.new(current_user)
+    def ensure_chat_message!(invitation)
+      return true if invitation.chat_message_id.present?
+
+      message_result =
+        ::Chat::CreateMessage.call(
+          guardian: Guardian.new(current_user),
+          params: {
+            chat_channel_id: invitation.chat_channel_id,
+            message: invitation.response_message(locale: current_user.effective_locale),
+          },
+        )
+      return false unless message_result&.success?
+
+      message_id = message_result.message_instance&.id
+      invitation.update_columns(chat_message_id: message_id) if message_id
+      true
+    rescue StandardError => e
+      Rails.logger.warn(
+        "WhereIsMyFriends Chat DM fallback for invitation #{invitation.id}: #{e.class}",
+      )
+      false
+    end
+
+    def create_chat_channel!(invitation)
       channel_result =
         ::Chat::CreateDirectMessageChannel.call(
-          guardian: user_guardian,
+          guardian: Guardian.new(current_user),
           params: {
             target_usernames: [invitation.sender.username],
             upsert: true,
           },
         )
       channel = channel_result&.channel
-      return nil unless channel_result&.success? && channel
+      return unless channel_result&.success? && channel
 
-      message_result =
-        ::Chat::CreateMessage.call(
-          guardian: user_guardian,
-          params: {
-            chat_channel_id: channel.id,
-            message: invitation.response_message(locale: current_user.effective_locale),
-          },
-        )
-      return nil unless message_result&.success?
-
-      channel.id
+      channel
     rescue StandardError => e
       Rails.logger.warn(
-        "WhereIsMyFriends Chat DM fallback for invitation #{invitation.id}: #{e.class}",
+        "WhereIsMyFriends Chat DM channel for invitation #{invitation.id}: #{e.class}",
       )
       nil
     end
 
     def create_pm!(invitation)
-      PostCreator.create!(
-        current_user,
-        archetype: Archetype.private_message,
-        target_usernames: invitation.sender.username,
-        title:
-          I18n.t(
-            "where_is_my_friends.practice_invitations.pm_title",
-            interest: invitation.interest_name,
-            locale: current_user.effective_locale,
-          ),
-        raw: invitation.response_message(locale: current_user.effective_locale),
+      post =
+        PostCreator.create!(
+          current_user,
+          archetype: Archetype.private_message,
+          target_usernames: invitation.sender.username,
+          title:
+            I18n.t(
+              "where_is_my_friends.practice_invitations.pm_title",
+              interest: invitation.interest_name,
+              locale: current_user.effective_locale,
+            ),
+          raw: invitation.response_message(locale: current_user.effective_locale),
+        )
+      invitation.update_columns(pm_topic_id: post.topic_id) if post&.topic_id.present?
+      post
+    rescue StandardError => e
+      Rails.logger.warn(
+        "WhereIsMyFriends PM fallback for invitation #{invitation.id}: #{e.class}",
       )
+      nil
+    end
+
+    def release_accept_claim(invitation)
+      return if invitation.blank?
+
+      invitation.with_lock do
+        invitation.update_columns(accepting_at: nil) if invitation.pending?
+      end
+    rescue StandardError
+      nil
     end
 
     def starter_topics_payload

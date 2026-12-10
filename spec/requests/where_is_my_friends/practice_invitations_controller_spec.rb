@@ -82,6 +82,61 @@ RSpec.describe WhereIsMyFriends::PracticeInvitationsController do
     expect(response.status).to eq(404)
   end
 
+  it "returns the same accepted conversation on a repeated accept" do
+    SiteSetting.chat_enabled = false if SiteSetting.respond_to?(:chat_enabled=)
+    invitation = create_invitation
+    sign_in(recipient)
+
+    put "/where-is-my-friends/practice-invitations/#{invitation.id}/accept.json"
+    expect(response.status).to eq(200)
+    pm_topic_id = invitation.reload.pm_topic_id
+
+    expect {
+      put "/where-is-my-friends/practice-invitations/#{invitation.id}/accept.json"
+    }.not_to change { Topic.where(archetype: Archetype.private_message).count }
+
+    expect(response.status).to eq(200)
+    expect(response.parsed_body.dig("invitation", "pm_topic_id")).to eq(pm_topic_id)
+  end
+
+  it "rejects an accept while another acceptance claim is active" do
+    invitation = create_invitation
+    invitation.update_columns(accepting_at: Time.current)
+    sign_in(recipient)
+
+    put "/where-is-my-friends/practice-invitations/#{invitation.id}/accept.json"
+
+    expect(response.status).to eq(422)
+    expect(invitation.reload.status).to eq("pending")
+    expect(Topic.where(archetype: Archetype.private_message)).to be_empty
+  end
+
+  it "resumes a claimed acceptance without creating a second PM" do
+    SiteSetting.chat_enabled = false if SiteSetting.respond_to?(:chat_enabled=)
+    invitation = create_invitation
+    existing =
+      PostCreator.create!(
+        recipient,
+        archetype: Archetype.private_message,
+        target_usernames: sender.username,
+        title: "Resume acceptance",
+        raw: "Existing conversation",
+      )
+    invitation.update_columns(
+      pm_topic_id: existing.topic_id,
+      accepting_at: 6.minutes.ago,
+    )
+    sign_in(recipient)
+
+    expect {
+      put "/where-is-my-friends/practice-invitations/#{invitation.id}/accept.json"
+    }.not_to change { Topic.where(archetype: Archetype.private_message).count }
+
+    expect(response.status).to eq(200)
+    expect(invitation.reload.status).to eq("accepted")
+    expect(invitation.pm_topic_id).to eq(existing.topic_id)
+  end
+
   it "saves recognized safety items and serializes them in responses" do
     post "/where-is-my-friends/practice-invitations.json",
          params: {
