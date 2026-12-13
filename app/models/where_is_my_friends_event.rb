@@ -61,6 +61,7 @@ class WhereIsMyFriendsEvent < ActiveRecord::Base
     user_tag_endorsed
     user_tag_endorsement_removed
     practice_invitation_completed
+    practice_invitation_reminder_sent
     practice_invitation_pm_fallback
   ].freeze
   LOCATION_MODES = %w[city gps map].freeze

@@ -208,6 +208,27 @@ RSpec.describe WhereIsMyFriends::PracticeInvitationsController do
     expect(response.parsed_body.fetch("outgoing").pluck("id")).to eq([outgoing.id])
   end
 
+  it "marks pending invitation reminders read when the inbox is opened" do
+    invitation = create_invitation
+    reminder =
+      Notification.create!(
+        user: recipient,
+        notification_type: Notification.types[:custom],
+        data: {
+          message: "where_is_my_friends.practice_invitations.reminder_notification_message",
+          notification_source: "practice_invitation_reminder",
+          action_url: "/where-is-my-friends/interests",
+          practice_invitation_ids: [invitation.id],
+        }.to_json,
+      )
+
+    sign_in(recipient)
+    get "/where-is-my-friends/practice-invitations.json"
+
+    expect(response.status).to eq(200)
+    expect(reminder.reload.read).to eq(true)
+  end
+
   it "keeps the interest label as history after an administrator deletes the tag" do
     post_invitation
     invitation = WhereIsMyFriendsPracticeInvitation.last

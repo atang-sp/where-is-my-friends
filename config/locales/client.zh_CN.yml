@@ -419,6 +419,8 @@ zh_CN:
         notification_message: 发送了实践邀请
         accepted_notification_message: 接受了你的实践邀请，可以开始聊天了
         completed_notification_message: 已标记本次约定完成，快去确认吧
+        reminder_notification_title: 实践邀请待处理
+        reminder_notification_message: 还有一条实践邀请没处理，接受、拒绝或忽略都可以
         status:
           pending: 待处理
           accepted: 已接受

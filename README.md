@@ -11,7 +11,7 @@ Local Friends 帮助成员真正“看见论坛里有哪些人”：新成员可
 - 相似兴趣匹配：完全相同的选择优先，也会识别相邻兴趣；参与推荐的成员即使尚未发过相关帖子，也可以互相发现。
 - 相关话题映射：目录由插件维护，不依赖论坛当下有多少标签；已有 `spank`、`训诫`、`小说`、`sp飞行棋` 等标签和公开话题可通过别名、标签及标题关键词关联。
 - 可解释推荐：话题显示匹配兴趣，成员推荐只引用用户可见的公开贡献和代表话题。
-- 一对一实践邀请：从推荐卡或公开兴趣资料页选择共同兴趣，可附建议时间和备注；接受后只创建两人私信。
+- 一对一实践邀请：从推荐卡或公开兴趣资料页选择共同兴趣，可附建议时间和备注；接受后只创建两人私信。邀请发出 48 小时后仍未处理时，收件人会收到一次站内提醒（不发邮件，不含发送者、兴趣、备注或位置）；0 表示关闭。
 - 印象标签：成员可向他人提议自由文本标签，被标签人批准后才公开，其他成员可公开赞同；提议人匿名，被标签人可移除或关闭接收；入口覆盖同城发现、首页社区发现与兴趣推荐三处成员卡片。
 - 可控收件箱：收件人可接受、拒绝或忽略邀请，也可在通知设置中完全关闭实践邀请。
 - 旧数据接管：近 90 天旧实践意向只迁移为私密、待重新确认的书签；既有互选只保留为静默历史。
@@ -112,6 +112,7 @@ bundle exec rake db:migrate
 | `where_is_my_friends_practice_invitations_enabled` | `true` | 启用严格一对一实践邀请 |
 | `where_is_my_friends_practice_invitation_min_trust_level` | `1` | 允许发送邀请的最低信任等级 |
 | `where_is_my_friends_practice_invitation_daily_limit` | `5` | 每位成员每天最多发送的邀请数 |
+| `where_is_my_friends_practice_invitation_reminder_hours` | `48` | 邀请发出多少小时后仍为 pending 时，给收件人发送一次站内提醒；`0` 关闭 |
 | `where_is_my_friends_user_tags_enabled` | `false` | 启用成员印象标签：提议须经被标签人批准后才公开，可赞同 |
 | `where_is_my_friends_user_tag_max_length` | `20` | 印象标签文本的最大字符数 |
 | `where_is_my_friends_user_tag_daily_proposal_limit` | `20` | 每位成员每天最多向他人提议的印象标签数 |

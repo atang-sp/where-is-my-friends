@@ -116,6 +116,8 @@ module WhereIsMyFriends
         first_connection: first_connection_funnel(events),
         practice_invitation_completed_events:
           events.count { |event| event.event_name == "practice_invitation_completed" },
+        practice_invitation_reminder_events:
+          events.count { |event| event.event_name == "practice_invitation_reminder_sent" },
         practice_invitation_pm_fallback_events:
           events.count { |event| event.event_name == "practice_invitation_pm_fallback" },
         mature_cohorts: mature_cohorts,

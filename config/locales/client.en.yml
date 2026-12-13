@@ -497,6 +497,9 @@ en:
         accepted_notification_message: accepted your practice invitation
         completed_notification_message: marked your practice session as complete — confirm
           yours too!
+        reminder_notification_title: Practice invitation pending
+        reminder_notification_message: You still have a practice invitation to handle.
+          Accept, decline, or ignore it whenever you like.
         status:
           pending: Pending
           accepted: Accepted

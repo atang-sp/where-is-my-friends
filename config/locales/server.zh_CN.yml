@@ -156,6 +156,9 @@ zh_CN:
       accepted_notification_message: "where_is_my_friends.practice_invitations.accepted_notification_message"
       completed_notification_title: "对方已标记结束约定"
       completed_notification_message: "where_is_my_friends.practice_invitations.completed_notification_message"
+      reminder_notification_title: "实践邀请待处理"
+      reminder_notification_message: "where_is_my_friends.practice_invitations.reminder_notification_message"
+      reminder_notification_topic_title: "你有 %{count} 条实践邀请还没处理；不回复也没关系。"
       errors:
         trust_level: "你的信任等级暂时不能发送实践邀请"
         unavailable: "该成员或共同兴趣目前不可用于邀请"
@@ -230,6 +233,7 @@ zh_CN:
     where_is_my_friends_practice_invitations_enabled: "启用严格一对一实践邀请"
     where_is_my_friends_practice_invitation_min_trust_level: "允许发送实践邀请的最低信任等级"
     where_is_my_friends_practice_invitation_daily_limit: "每位成员每天最多发送的实践邀请数"
+    where_is_my_friends_practice_invitation_reminder_hours: "实践邀请发出多少小时后仍未处理时，向收件人发送一次站内提醒；0 表示关闭"
     where_is_my_friends_enable_virtual_location: "允许可选的 GPS 和地图距离范围"
     where_is_my_friends_map_provider: "可选地图定位使用的地图服务"
     where_is_my_friends_amap_api_key: "限制到论坛域名的高德浏览器密钥"

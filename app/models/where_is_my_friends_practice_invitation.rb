@@ -6,6 +6,8 @@ class WhereIsMyFriendsPracticeInvitation < ActiveRecord::Base
   STARTER_TOPICS = %w[online_chat local_meetup practice_exchange flying_chess].freeze
   MAX_NOTE_LENGTH = 500
   ACCEPT_CLAIM_TTL = 5.minutes
+  REMINDER_SOURCE = "practice_invitation_reminder"
+  REMINDER_MAX_AGE = 14.days
 
   VALID_SAFETY_ITEMS = %w[
     ssc_consensus
@@ -35,6 +37,13 @@ class WhereIsMyFriendsPracticeInvitation < ActiveRecord::Base
   validate :safety_items_must_be_valid
 
   scope :recent_first, -> { order(created_at: :desc, id: :desc) }
+
+  scope :reminder_candidates,
+        ->(before:, after:) {
+          where(status: "pending", source: "native", reminder_sent_at: nil).where(
+            created_at: after..before,
+          )
+        }
 
   def pending?
     status == "pending"
@@ -163,11 +172,13 @@ end
 #  recipient_id    :integer          not null
 #  sender_id       :integer          not null
 #  tag_id          :integer
+#  reminder_sent_at :datetime
 #
 # Indexes
 #
 #  idx_wimf_practice_invites_chat_channel      (chat_channel_id)
 #  idx_wimf_practice_invites_pending_pair      (LEAST(sender_id, recipient_id), GREATEST(sender_id, recipient_id)) UNIQUE WHERE ((status)::text = 'pending'::text)
+#  idx_wimf_practice_invites_pending_reminder  (status,created_at) WHERE (reminder_sent_at IS NULL)
 #  idx_wimf_practice_invites_pm_topic          (pm_topic_id)
 #  idx_wimf_practice_invites_recipient_status  (recipient_id,status,created_at)
 #  idx_wimf_practice_invites_sender_created    (sender_id,created_at)

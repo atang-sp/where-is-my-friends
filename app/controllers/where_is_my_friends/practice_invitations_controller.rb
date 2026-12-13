@@ -8,6 +8,8 @@ module WhereIsMyFriends
     before_action :ensure_feature_enabled
 
     def index
+      mark_reminder_notifications_read
+
       render json: {
                incoming:
                  serialize_many(
@@ -511,7 +513,22 @@ module WhereIsMyFriends
     def mark_notification_read_for_user(invitation, user_id:)
       Notification
         .where(user_id: user_id, notification_type: Notification.types[:custom], read: false)
-        .where("data::jsonb ->> 'practice_invitation_id' = ?", invitation.id.to_s)
+        .where(
+          "data::jsonb ->> 'practice_invitation_id' = ? OR " \
+            "data::jsonb ->> 'notification_source' = ?",
+          invitation.id.to_s,
+          WhereIsMyFriendsPracticeInvitation::REMINDER_SOURCE,
+        )
+        .update_all(read: true, updated_at: Time.current)
+    end
+
+    def mark_reminder_notifications_read
+      Notification
+        .where(user_id: current_user.id, notification_type: Notification.types[:custom], read: false)
+        .where(
+          "data::jsonb ->> 'notification_source' = ?",
+          WhereIsMyFriendsPracticeInvitation::REMINDER_SOURCE,
+        )
         .update_all(read: true, updated_at: Time.current)
     end
 

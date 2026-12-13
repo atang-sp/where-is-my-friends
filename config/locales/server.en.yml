@@ -156,6 +156,9 @@ en:
       accepted_notification_message: "where_is_my_friends.practice_invitations.accepted_notification_message"
       completed_notification_title: "Practice session marked complete"
       completed_notification_message: "where_is_my_friends.practice_invitations.completed_notification_message"
+      reminder_notification_title: "Practice invitation pending"
+      reminder_notification_message: "where_is_my_friends.practice_invitations.reminder_notification_message"
+      reminder_notification_topic_title: "You have %{count} pending practice invitation(s). No reply needed."
       errors:
         trust_level: "Your trust level is not high enough to send practice invitations."
         unavailable: "This member or shared interest is not available for an invitation."
@@ -230,6 +233,7 @@ en:
     where_is_my_friends_practice_invitations_enabled: "Enable strictly one-to-one practice invitations"
     where_is_my_friends_practice_invitation_min_trust_level: "Minimum trust level required to send practice invitations"
     where_is_my_friends_practice_invitation_daily_limit: "Maximum practice invitations each member can send per day"
+    where_is_my_friends_practice_invitation_reminder_hours: "Hours after which a still-pending practice invitation gets one in-product reminder; 0 disables"
     where_is_my_friends_enable_virtual_location: "Allow optional GPS and map distance bands"
     where_is_my_friends_map_provider: "Map provider for optional map selection"
     where_is_my_friends_amap_api_key: "Amap browser key restricted to this forum domain"

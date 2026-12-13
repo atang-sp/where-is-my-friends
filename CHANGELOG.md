@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.33.0 — 2026-12-13
+
+- Add a one-time in-product reminder for practice invitations that remain pending after 48 hours (configurable via `where_is_my_friends_practice_invitation_reminder_hours`, default 48, 0 disables). Reminders batch multiple pending invitations per recipient, skip opted-out/blocked/staged/suspended members and records older than 14 days, never send email, and omit sender, interest, note, and location details from the notification preview.
+- Mark invitation reminders read when the recipient opens the invitation inbox or responds to an invitation, and report `practice_invitation_reminder_sent` in funnel metrics.
+
 ## 1.32.5 — 2026-12-10
 
 - Make practice invitation acceptance idempotent with a short claim window, resumable conversation creation, duplicate-safe repeated accepts, and persisted Chat message IDs.
