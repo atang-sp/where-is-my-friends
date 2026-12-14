@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.33.1 — 2026-12-13
+
+- Require an explicit confirmation dialog before sending a one-to-one practice invitation, naming the recipient and offering explicit “确认发送 / 取消” actions to prevent accidental sends.
+
 ## 1.33.0 — 2026-12-13
 
 - Add a one-time in-product reminder for practice invitations that remain pending after 48 hours (configurable via `where_is_my_friends_practice_invitation_reminder_hours`, default 48, 0 disables). Reminders batch multiple pending invitations per recipient, skip opted-out/blocked/staged/suspended members and records older than 14 days, never send email, and omit sender, interest, note, and location details from the notification preview.

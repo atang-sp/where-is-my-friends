@@ -45,10 +45,12 @@ const SAFETY_OPTIONS = Object.freeze([
 ]);
 
 export default class PracticeInvitationModal extends Component {
+  @service dialog;
   @service router;
 
   @tracked loading = true;
   @tracked submitting = false;
+  @tracked confirming = false;
   @tracked available = false;
   @tracked recipientId = null;
   @tracked channelMode = "chat";
@@ -151,6 +153,31 @@ export default class PracticeInvitationModal extends Component {
       this.safetyItems = [...new Set([...this.safetyItems, key])];
     } else {
       this.safetyItems = this.safetyItems.filter((item) => item !== key);
+    }
+  }
+
+  @action
+  async confirmSend() {
+    if (!this.canSend || this.confirming) {
+      return;
+    }
+
+    this.confirming = true;
+    try {
+      const confirmed = await this.dialog.confirm({
+        message: i18n(
+          "where_is_my_friends.practice_invitations.send_confirm",
+          { username: this.username }
+        ),
+        confirmButtonLabel:
+          "where_is_my_friends.practice_invitations.confirm_send",
+        cancelButtonLabel: "where_is_my_friends.practice_invitations.cancel",
+      });
+      if (confirmed) {
+        await this.submit();
+      }
+    } finally {
+      this.confirming = false;
     }
   }
 
@@ -329,7 +356,7 @@ export default class PracticeInvitationModal extends Component {
         {{else}}
           {{#if this.available}}
             <DButton
-              @action={{this.submit}}
+              @action={{this.confirmSend}}
               @label="where_is_my_friends.practice_invitations.send"
               @icon="paper-plane"
               @disabled={{this.submitting}}

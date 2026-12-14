@@ -1648,6 +1648,9 @@ acceptance("Where Is My Friends | city discovery", function (needs) {
     await click("[data-test-nearby-invite='alice']");
     assert.dom("[data-test-practice-invitation-modal]").exists();
     await click("[data-test-practice-invitation-modal-send]");
+    assert.strictEqual(api.sentInvitations.length, 0);
+    assert.dom(".dialog-footer .btn-primary").exists();
+    await click(".dialog-footer .btn-primary");
     assert.dom("[data-test-practice-invitation-modal-sent]").exists();
     assert.strictEqual(api.sentInvitations.length, 1);
   });

@@ -473,6 +473,9 @@ en:
         send: Send invitation
         cancel: Cancel
         sent: Practice invitation sent.
+        send_confirm: Send a one-to-one practice invitation to @%{username}? They
+          will receive an in-site notification.
+        confirm_send: Confirm send
         invite: Invite to practice
         incoming: Practice invitations for you
         outgoing: Invitations you sent

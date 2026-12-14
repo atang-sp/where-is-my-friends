@@ -398,6 +398,8 @@ zh_CN:
         send: 发送邀请
         cancel: 取消
         sent: 实践邀请已发送
+        send_confirm: 确认向 @%{username} 发送一对一实践邀请吗？发送后对方会收到站内通知。
+        confirm_send: 确认发送
         invite: 邀请一起实践
         incoming: 发给你的实践邀请
         outgoing: 你发出的邀请
