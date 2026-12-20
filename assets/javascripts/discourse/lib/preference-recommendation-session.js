@@ -139,9 +139,11 @@ export default class PreferenceRecommendationSession {
     const options = this.interestOptions.filter(
       (interest) =>
         !query ||
-        [interest.name, ...(interest.aliases ?? [])].some((name) =>
-          name.toLocaleLowerCase().includes(query)
-        )
+        [
+          interest.name,
+          ...(interest.aliases ?? []),
+          ...(interest.keywords ?? []),
+        ].some((name) => name.toLocaleLowerCase().includes(query))
     );
     const configuredGroups = this.model.catalogue_groups ?? [];
     const fallbackGroups = [

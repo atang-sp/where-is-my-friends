@@ -144,6 +144,7 @@ module WhereIsMyFriends
       {
         local_topics: LocalTopics.new(user: @user, city_keys: city_keys).call,
         local_topic_compose_url: LocalTopics.compose_url(@origin.city_key),
+        local_topic_search_url: LocalTopics.search_url(@origin.city_key),
       }
     end
   end

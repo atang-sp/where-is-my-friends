@@ -331,6 +331,9 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       expect(response.parsed_body.fetch("local_topic_compose_url")).to eq(
         "/new-topic?category_id=#{category.id}&tags=%E4%B8%AD%E5%9B%BD,%E4%B8%8A%E6%B5%B7",
       )
+      expect(response.parsed_body.fetch("local_topic_search_url")).to eq(
+        "/search?q=#{URI.encode_www_form_component("上海 category:#{category.id} tags:上海")}",
+      )
     end
 
     it "falls back to the target category when a canonical city has no area tag" do
@@ -343,6 +346,8 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       expect(response.parsed_body).to include(
         "local_topics" => [],
         "local_topic_compose_url" => "/new-topic?category_id=#{category.id}",
+        "local_topic_search_url" =>
+          "/search?q=#{URI.encode_www_form_component("singapore category:#{category.id}")}",
       )
     end
 

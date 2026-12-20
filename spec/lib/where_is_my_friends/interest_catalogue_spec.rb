@@ -55,4 +55,42 @@ RSpec.describe WhereIsMyFriends::InterestCatalogue do
       expect(active_match.reason_names).to include("主动", "戒尺")
     end
   end
+
+  describe ".entries_for_name" do
+    it "maps high-frequency community search terms to curated interests" do
+      expect(described_class.entries_for_name("男贝").map { |entry| entry["name"] }).to include(
+        "被动"
+      )
+      expect(described_class.entries_for_name("屁股").map { |entry| entry["name"] }).to include(
+        "臀部"
+      )
+      expect(described_class.entries_for_name("女主").map { |entry| entry["name"] }).to include(
+        "主动"
+      )
+      expect(described_class.entries_for_name("打屁股").map { |entry| entry["name"] }).to include(
+        "纯实践",
+        "惩戒管教"
+      )
+      expect(described_class.entries_for_name("sp").map { |entry| entry["name"] }).to include(
+        "纯实践",
+        "惩戒管教"
+      )
+      expect(described_class.entries_for_name("游戏").map { |entry| entry["name"] }).to include(
+        "游戏互动",
+        "游戏创作"
+      )
+    end
+  end
+
+  describe ".topic_matches" do
+    it "matches topics tagged with a curated alias" do
+      tag = Struct.new(:name)
+      topic = Struct.new(:title, :tags).new("训练记录", [tag.new("屁股")])
+
+      matches = described_class.topic_matches(topic: topic, selected_tags: [tag.new("臀部")])
+
+      expect(matches.map { |matched_tag, _score| matched_tag.name }).to eq(["臀部"])
+      expect(matches.first.last).to eq(5)
+    end
+  end
 end

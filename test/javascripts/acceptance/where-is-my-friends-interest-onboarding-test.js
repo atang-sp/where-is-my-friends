@@ -24,6 +24,7 @@ function pendingModel() {
         id: 2,
         name: "design",
         aliases: ["ui", "界面"],
+        keywords: ["视觉"],
         group_key: "content_interest",
         group_name: "Content interests",
       },
@@ -979,6 +980,11 @@ acceptance("Where Is My Friends | interest onboarding", function (needs) {
       .doesNotExist();
 
     await fillIn("[data-test-interest-search]", "界面");
+
+    assert.dom("[data-test-interest='design']").exists();
+    assert.dom("[data-test-interest='ruby']").doesNotExist();
+
+    await fillIn("[data-test-interest-search]", "视觉");
 
     assert.dom("[data-test-interest='design']").exists();
     assert.dom("[data-test-interest='ruby']").doesNotExist();

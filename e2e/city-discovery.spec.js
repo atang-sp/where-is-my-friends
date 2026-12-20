@@ -240,7 +240,7 @@ test.describe.serial("Local Friends against real Discourse", () => {
     const localTopics = page.locator("[data-test-local-topics]");
     await expect(localTopics).toHaveAttribute(
       "href",
-      "/search?q=%E6%9D%AD%E5%B7%9E"
+      /^\/search\?q=%E6%9D%AD%E5%B7%9E\+category%3A\d+\+tags%3A%E6%B5%99%E6%B1%9F$/
     );
     await expect(page.locator("[data-test-local-topic]")).toHaveCount(0);
     const contentOrder = await page
@@ -267,7 +267,7 @@ test.describe.serial("Local Friends against real Discourse", () => {
     const localTopics = page.locator("[data-test-local-topics]");
     await expect(localTopics).toHaveAttribute(
       "href",
-      "/search?q=%E4%B8%8A%E6%B5%B7"
+      /^\/search\?q=%E4%B8%8A%E6%B5%B7\+category%3A\d+\+tags%3A%E4%B8%8A%E6%B5%B7$/
     );
     await expect(page.locator("[data-test-local-topic]")).toHaveCount(0);
     await expect(

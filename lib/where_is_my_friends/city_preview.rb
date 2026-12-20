@@ -20,7 +20,9 @@ module WhereIsMyFriends
       network.merge(
         local_topics: local_topics,
         local_topic_compose_url:
-          (LocalTopics.compose_url(city[:city_key]) if city[:canonical])
+          (LocalTopics.compose_url(city[:city_key]) if city[:canonical]),
+        local_topic_search_url:
+          (LocalTopics.search_url(city[:city_key]) if city[:canonical])
       )
     end
   end
