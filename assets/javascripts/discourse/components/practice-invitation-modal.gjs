@@ -165,10 +165,9 @@ export default class PracticeInvitationModal extends Component {
     this.confirming = true;
     try {
       const confirmed = await this.dialog.confirm({
-        message: i18n(
-          "where_is_my_friends.practice_invitations.send_confirm",
-          { username: this.username }
-        ),
+        message: i18n("where_is_my_friends.practice_invitations.send_confirm", {
+          username: this.username,
+        }),
         confirmButtonLabel:
           "where_is_my_friends.practice_invitations.confirm_send",
         cancelButtonLabel: "where_is_my_friends.practice_invitations.cancel",
