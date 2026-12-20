@@ -155,24 +155,24 @@ end
 #
 # Table name: where_is_my_friends_practice_invitations
 #
-#  id              :bigint           not null, primary key
-#  accepting_at    :datetime
-#  interest_name   :string           not null
-#  note            :text
-#  proposed_at     :datetime
-#  responded_at    :datetime
-#  safety_items    :jsonb            not null
-#  source          :string           default("native"), not null
-#  status          :string           default("pending"), not null
-#  created_at      :datetime         not null
-#  updated_at      :datetime         not null
-#  chat_channel_id :bigint
-#  chat_message_id :bigint
-#  pm_topic_id     :integer
-#  recipient_id    :integer          not null
-#  sender_id       :integer          not null
-#  tag_id          :integer
+#  id               :bigint           not null, primary key
+#  accepting_at     :datetime
+#  interest_name    :string           not null
+#  note             :text
+#  proposed_at      :datetime
 #  reminder_sent_at :datetime
+#  responded_at     :datetime
+#  safety_items     :jsonb            not null
+#  source           :string           default("native"), not null
+#  status           :string           default("pending"), not null
+#  created_at       :datetime         not null
+#  updated_at       :datetime         not null
+#  chat_channel_id  :bigint
+#  chat_message_id  :bigint
+#  pm_topic_id      :integer
+#  recipient_id     :integer          not null
+#  sender_id        :integer          not null
+#  tag_id           :integer
 #
 # Indexes
 #
