@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.34.1 — 2026-12-21
+
+- Exclude personal dynamics from topic tracking state reports and realtime new/unread/latest broadcasts so the global New and Replies counts match the filtered topic lists.
+
 ## 1.34.0 — 2026-12-21
 
 - Add community search-term aliases and keywords (`男贝`, `女贝`, `找贝`, `男主`, `女主`, `女主人`, `屁股`, `sp`, `spank`, `游戏`, `打屁股`) across curated interests, and serialize curated topic keywords so onboarding search matches names, aliases, and keywords.

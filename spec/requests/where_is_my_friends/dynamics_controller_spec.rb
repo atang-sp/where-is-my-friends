@@ -685,6 +685,92 @@ RSpec.describe WhereIsMyFriends::DynamicsController do
     expect(created_ids).not_to include(dynamic.id)
   end
 
+  it "keeps marked dynamics out of tracking counts and realtime unread updates" do
+    members = Group.find(Group::AUTO_GROUPS[:trust_level_0])
+    category = Fabricate(:private_category, group: members)
+    SiteSetting.where_is_my_friends_dynamics_category_id = category.id
+    SiteSetting.default_categories_muted = category.id.to_s
+    other = Fabricate(:user, refresh_auto_groups: true)
+
+    dynamic =
+      create_dynamic.call(
+        category: category,
+        author: other,
+        raw: "动态里的回复不应该进入普通未读统计。"
+      )
+    reply =
+      Fabricate(
+        :post,
+        topic: dynamic,
+        user: other,
+        post_number: 2,
+        raw: "动态收到了一条新回复",
+        cooked: PrettyText.cook("动态收到了一条新回复")
+      )
+    dynamic.update_columns(
+      posts_count: 2,
+      highest_post_number: 2,
+      updated_at: Time.current
+    )
+    TopicUser.change(
+      user.id,
+      dynamic.id,
+      notification_level: TopicUser.notification_levels[:tracking],
+      last_read_post_number: 1
+    )
+
+    normal = Fabricate(:topic, user: other, title: "A normal visible topic")
+    Fabricate(
+      :post,
+      topic: normal,
+      user: other,
+      post_number: 1,
+      raw: "普通主题的第一条帖子",
+      cooked: PrettyText.cook("普通主题的第一条帖子")
+    )
+    Fabricate(
+      :post,
+      topic: normal,
+      user: other,
+      post_number: 2,
+      raw: "普通主题的新回复",
+      cooked: PrettyText.cook("普通主题的新回复")
+    )
+    normal.update_columns(
+      posts_count: 2,
+      highest_post_number: 2,
+      updated_at: Time.current
+    )
+    TopicUser.change(
+      user.id,
+      normal.id,
+      notification_level: TopicUser.notification_levels[:tracking],
+      last_read_post_number: 1
+    )
+
+    report_ids = TopicTrackingState.report(user).map(&:topic_id)
+    expect(report_ids).to include(normal.id)
+    expect(report_ids).not_to include(dynamic.id)
+    expect(TopicTrackingState.report_count_by_type(user, type: "unread")).to eq(1)
+    expect(TopicTrackingState.report_totals(user).values.sum).to eq(1)
+
+    unread_messages =
+      MessageBus.track_publish("/unread") do
+        TopicTrackingState.publish_unread(reply)
+      end
+    expect(unread_messages).to be_empty
+
+    new_messages =
+      MessageBus.track_publish("/new") { TopicTrackingState.publish_new(dynamic) }
+    expect(new_messages).to be_empty
+
+    latest_messages =
+      MessageBus.track_publish("/latest") do
+        TopicTrackingState.publish_latest(dynamic)
+      end
+    expect(latest_messages).to be_empty
+  end
+
   it "loads member previews with a query count independent of author count" do
     members = Group.find(Group::AUTO_GROUPS[:trust_level_0])
     category = Fabricate(:private_category, group: members)
