@@ -5,7 +5,7 @@
 - Prioritize recently active members in local discovery across four tiers (7d, 30d, 90d, inactive), expose a coarse `recently_active` badge on member cards (respecting `hide_presence`), and show a privacy-safe low-activity notice in `<PracticeInvitationModal>` when a recipient has not logged in within 30 days.
 - Allow newly received pending practice invitations (created after the latest `first_connection_card_dismissed` event) to bypass the 7-day homepage card cooldown so recipients do not miss invitations, while keeping cooldown active for non-invitation prompts.
 - Add an opt-in, privacy-safe email reminder option (`where_is_my_friends_practice_invitation_reminder_email_enabled`, default off, plus user preference `where_is_my_friends_email_practice_invitation_reminders`) that sends a single detail-free reminder email (no sender, interest, note, or location) alongside the 48-hour in-product reminder.
-- Add optional `max_age_days` filtering to `dynamics/feed.json`, limit the homepage dynamics feed to 7 days and auto-hide it when empty (stopping cold `recent_dynamics_viewed` noise), and make `local-friends-callout` collapse after 1 view and stay hidden for returning users when `new_nearby_count` is 0.
+- Add optional `max_age_days` filtering to `dynamics/feed.json`, limit the homepage dynamics feed to 7 days and auto-hide it when empty (stopping cold `recent_dynamics_viewed` noise), and keep `local-friends-callout` hidden for returning users when `new_nearby_count` is 0.
 - Complete 9-language i18n parity for all new keys (543 client / 202 server keys each) and record the 2026-12-21 production 30d/90d GrowthReport T0 baseline in `docs/plans/2026-12-21-forum-optimization-roadmap.md`.
 
 ## 1.35.0 — 2026-12-21

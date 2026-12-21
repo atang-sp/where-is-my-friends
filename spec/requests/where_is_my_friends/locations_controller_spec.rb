@@ -580,6 +580,7 @@ RSpec.describe WhereIsMyFriends::LocationsController do
         "online",
         "role_key",
         "activity_status",
+        "recently_active",
         "last_seen_at",
         "last_posted_at",
         "bio_excerpt",

@@ -39,7 +39,7 @@
 - **活跃优先排序与沉睡防踩坑**：同城发现按 7d / 30d / 90d / 非活跃 4 档排序；成员卡新增粗粒度 `recently_active`（近 7 天活跃）徽章；邀请弹窗对 30 天未登录收件人给出隐私安全慢回复提示（尊重 `hide_presence`）。
 - **新待处理邀请穿透首页冷却**：`NextAction` 在 7 天关闭冷却期内，若收到 `created_at > dismissed_at` 的新 pending 邀请，立即在首页唤醒待办卡片。
 - **隐私安全的可选提醒邮件**：新增 `where_is_my_friends_practice_invitation_reminder_email_enabled`（默认 `false`）与用户通知偏好 `where_is_my_friends_email_practice_invitation_reminders`，正文不含发送者、兴趣、备注或位置。
-- **首页减法**：首页动态流请求 `max_age_days=7`，无近期动态时完全隐藏（0 px 且不记无效曝光）；`local-friends-callout` 首显后即收拢，老成员在 `new_nearby_count == 0` 时不展示提醒条。
+- **首页减法**：首页动态流请求 `max_age_days=7`，无近期动态时完全隐藏（0 px 且不记无效曝光）；`local-friends-callout` 在老成员 `new_nearby_count == 0` 时不再展示提醒条（首次展示仍保留完整城市卡片，二次访问收拢为单行）。
 
 ## 下一阶段候选高杠杆方向（待 `v1.36.0` 观察 14 天后复盘）
 

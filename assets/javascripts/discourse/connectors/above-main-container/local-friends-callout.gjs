@@ -17,7 +17,7 @@ import {
 import { isWhereIsMyFriendsTargetCategory } from "discourse/plugins/where-is-my-friends/discourse/lib/target-category";
 
 const STORAGE_KEY = "local-friends-callout-state";
-const MAX_VIEWS = 1;
+const MAX_VIEWS = 2;
 const DISMISS_DAYS = 7;
 
 function readCalloutState() {

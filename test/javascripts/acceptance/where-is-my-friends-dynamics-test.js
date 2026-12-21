@@ -46,6 +46,7 @@ acceptance("Where Is My Friends | personal dynamics", function (needs) {
       reactionRequests: [],
       events: [],
       publishError: null,
+      emptyHomepageFeed: false,
     });
   });
 
