@@ -2,7 +2,7 @@
 
 # name: where-is-my-friends
 # about: Interest-based community introductions and city-first local member discovery
-# version: 1.34.0
+# version: 1.35.0
 # authors: atang
 # url: https://github.com/atang-sp/where-is-my-friends
 # required_version: 2026.7.0-latest
@@ -68,8 +68,22 @@ after_initialize do
 
     private
 
+    def user_locale_allowed?(target_locale = nil)
+      if SiteSetting.respond_to?(:allowed_user_locales)
+        allowed = SiteSetting.allowed_user_locales.to_s.strip
+        return false if allowed.blank?
+        return true if target_locale.nil? || allowed == "all"
+
+        allowed.split("|").include?(target_locale.to_s)
+      elsif SiteSetting.respond_to?(:allow_user_locale)
+        SiteSetting.allow_user_locale
+      else
+        false
+      end
+    end
+
     def sync_user_locale_from_guest_selection(user)
-      return if user.blank? || !SiteSetting.allow_user_locale
+      return if user.blank? || !user_locale_allowed?
 
       cookie_val = nil
       if SiteSetting.set_locale_from_cookie
@@ -128,6 +142,7 @@ after_initialize do
 
       return if target_locale.blank?
       return unless I18n.locale_available?(target_locale)
+      return unless user_locale_allowed?(target_locale)
       return if user.locale == target_locale
 
       user.update_column(:locale, target_locale)
@@ -265,6 +280,14 @@ after_initialize do
     )
   end
 
+  if TopicTrackingState.singleton_class.ancestors.exclude?(
+       WhereIsMyFriends::DynamicTopicTrackingState
+     )
+    TopicTrackingState.singleton_class.prepend(
+      WhereIsMyFriends::DynamicTopicTrackingState
+    )
+  end
+
   UserUpdater::OPTION_ATTR.push(:where_is_my_friends_notify_city)
   UserUpdater::OPTION_ATTR.push(:where_is_my_friends_notify_nearby)
   UserUpdater::OPTION_ATTR.push(
@@ -396,6 +419,41 @@ after_initialize do
       )
     else
       []
+    end
+  end
+
+  # Preload community levels and role badges in bulk for topic lists and topic views
+  if TopicList.respond_to?(:on_preload)
+    TopicList.on_preload do |topics, topic_list|
+      user_ids =
+        Array(topics).flat_map do |topic|
+          poster_ids =
+            Array(topic.try(:posters)).filter_map do |poster|
+              poster.try(:user_id) || poster.try(:user)&.id
+            end
+          [
+            topic.user_id,
+            topic.last_post_user_id,
+            *Array(topic.try(:featured_user_ids)),
+            *poster_ids,
+          ]
+        end
+      user_ids << topic_list.current_user.id if topic_list&.current_user
+      WhereIsMyFriends::AvatarFrameHelper.preload_for_user_ids(user_ids)
+    end
+  end
+
+  if TopicView.respond_to?(:on_preload)
+    TopicView.on_preload do |topic_view|
+      posts = Array(topic_view.try(:posts))
+      user_ids = [
+        topic_view.try(:user)&.id,
+        topic_view.try(:topic)&.user_id,
+        topic_view.try(:topic)&.last_post_user_id,
+        *posts.map(&:user_id),
+        *posts.map(&:last_editor_id),
+      ]
+      WhereIsMyFriends::AvatarFrameHelper.preload_for_user_ids(user_ids)
     end
   end
 

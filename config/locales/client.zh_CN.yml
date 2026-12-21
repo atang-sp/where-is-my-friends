@@ -413,6 +413,8 @@ zh_CN:
         complete_confirm: 确认结束本次约定吗？确认后将记录你的完成凭证。
         completed_by_me: 已结束约定
         mutually_completed: 双方已确认完成
+        propose_partner_tag: 提议印象标签
+        partner_tag_proposed: 已发送标签提议
         withdraw: 撤回
         manage_sent: 管理我发出的邀请
         done: 完成

@@ -8,12 +8,17 @@ import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
+import UserTagProposeDialog from "./user-tag-propose-dialog";
 
 export default class PracticeCompletionControl extends Component {
+  @service currentUser;
   @service dialog;
+  @service modal;
+  @service siteSettings;
 
   @tracked invitation = null;
   @tracked submitting = false;
+  @tracked tagProposed = false;
   loadedLookupKey = null;
 
   get lookupKey() {
@@ -33,6 +38,31 @@ export default class PracticeCompletionControl extends Component {
     return "where_is_my_friends.practice_invitations.completed_by_me";
   }
 
+  get partnerUsername() {
+    const currentUserId = this.currentUser?.id;
+    if (!currentUserId || !this.invitation) {
+      return null;
+    }
+
+    if (this.invitation.sender?.id === currentUserId) {
+      return this.invitation.recipient?.username ?? null;
+    }
+    if (this.invitation.recipient?.id === currentUserId) {
+      return this.invitation.sender?.username ?? null;
+    }
+    return null;
+  }
+
+  get canProposePartnerTag() {
+    return Boolean(
+      this.siteSettings.where_is_my_friends_enabled &&
+      this.siteSettings.where_is_my_friends_user_tags_enabled &&
+      this.invitation?.mutually_completed &&
+      this.partnerUsername &&
+      !this.tagProposed
+    );
+  }
+
   get buttonClass() {
     return `${this.args.buttonClass ?? "btn-flat btn-small"} where-is-my-friends-chat-completion__btn`;
   }
@@ -46,6 +76,7 @@ export default class PracticeCompletionControl extends Component {
 
     this.loadedLookupKey = key;
     this.invitation = null;
+    this.tagProposed = false;
     const data = this.args.chatChannelId
       ? { chat_channel_id: this.args.chatChannelId }
       : { pm_topic_id: this.args.pmTopicId };
@@ -78,6 +109,22 @@ export default class PracticeCompletionControl extends Component {
     });
   }
 
+  @action
+  openProposeTag() {
+    if (!this.canProposePartnerTag) {
+      return;
+    }
+
+    this.modal.show(UserTagProposeDialog, {
+      model: {
+        username: this.partnerUsername,
+        onProposed: () => {
+          this.tagProposed = true;
+        },
+      },
+    });
+  }
+
   async submitComplete(invitation) {
     this.submitting = true;
     try {
@@ -107,6 +154,24 @@ export default class PracticeCompletionControl extends Component {
           >
             {{i18n this.completionLabelKey}}
           </span>
+          {{#if this.canProposePartnerTag}}
+            <DButton
+              @action={{this.openProposeTag}}
+              @icon="tag"
+              @label="where_is_my_friends.practice_invitations.propose_partner_tag"
+              class="btn-flat btn-small where-is-my-friends-chat-completion__tag-btn"
+              data-test-chat-propose-partner-tag={{this.invitation.id}}
+            />
+          {{else if this.tagProposed}}
+            <span
+              class="where-is-my-friends-chat-completion__tag-sent"
+              data-test-chat-partner-tag-proposed={{this.invitation.id}}
+            >
+              {{i18n
+                "where_is_my_friends.practice_invitations.partner_tag_proposed"
+              }}
+            </span>
+          {{/if}}
         {{else}}
           <DButton
             @action={{this.confirmComplete}}

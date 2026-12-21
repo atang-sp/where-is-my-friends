@@ -88,5 +88,34 @@ RSpec.describe "User login locale sync" do
       expect(response.status).to eq(200)
       expect(user.reload.locale).to eq("zh_CN")
     end
+
+    it "respects allowed_user_locales allowlist when syncing guest locale" do
+      skip "allowed_user_locales not available on this core" unless SiteSetting.respond_to?(
+        :allowed_user_locales=,
+      )
+
+      SiteSetting.allowed_user_locales = "zh_CN|ja"
+      cookies["locale"] = "en"
+
+      post "/session.json",
+           params: {
+             login: user.username,
+             password: "myawesomepassword",
+           }
+
+      expect(response.status).to eq(200)
+      expect(user.reload.locale).to eq("zh_CN")
+
+      cookies["locale"] = "ja"
+
+      post "/session.json",
+           params: {
+             login: user.username,
+             password: "myawesomepassword",
+           }
+
+      expect(response.status).to eq(200)
+      expect(user.reload.locale).to eq("ja")
+    end
   end
 end

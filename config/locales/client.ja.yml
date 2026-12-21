@@ -76,6 +76,8 @@ ja:
         profile_public: このカードは現在、他のフォーラムメンバーに公開されています。
         profile_private: このカードとバッジは現在、あなたにのみ表示されています。
         start_game: フライングチェスを始める
+        empty_starter: 匿名の飛行棋を1局プレイすると、終局後に「初離陸」バッジを受け取ってプロフィールに表示できます。
+        sidebar_title: 飛行棋
         hide_profile: 実績カードを隠す
         show_profile: 実績カードを公開する
       callout_title: 近くのプレイ仲間を探していますか？
@@ -92,23 +94,21 @@ ja:
       participant_proof_generic: すでにフォーラムのメンバーが参加しています
       city: 都市
       city_placeholder: 例：東京、Osaka、Nagoya
-      city_member_count: '%{city} には %{count} 人のメンバーがいます'
-      city_will_match_as: 「%{normalized}」として同じ都市のメンバーとマッチングします
+      city_member_count: "%{city} には %{count} 人のメンバーがいます"
+      city_will_match_as: "「%{normalized}」として同じ都市のメンバーとマッチングします"
       active_cities: 最近アクティブな都市
       growing_cities: 最近増加している都市
       city_directory_counts: 直近90日間のアクティブ %{active} 人 · 累計参加者 %{joined} 人
       aggregate_counts_suppressed: プライバシー保護のため、正確な人数は隠されています
       preview_city: 近隣のネットワークをプレビュー
       preview_city_counts: 直近90日間のアクティブ %{active} 人 · 累計参加者 %{joined} 人
-      preview_radius_summary: '%{radius} キロメートル · アクティブ %{active} 人 · 累計 %{joined}
-        人'
-      preview_radius_counts_suppressed: '%{radius} キロメートル · 正確な人数は隠されています'
-      join_preview_city: '%{city} として参加する'
+      preview_radius_summary: "%{radius} キロメートル · アクティブ %{active} 人 · 累計 %{joined} 人"
+      preview_radius_counts_suppressed: "%{radius} キロメートル · 正確な人数は隠されています"
+      join_preview_city: "%{city} として参加する"
       unverified_city_notice: この都市はまだ距離データベースに収録されていません。参加は可能ですが、管理者が確認した後に近隣都市マッチングが有効になります。
       recommended_activity_range: 推奨される活動範囲
       nearby_city_network: 近隣都市ネットワーク
-      nearby_city_counts: 約 %{distance} キロメートル · アクティブ %{active} 人 · 累計 %{joined}
-        人
+      nearby_city_counts: 約 %{distance} キロメートル · アクティブ %{active} 人 · 累計 %{joined} 人
       nearby_city_counts_suppressed: 約 %{distance} キロメートル · 正確な人数は隠されています
       region_optional: 都道府県 / 地域（任意）
       add_region: 都道府県 / 地域を追加
@@ -121,24 +121,24 @@ ja:
       loading_results: 近くのメンバーを探しています…
       generic_error: 現在、近隣の検索を読み込めません。後ほどもう一度お試しください。
       people_in_city: 近くのメンバー
-      results_count_one: '%{city} の付近 %{radius} キロメートル以内に %{count} 人のメンバーがいます'
-      results_count_other: '%{city} の付近 %{radius} キロメートル以内に %{count} 人のメンバーがいます'
+      results_count_one: "%{city} の付近 %{radius} キロメートル以内に %{count} 人のメンバーがいます"
+      results_count_other: "%{city} の付近 %{radius} キロメートル以内に %{count} 人のメンバーがいます"
       discovery_radius: 検索半径
-      discovery_radius_option: '%{radius} km'
+      discovery_radius_option: "%{radius} km"
       filter_members: メンバーを絞り込む
       filter_members_placeholder: ニックネームまたはユーザー名で検索
       online_now: 現在オンライン
-      seen_recently: '%{time}前にアクセス'
+      seen_recently: "%{time}前にアクセス"
       presence_privacy_note: オンライン状態は概算です。オンライン状態を隠しているメンバーは「現在オンライン」として表示されません。
       view_profile: プロフィールを見る
-      view_profile_for: '%{username} さんのプロフィールを見る'
+      view_profile_for: "%{username} さんのプロフィールを見る"
       send_message: メッセージを送る
       start_chat: チャット
-      message_user: '%{username} さんにメッセージを送る'
-      empty_title: '%{city} で最初のメンバーになりませんか'
+      message_user: "%{username} さんにメッセージを送る"
+      empty_title: "%{city} で最初のメンバーになりませんか"
       empty_description: 現在、表示可能な他のメンバーはいません。コミュニティが成長するのを待つ間、ローカルのトピックに参加してみるのも良いでしょう。
       browse_local_topics: ローカルのトピックを見る
-      browse_topics_for: '%{city} に関するトピックを見る'
+      browse_topics_for: "%{city} に関するトピックを見る"
       start_local_topic: ローカルトピックを立てる
       safety_title: 安全な顔合わせのために
       safety_copy: まずは公開トピックで交流し、初回の顔合わせ（お茶）は必ず昼間の公共の場所を選んでください。少しでも不快感を感じた場合は、すぐにDiscourseのブロック、ミュート、または報告機能を使用してください。安全第一を心がけましょう。
@@ -172,8 +172,13 @@ ja:
       invalid_coordinates: 有効な緯度・経度を入力してください。
       confirm_selection: この地図の位置を使用する
       new_member_badge: 新
-      city_group_same: '%{city} の同じ都市'
-      city_group_nearby: '%{city} · 約 %{distance} km'
+      mutual_intent_filter: 希望マッチ
+      mutual_intent_only: 相互マッチのみ
+      mutual_intent_badge: 相互マッチ
+      clear_filters: フィルターをクリア
+      common_interests_label: 共通の興味
+      city_group_same: "%{city} の同じ都市"
+      city_group_nearby: "%{city} · 約 %{distance} km"
       city_group_counts: アクティブ %{active} 人 · 累計参加者 %{joined} 人
       inactive_member: 90日以上アクティブではありません
       last_active: 最終アクティブ
@@ -188,13 +193,13 @@ ja:
       callout_city_placeholder: あなたの都市を入力してください
       callout_save_city: 参加する
       callout_joined_title: 参加しました！
-      callout_joined_description: '%{city} の近くのメンバーを見る'
+      callout_joined_description: "%{city} の近くのメンバーを見る"
       callout_save_error: 都市を保存できませんでした。もう一度お試しください。
-      user_card_city_title: '%{city} のローカルメンバー'
-      profile_location_suggestion: '%{city} にいらっしゃるようです。「ご近所の友達」に参加して、近くの仲間を見つけましょう！'
-      callout_suggestion: '%{city} にいらっしゃるようです。ワンクリックで「ご近所の友達」に参加しますか？'
-      expanded_radius_notice: '%{original_radius} km以内にメンバーがいなかったため、自動的に %{expanded_radius}
-        kmに拡大しました'
+      user_card_city_title: "%{city} のローカルメンバー"
+      profile_location_suggestion: "%{city} にいらっしゃるようです。「ご近所の友達」に参加して、近くの仲間を見つけましょう！"
+      callout_suggestion: "%{city} にいらっしゃるようです。ワンクリックで「ご近所の友達」に参加しますか？"
+      expanded_radius_notice: "%{original_radius} km以内にメンバーがいなかったため、自動的に %{expanded_radius} kmに拡大しました"
+      mutual_intent_fallback_notice: 相互マッチするメンバーは見つかりませんでした（どちらか一方または双方が「会いたい相手」を未設定の可能性があります）。近くの全メンバーを表示しています。
       global_stats: すでに %{count} 人のメンバーが %{city_count} の都市でご近所検索に参加しています
       global_stats_pioneer: あなたは %{city} の先駆者です！
       monthly_digest: 先月、%{count} 人の新しいメンバーがあなたの近くのご近所検索に参加しました
@@ -202,7 +207,7 @@ ja:
       category_callout_title: 近くのプレイ仲間を探していますか？
       category_callout_description: すでに %{count} 人のメンバーが %{city_count} の都市で「ご近所の友達」を利用しています
       category_callout_cta: ワンクリックで参加し、近くのメンバー全員を見る
-      category_callout_stats: '%{count} 人が %{city_count} の都市をカバーしています'
+      category_callout_stats: "%{count} 人が %{city_count} の都市をカバーしています"
       composer_hint: 同じ都市の人にもっと見つけてもらいたいですか？「ご近所の友達」に参加すると、%{city} のメンバーに直接見つけてもらえます。
       composer_hint_cta: ご近所の友達に参加する
       composer_hint_no_city: ヒント：「ご近所の友達」に参加すると、同じ都市の人に見つけてもらいやすくなります。
@@ -223,12 +228,12 @@ ja:
         choose_interests: 興味・関心を選ぶ
         choose_interests_help: 一部のカテゴリは単一選択（1つ選ぶ）で、その他は複数選択が可能です。あなたが意図的に公開しない限り、これらの興味はプロフィールには表示されず、プライバシーは守られます。
         single_select: 単一選択
-        group_count: '%{count} / %{maximum}'
+        group_count: "%{count} / %{maximum}"
         search_label: 興味を検索
         search_placeholder: 例：ゲーム、ソフト、安全、小説
         search_empty: この興味は見つかりませんでした。別のキーワードを試してください。
         community_group: コミュニティの既存タグ
-        selection_count: '%{count} / %{maximum} 個選択済み'
+        selection_count: "%{count} / %{maximum} 個選択済み"
         choose_purpose: 今、一番したいことは何ですか？
         purposes:
           learn: 学ぶ
@@ -271,6 +276,9 @@ ja:
         compact_description: 参加する価値のある議論、メンバー、興味を見つけます
         expand: 展開
         collapse: 折りたたむ
+        quick_people: メンバーを探す
+        quick_topics: 注目のトピック
+        same_city_badge: 同じ都市 · %{city}
         groups_label: おすすめのグループ
         topics_group: トピック %{count}
         people_group: メンバー %{count}
@@ -291,8 +299,8 @@ ja:
         why: 理由：
         topic_reason: 選択した興味に関連しています：
         person_reason: これらの分野で共通の文脈を持っています：
-        interest_reason: '%{topicCount} 件のトピック、今週 %{newCount} 件追加、%{memberCount} 人のメンバーが最近アクティブです。'
-        interest_reason_private: '%{topicCount} 件のトピック、今週 %{newCount} 件追加。参加人数がプライバシーのしきい値に達した後、アクティブメンバー数が表示されます。'
+        interest_reason: "%{topicCount} 件のトピック、今週 %{newCount} 件追加、%{memberCount} 人のメンバーが最近アクティブです。"
+        interest_reason_private: "%{topicCount} 件のトピック、今週 %{newCount} 件追加。参加人数がプライバシーのしきい値に達した後、アクティブメンバー数が表示されます。"
         exploration_reason: これは興味を超えた一歩です：「%{from}」から「%{to}」へ広げてみましょう。
         join_discussion: 開いて返信する
         join_person_discussion: 関連するトピックに参加する
@@ -306,13 +314,13 @@ ja:
           active: 議論は引き続き活発です
       dynamics:
         tab: 近況
-        title: '@%{username} さんの近況'
+        title: "@%{username} さんの近況"
         description: このメンバーの最近の短いステータス（近況）を表示します。ログインしているメンバーのみ閲覧可能です。
         publisher_title: 最近の様子をシェアする
         publisher_label: 最近何をしていますか？
         publisher_placeholder: 例：今週は少しM気質が強めです。同じ趣味について語り合える人とお話ししたいです。
         publisher_guidance: 8〜500文字で入力してください。ログインメンバーのみ閲覧可能で、デフォルトで返信が許可されます。テキスト、絵文字、通常のリンクのみサポートされており、画像や添付ファイルは不可です。
-        character_count: '%{count}/500'
+        character_count: "%{count}/500"
         publish: 近況を投稿する
         published_notice: 近況が投稿されました。ログインメンバーのみ閲覧可能です。
         queued_notice: 近況はフォーラムの通常のモデレーションキューに入りました。
@@ -323,8 +331,8 @@ ja:
         empty_other: このメンバーはまだ近況を投稿していません。
         load_older: 過去の近況を見る
         reply_count:
-          one: '%{count} 件の返信'
-          other: '%{count} 件の返信'
+          one: "%{count} 件の返信"
+          other: "%{count} 件の返信"
         open_and_reply: 開いて返信する
         reply_media_guidance: 返信はテキスト、絵文字、通常のリンクのみサポートしています。現在、画像や添付ファイルは不可です。
         emoji_picker: 絵文字を追加
@@ -349,15 +357,26 @@ ja:
         retry: 再試行
         view_all: すべての近況を見る
         load_more_feed: さらに近況を読み込む
+        my_dynamics: 自分の近況
+        own_reaction_summary: "%{count}人のメンバーがこの近況にリアクションしました"
+        open_chat_nudge: もっと話したいですか？ダイレクトチャットで挨拶してみましょう
+        quick_reply_cta: 返信
+        quick_reply_placeholder: ひとこと返信を書く…
+        quick_reply_send: 送信
+        quick_reply_sent: 返信を投稿しました。
+        quick_reply_error: 返信を投稿できませんでした。もう一度お試しください。
       practice_invitations:
         eyebrow: 1対1の実践（プレイ）
-        form_title: '@%{username} さんを招待する'
+        form_title: "@%{username} さんを招待する"
         one_to_one_notice: 招待および承認後に作成されるプライベートメッセージには、あなたとこのメンバーのみが含まれます。
+        chat_dm_notice: 承認すると、あなたと相手だけのサイト内チャットDMチャンネルが開きます。
         interest: 共通の興味
+        topic_label: 話題のきっかけ
         proposed_time: 希望日時（任意）
         proposed_time_value: 希望日時：%{time}
         note: メモ（任意、最大500字）
-        preset_message: '@%{username} さんを、「%{interest}」を中心とした1対1のプレイにお誘いします。'
+        note_placeholder: 都合のよい時間や進め方、話したいことなどを簡単に記入してください…
+        preset_message: "@%{username} さんを、「%{interest}」を中心とした1対1のプレイにお誘いします。"
         safety_section_title: プレイの安全性と境界線の合意
         safety_section_desc: 今回の交流において、あなたが遵守を約束する安全の原則にチェックを入れてください（承認されると、双方のプライベートメッセージに記載されます）。プライバシー保護と安全第一を心がけましょう：
         safety_badges_title: 送信者が約束した安全の合意：
@@ -378,6 +397,8 @@ ja:
         send: 招待を送信
         cancel: キャンセル
         sent: プレイの招待を送信しました
+        send_confirm: "@%{username} に1対1の実践招待を送信しますか？相手にサイト内通知が届きます。"
+        confirm_send: 送信を確定
         invite: 一緒にプレイするよう招待する
         incoming: あなたへのプレイの招待
         outgoing: あなたが送信した招待
@@ -385,15 +406,32 @@ ja:
         decline: 拒否する
         ignore: 無視する
         open_pm: プライベートメッセージのスレッドを開く
+        open_chat: チャットを開く
+        complete_action: セッションを完了
+        complete_action_title: この実践セッションの完了を確認する
+        complete_confirm: この実践招待を完了としてマークしますか？あなたの完了確認が記録されます。
+        completed_by_me: セッション完了
+        mutually_completed: 双方が完了確認済み
+        propose_partner_tag: タグを提案
+        partner_tag_proposed: タグを提案しました
+        withdraw: 取り消す
+        manage_sent: 送信した招待を管理
+        done: 完了
         accept_setting: 共通の興味を持つメンバーから、1対1のプレイの招待を受け取ることを許可する
         notification_title: 新しい1対1のプレイの招待
         notification_message: プレイの招待を送信しました
+        accepted_notification_message: があなたの実践招待を承認しました
+        completed_notification_message: が実践セッションを完了にしました。あなたも確認してください！
+        reminder_notification_title: 未処理の実践招待があります
+        reminder_notification_message: 未処理の実践招待があります。承認・辞退・無視のいずれでも構いません。
         status:
           pending: 保留中
           accepted: 承認済み
           declined: 拒否済み
           ignored: 無視されました
           cancelled: キャンセル済み
+        errors:
+          unavailable: このメンバーは現在招待を受け取れません。
       legacy_practice_bookmarks:
         eyebrow: 移行と引き継ぎ
         title: 過去のプレイ意向の確認
@@ -416,7 +454,7 @@ ja:
         pending_empty: 現在、承認待ちのタグはありません。
         managed_title: 処理済みのタグ
         managed_empty: まだ処理済みのタグはありません。
-        proposed_by: '@%{username} さんからの提案'
+        proposed_by: "@%{username} さんからの提案"
         approve: 承認する
         reject: 拒否する
         remove: 削除する
@@ -425,7 +463,7 @@ ja:
           rejected: 拒否済み
           removed: 削除済み
         propose: タグを追加する
-        propose_title: '@%{username} さんに印象タグを追加する'
+        propose_title: "@%{username} さんに印象タグを追加する"
         propose_description: タグは @%{username} さんが承認した後に他のメンバーに公開されます。
         propose_placeholder: 例：優しい、話しやすい、信頼できる（S気質、M気質など）
         preset_title: よく使われるおすすめタグ（クリックで素早く入力）：
@@ -433,14 +471,13 @@ ja:
           practice: プレイのスタイル
           personality: 性格・特性
           community: コミュニティでの特徴
-          practice_tags: Gentle,Trustworthy,Communicative,Attentive Aftercare,Stable
-            Emotion
+          practice_tags: Gentle,Trustworthy,Communicative,Attentive Aftercare,Stable Emotion
           personality_tags: Caring,Elegant,Reliable,Humorous,Good Listener
-          community_tags: Great Writer,Chess Master,Insightful,Solid Theory,High Safety
-            Awareness
-        character_count: '%{count} / %{max}'
+          community_tags: Great Writer,Chess Master,Insightful,Solid Theory,High Safety Awareness
+        character_count: "%{count} / %{max}"
         cancel: キャンセル
-        endorse_count: '%{count} 人が賛同'
+        endorse_count: "%{count} 人が賛同"
+        manage_mine: 自分のタグを管理
         notification_title: 印象タグを受け取りました
         notification_message: 印象タグを提案しました
         errors:
@@ -450,9 +487,60 @@ ja:
         member_joined: さんがご近所の友達に参加しました
         monthly_digest: 先月、%{count} 人の新しいメンバーがあなたの近くに参加しました
         nearby_weekly: 今週、近くの都市で新しいメンバーが参加しました
-        profile_location_invite: '%{city} には %{count} 人のフォーラムメンバーがいることをご存知ですか？「ご近所の友達」に参加しましょう！'
+        profile_location_invite: "%{city} には %{count} 人のフォーラムメンバーがいることをご存知ですか？「ご近所の友達」に参加しましょう！"
         licensed_import_halted: 英語厳選タスクには管理者の対応が必要です
       admin:
+        growth:
+          title: 成長分析
+          nav_description: 地域発見、1対1招待、近況、おすすめファネルを確認
+          description: 地域発見、1対1の実践招待、個人の近況、おすすめファネル、日次トレンドを集計表示します。小規模なグループはプライバシー保護のため自動的に非表示になります。
+          window_label: 集計期間
+          days_option: 直近 %{days} 日間
+          privacy_notice: 一部の招待サブグループはプライバシーしきい値（%{threshold}）未満のため非表示になっています。
+          chat_dm_degraded_notice: チャットDM配信が低下しています（この期間のPMフォールバック %{count} 件、またはチャットDMが現在利用不可）。
+          limited_value: 非表示（しきい値未満）
+          daily_title: 日次トレンド
+          empty_daily: この期間の日次トレンドデータはまだありません。
+          sections:
+            local: 地域発見ファネル
+            invitations: 1対1招待（ネイティブ）
+            dynamics: 個人の近況
+            recommendations: おすすめとコンテンツ供給
+          metrics:
+            discoverable_users: 発見可能なメンバー
+            unique_visitors: ユニーク訪問者数
+            setup_completion_rate: 設定完了率
+            profile_conversion_rate: プロフィール閲覧転換率
+            message_conversion_rate: メッセージ／チャット転換率
+            first_connection_dismissal_rate: ホームカード非表示率
+            invitations_sent: 送信された招待数
+            unique_senders: ユニーク送信者数
+            accepted_count: 承認された招待数
+            response_rate_7d: 7日間返信率
+            reciprocal_rate_7d: 7日間双方向チャット率
+            completion_rate: セッション完了率
+            pm_fallback_rate: PMフォールバック率
+            pm_fallback_events: PMフォールバック回数
+            dynamics_created: 新規近況数
+            unique_dynamic_authors: ユニーク投稿者数（一般メンバー）
+            dynamic_reply_rate_7d: 7日間近況返信率
+            homepage_dynamic_open_rate: ホーム近況オープン率
+            publisher_return_rate_7d: 投稿者の7日間再訪率
+            onboarding_completion_rate: 興味オンボーディング完了率
+            recommendation_expanded_users: おすすめパネル展開人数
+            recommendation_open_rate: おすすめオープン率
+            human_topics_created: メンバーによる新規トピック数
+            topic_reply_rate_7d: 7日間返信率（一般）
+          columns:
+            date: 日付
+            panel_expanded: パネル展開
+            rec_exposed: おすすめ表示
+            rec_openers: おすすめ閲覧
+            callout_viewers: 案内表示
+            callout_openers: 案内クリック
+            location_savers: 都市保存数
+            public_topics: 公開トピック
+            topics_replied: 返信ありトピック
         ai_providers:
           title: AIプロバイダー
           nav_description: 翻訳モデルゲートウェイの設定

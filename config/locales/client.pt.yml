@@ -4,16 +4,11 @@ pt:
       logs:
         staff_actions:
           actions:
-            create_where_is_my_friends_ai_provider_profile: Criar provedor de IA do
-              Local Friends
-            update_where_is_my_friends_ai_provider_profile: Atualizar provedor de
-              IA do Local Friends
-            test_where_is_my_friends_ai_provider_profile: Testar provedor de IA do
-              Local Friends
-            activate_where_is_my_friends_ai_provider_profile: Ativar provedor de IA
-              do Local Friends
-            delete_where_is_my_friends_ai_provider_profile: Excluir provedor de IA
-              do Local Friends
+            create_where_is_my_friends_ai_provider_profile: Criar provedor de IA do Local Friends
+            update_where_is_my_friends_ai_provider_profile: Atualizar provedor de IA do Local Friends
+            test_where_is_my_friends_ai_provider_profile: Testar provedor de IA do Local Friends
+            activate_where_is_my_friends_ai_provider_profile: Ativar provedor de IA do Local Friends
+            delete_where_is_my_friends_ai_provider_profile: Excluir provedor de IA do Local Friends
   js:
     where_is_my_friends:
       locale_switcher:
@@ -21,8 +16,7 @@ pt:
         switch_language: Mudar idioma
       title: Local Spanking Finder
       eyebrow: Conexões Locais Privadas
-      description: Encontre parceiros locais de spanking de forma privada e segura
-        — descubra membros Top, Bottom e Switch avaliados na sua área.
+      description: Encontre parceiros locais de spanking de forma privada e segura — descubra membros Top, Bottom e Switch avaliados na sua área.
       first_connection:
         eyebrow: O que você pode fazer hoje?
         loading: Carregando a ação sugerida de hoje
@@ -31,105 +25,87 @@ pt:
         more_people: Ver mais membros
         onboarding:
           title: Encontre tópicos e membros que combinam com você
-          description: Escolha três interesses primeiro e sugeriremos imediatamente
-            uma oportunidade na comunidade da qual você pode participar.
+          description: Escolha três interesses primeiro e sugeriremos imediatamente uma oportunidade na comunidade da qual você pode participar.
           cta: Escolher interesses
         incoming_invitation:
           title: Você recebeu um convite de conexão
-          description: Revise o interesse compartilhado e escolha se deseja aceitar,
-            recusar ou ignorar.
+          description: Revise o interesse compartilhado e escolha se deseja aceitar, recusar ou ignorar.
           cta: Visualizar convite
         continue_conversation:
           title: Continue a conversa que você acabou de começar
-          description: Seu convite foi aceito. Você pode começar pelo interesse que
-            compartilham.
+          description: Seu convite foi aceito. Você pode começar pelo interesse que compartilham.
           cta: Continuar conversa
         topic:
           title: Comece com uma discussão fácil de participar
-          description: Esta discussão está relacionada aos seus interesses e é um
-            bom lugar para participar agora.
+          description: Esta discussão está relacionada aos seus interesses e é um bom lugar para participar agora.
           cta: Juntar-se à discussão
         person:
           title: Conheça um membro com quem você pode gostar de conversar
-          description: Vocês compartilham uma direção de interesse, para que possam
-            começar com suas contribuições públicas.
+          description: Vocês compartilham uma direção de interesse, para que possam começar com suas contribuições públicas.
           topic_cta: Começar a partir de um tópico compartilhado
           profile_cta: Visualizar perfil
         dynamic:
           title: Veja o que um membro da comunidade está compartilhando
-          description: Esta atualização recente está visível para você e oferece uma
-            maneira fácil de saber o que está acontecendo.
+          description: Esta atualização recente está visível para você e oferece uma maneira fácil de saber o que está acontecendo.
           cta: Visualizar atualização
         local_discovery:
           title: Descubra membros em sua cidade
-          description: Comece por uma cidade — não é necessária localização precisa
-            — para encontrar pessoas na comunidade local.
+          description: Comece por uma cidade — não é necessária localização precisa — para encontrar pessoas na comunidade local.
           cta: Explorar membros locais
         recommendations:
           title: Explore as recomendações da sua comunidade
-          description: Navegue pelo painel de recomendações existente quando nenhum
-            resultado único estiver pronto para destaque.
+          description: Navegue pelo painel de recomendações existente quando nenhum resultado único estiver pronto para destaque.
           cta: Visualizar recomendações
       flying_chess:
         eyebrow: Conquista verificada pelo servidor
         claim_title: Salvar este jogo de Flying Chess
         unavailable: As reivindicações de conquista de Flying Chess não estão ativadas.
-        missing_claim: Nenhuma reivindicação de conclusão encontrada. Abra esta página
-          novamente a partir da tela de fim de jogo.
-        login_description: Faça login e escolha se deseja salvar este jogo anônimo
-          em sua conta do fórum.
+        missing_claim: Nenhuma reivindicação de conclusão encontrada. Abra esta página novamente a partir da tela de fim de jogo.
+        login_description: Faça login e escolha se deseja salvar este jogo anônimo em sua conta do fórum.
         login: Fazer login e continuar
-        confirm_description: O servidor da sala emitiu esta reivindicação quando o
-          jogo terminou. Confirme para salvar seu primeiro jogo concluído e receber
-          o emblema de Primeira Decolagem.
-        claim_privacy: O fórum não salva nem publica seu apelido de jogo. Você pode
-          ocultar o cartão e o emblema do Flying Chess do seu perfil a qualquer momento.
+        confirm_description: O servidor da sala emitiu esta reivindicação quando o jogo terminou. Confirme para salvar seu primeiro jogo concluído e receber o emblema de Primeira Decolagem.
+        claim_privacy: O fórum não salva nem publica seu apelido de jogo. Você pode ocultar o cartão e o emblema do Flying Chess do seu perfil a qualquer momento.
         confirm: Salvar esta conquista
         claimed: Salvo. Este assento só pode ser reivindicado por uma conta do fórum.
         claim_error: Este jogo não pôde ser reivindicado. Por favor, tente novamente.
         profile_update_error: A visibilidade da sua conquista não pôde ser atualizada.
-        completed_games_one: '%{count} jogo online verificado pelo servidor concluído'
-        completed_games_other: '%{count} jogos online verificados pelo servidor concluídos'
+        completed_games_one: "%{count} jogo online verificado pelo servidor concluído"
+        completed_games_other: "%{count} jogos online verificados pelo servidor concluídos"
         profile_eyebrow: Flying Chess
         profile_title: Conquistas em jogos online
         profile_public: Este cartão é visível para outros membros do fórum.
         profile_private: Este cartão e emblema são visíveis apenas para você.
         start_game: Iniciar um jogo de Flying Chess
+        empty_starter: Jogue uma partida anônima de Xadrez Voador e resgate o emblema Primeira Decolagem no seu perfil ao terminar.
+        sidebar_title: Xadrez Voador
         hide_profile: Ocultar cartão de conquista
         show_profile: Mostrar cartão de conquista
       callout_title: Quer encontrar parceiros de spanking perto de você?
-      callout_setup_description: Defina sua cidade de forma privada — descubra instantaneamente
-        membros Dom/Sub e Top/Bottom locais de forma segura.
-      callout_returning_description: Sua comunidade local de spanking está ativa —
-        venha negociar e se conectar com segurança.
-      callout_proof_count: '%{count} pessoas já entraram — há alguém perto de você?'
+      callout_setup_description: Defina sua cidade de forma privada — descubra instantaneamente membros Dom/Sub e Top/Bottom locais de forma segura.
+      callout_returning_description: Sua comunidade local de spanking está ativa — venha negociar e se conectar com segurança.
+      callout_proof_count: "%{count} pessoas já entraram — há alguém perto de você?"
       callout_proof_generic: Pessoas da sua área já estão aqui
       callout_set_city: Encontrar pessoas perto de mim
       callout_view_members: Ver quem está por perto
       callout_dismiss: Dispensar sugestão de descoberta local
       setup_title: Encontrar parceiros por cidade
-      setup_description: 'Privacidade em primeiro lugar: nenhuma localização precisa
-        ou GPS é necessário. Insira uma cidade para descobrir parceiros de spanking
-        localmente com segurança.'
-      participant_proof_count: '%{count} membros aderiram à descoberta local'
+      setup_description: 'Privacidade em primeiro lugar: nenhuma localização precisa ou GPS é necessário. Insira uma cidade para descobrir parceiros de spanking localmente com segurança.'
+      participant_proof_count: "%{count} membros aderiram à descoberta local"
       participant_proof_generic: Membros do fórum aderiram à descoberta local
       city: Cidade
       city_placeholder: 'ex: São Paulo, Rio de Janeiro, Lisboa'
-      city_member_count: '%{count} membros em %{city}'
+      city_member_count: "%{count} membros em %{city}"
       city_will_match_as: Irá corresponder a membros em "%{normalized}"
       active_cities: Cidades recentemente ativas
       growing_cities: Cidades ganhando membros
-      city_directory_counts: '%{active} ativos · %{joined} inscritos'
-      aggregate_counts_suppressed: As contagens exatas de membros estão ocultas por
-        privacidade
+      city_directory_counts: "%{active} ativos · %{joined} inscritos"
+      aggregate_counts_suppressed: As contagens exatas de membros estão ocultas por privacidade
       preview_city: Visualizar rede próxima
-      preview_city_counts: '%{active} ativos nos últimos 90 dias · %{joined} inscritos'
-      preview_radius_summary: '%{radius} km · %{active} ativos · %{joined} inscritos'
-      preview_radius_counts_suppressed: '%{radius} km · contagens exatas ocultas'
+      preview_city_counts: "%{active} ativos nos últimos 90 dias · %{joined} inscritos"
+      preview_radius_summary: "%{radius} km · %{active} ativos · %{joined} inscritos"
+      preview_radius_counts_suppressed: "%{radius} km · contagens exatas ocultas"
       join_preview_city: Juntar-se como %{city}
-      unverified_city_notice: Esta cidade ainda não está no catálogo de distâncias.
-        Você ainda pode participar, mas a correspondência com cidades próximas começará
-        após ser verificada.
+      unverified_city_notice: Esta cidade ainda não está no catálogo de distâncias. Você ainda pode participar, mas a correspondência com cidades próximas começará após ser verificada.
       recommended_activity_range: Faixa de atividade recomendada
       nearby_city_network: Rede de cidades próximas
       nearby_city_counts: cerca de %{distance} km · %{active} ativos · %{joined} inscritos
@@ -137,47 +113,39 @@ pt:
       region_optional: Estado / região (opcional)
       add_region: Adicionar estado / região
       save_city: Mostrar pessoas perto de mim
-      city_privacy: Apenas sua cidade é mostrada para outros membros. Suas coordenadas
-        precisas não são coletadas no modo cidade.
+      city_privacy: Apenas sua cidade é mostrada para outros membros. Suas coordenadas precisas não são coletadas no modo cidade.
       your_city: Sua cidade de descoberta
       update_city: Atualizar cidade
       remove_location: Remover localização
       location_settings: Configurações de localização
       loading_results: Procurando por membros locais…
-      generic_error: Não conseguimos carregar a descoberta local. Por favor, tente
-        novamente.
+      generic_error: Não conseguimos carregar a descoberta local. Por favor, tente novamente.
       people_in_city: Pessoas na sua cidade
-      results_count_one: '%{count} membro num raio de %{radius} km de %{city}'
-      results_count_other: '%{count} membros num raio de %{radius} km de %{city}'
+      results_count_one: "%{count} membro num raio de %{radius} km de %{city}"
+      results_count_other: "%{count} membros num raio de %{radius} km de %{city}"
       discovery_radius: Raio de descoberta
-      discovery_radius_option: '%{radius} km'
+      discovery_radius_option: "%{radius} km"
       filter_members: Filtrar membros
       filter_members_placeholder: Pesquisar por nome ou nome de usuário
       online_now: Online agora
       seen_recently: Esteve aqui há %{time}
-      presence_privacy_note: O status online é aproximado. Membros que ocultam sua
-        presença nunca são mostrados como online.
+      presence_privacy_note: O status online é aproximado. Membros que ocultam sua presença nunca são mostrados como online.
       view_profile: Visualizar perfil
       view_profile_for: Visualizar o perfil de %{username}
       send_message: Mensagem
       start_chat: Bate-papo
       message_user: Enviar uma mensagem para %{username}
       empty_title: Seja a primeira conexão em %{city}
-      empty_description: Não há outros membros visíveis ainda. Participe de uma conversa
-        local enquanto a comunidade cresce.
+      empty_description: Não há outros membros visíveis ainda. Participe de uma conversa local enquanto a comunidade cresce.
       browse_local_topics: Navegar em tópicos locais
       browse_topics_for: Navegar em tópicos sobre %{city}
       start_local_topic: Iniciar um tópico local
       safety_title: Diretrizes de Segurança SSC e RACK
-      safety_copy: Avalie seus parceiros cuidadosamente, marque primeiro um encontro
-        público e casual (munch), negocie limites rígidos e flexíveis com antecedência
-        e use as ferramentas de bloqueio/denúncia em caso de violação de limites.
-      empty_invitation: Conhece alguém local? Convide-os para participar desta conversa
-        no fórum.
+      safety_copy: Avalie seus parceiros cuidadosamente, marque primeiro um encontro público e casual (munch), negocie limites rígidos e flexíveis com antecedência e use as ferramentas de bloqueio/denúncia em caso de violação de limites.
+      empty_invitation: Conhece alguém local? Convide-os para participar desta conversa no fórum.
       copy_invite: Copiar link de convite
       invite_copied: Link de convite copiado para a área de transferência
-      invite_copy_failed: Não foi possível copiar o link de convite. Por favor, tente
-        novamente.
+      invite_copy_failed: Não foi possível copiar o link de convite. Por favor, tente novamente.
       distance_bands:
         same_city: mesma cidade
         nearby: cidade vizinha
@@ -188,99 +156,84 @@ pt:
         over_20: a mais de cerca de 20 km de distância
       advanced_location: Adicionar faixas de distância privadas
       advanced_location_title: Localização precisa opcional
-      advanced_location_description: Suas coordenadas permanecem no servidor e são
-        usadas apenas para colocar outros membros em faixas amplas de distância.
+      advanced_location_description: Suas coordenadas permanecem no servidor e são usadas apenas para colocar outros membros em faixas amplas de distância.
       use_gps: Usar a localização deste dispositivo
-      use_gps_description: O servidor adiciona um desvio de privacidade antes de armazenar
-        coordenadas GPS.
+      use_gps_description: O servidor adiciona um desvio de privacidade antes de armazenar coordenadas GPS.
       choose_on_map: Escolher em um mapa
-      choose_on_map_description: Escolha uma área pública em vez de compartilhar onde
-        você está agora.
-      gps_city_fallback: A localização precisa estava indisponível. A descoberta de
-        cidades ainda está ativa.
+      choose_on_map_description: Escolha uma área pública em vez de compartilhar onde você está agora.
+      gps_city_fallback: A localização precisa estava indisponível. A descoberta de cidades ainda está ativa.
       select_virtual_location: Escolher uma localização aproximada
-      virtual_location_instruction: Clique no mapa ou insira as coordenadas de uma
-        área pública. Nenhuma solicitação de codificação geográfica reversa é enviada.
+      virtual_location_instruction: Clique no mapa ou insira as coordenadas de uma área pública. Nenhuma solicitação de codificação geográfica reversa é enviada.
       map_aria_label: Mapa para escolher uma localização aproximada
       map_loading: Carregando mapa…
-      map_init_failed: O mapa não pôde ser carregado. Você ainda pode inserir coordenadas
-        abaixo.
+      map_init_failed: O mapa não pôde ser carregado. Você ainda pode inserir coordenadas abaixo.
       latitude: Latitude
       longitude: Longitude
       invalid_coordinates: Insira valores válidos de latitude e longitude.
       confirm_selection: Usar esta localização no mapa
       new_member_badge: NOVO
+      mutual_intent_filter: Preferência de afinidade
+      mutual_intent_only: Apenas afinidade mútua
+      mutual_intent_badge: Afinidade mútua
+      clear_filters: Limpar filtros
+      common_interests_label: Interesses em comum
       city_group_same: Cidade de %{city}
-      city_group_nearby: '%{city} · cerca de %{distance} km'
-      city_group_counts: '%{active} ativos · %{joined} inscritos'
+      city_group_nearby: "%{city} · cerca de %{distance} km"
+      city_group_counts: "%{active} ativos · %{joined} inscritos"
       inactive_member: Inativo por mais de 90 dias
       last_active: Última atividade
       empty_notify_prompt: Avise-me quando alguém entrar em %{city}
-      empty_nearby_count: '%{count} membros em cidades próximas já entraram'
+      empty_nearby_count: "%{count} membros em cidades próximas já entraram"
       empty_nearby_count_suppressed: Membros em cidades próximas já entraram
       results_limited_title: Alguns perfis não puderam ser verificados
-      results_limited: Podem existir mais perfis correspondentes, mas esta exibição
-        parou em seu limite de varredura seguro para privacidade. Refine os filtros
-        ou verifique novamente mais tarde.
+      results_limited: Podem existir mais perfis correspondentes, mas esta exibição parou em seu limite de varredura seguro para privacidade. Refine os filtros ou verifique novamente mais tarde.
       join_notifications: Notifique-me depois que eu entrar
       notify_city_members: Notifique-me quando alguém novo entrar na minha cidade
-      notify_nearby_members: Enviar uma notificação semanal quando membros entrarem
-        em cidades vizinhas
+      notify_nearby_members: Enviar uma notificação semanal quando membros entrarem em cidades vizinhas
       callout_city_placeholder: Insira a sua cidade
       callout_save_city: Participar
       callout_joined_title: Você entrou!
       callout_joined_description: Ver membros locais em %{city}
       callout_save_error: Não foi possível salvar sua cidade. Por favor, tente novamente.
       user_card_city_title: Membro da descoberta local em %{city}
-      profile_location_suggestion: Notamos que você está em %{city}. Participe da
-        descoberta local para encontrar membros próximos!
-      callout_suggestion: Notamos que você está em %{city} — participar da descoberta
-        local?
-      expanded_radius_notice: Nenhum membro num raio de %{original_radius} km — expandido
-        para %{expanded_radius} km
-      global_stats: '%{count} membros em %{city_count} cidades aderiram à descoberta
-        local'
+      profile_location_suggestion: Notamos que você está em %{city}. Participe da descoberta local para encontrar membros próximos!
+      callout_suggestion: Notamos que você está em %{city} — participar da descoberta local?
+      expanded_radius_notice: Nenhum membro num raio de %{original_radius} km — expandido para %{expanded_radius} km
+      mutual_intent_fallback_notice: Nenhuma afinidade mútua encontrada (talvez um ou ambos os lados ainda não tenham preenchido «Quero conhecer») — exibindo todos os membros próximos.
+      global_stats: "%{count} membros em %{city_count} cidades aderiram à descoberta local"
       global_stats_pioneer: Você é o pioneiro em %{city}!
-      monthly_digest: '%{count} novos membros entraram perto de você no mês passado'
+      monthly_digest: "%{count} novos membros entraram perto de você no mês passado"
       auto_city_hint: Cidade pré-preenchida como "%{city}" — confirme para entrar
       category_callout_title: Procurando alguém por perto?
-      category_callout_description: '%{count} membros em %{city_count} cidades estão
-        usando o Local Friends'
+      category_callout_description: "%{count} membros em %{city_count} cidades estão usando o Local Friends"
       category_callout_cta: Junte-se agora para ver todos por perto
-      category_callout_stats: '%{count} membros em %{city_count} cidades'
-      composer_hint: Quer mais visibilidade? Junte-se ao Local Friends para permitir
-        que membros de %{city} o encontrem diretamente.
+      category_callout_stats: "%{count} membros em %{city_count} cidades"
+      composer_hint: Quer mais visibilidade? Junte-se ao Local Friends para permitir que membros de %{city} o encontrem diretamente.
       composer_hint_cta: Juntar-se ao Local Friends
-      composer_hint_no_city: 'Dica: Junte-se ao Local Friends para que outros possam
-        encontrá-lo mais facilmente'
+      composer_hint_no_city: 'Dica: Junte-se ao Local Friends para que outros possam encontrá-lo mais facilmente'
       filter_all: Todos
-      no_results_with_filters: Nenhum membro corresponde aos seus filtros atuais.
-        Tente selecionar menos critérios.
+      no_results_with_filters: Nenhum membro corresponde aos seus filtros atuais. Tente selecionar menos critérios.
       sidebar_widget_title: Local Friends
-      sidebar_widget_new_members: '%{count} novos membros por perto'
+      sidebar_widget_new_members: "%{count} novos membros por perto"
       sidebar_widget_view: Ver todos
       sidebar_widget_no_new: Sua comunidade local
       interests:
         sidebar_title: Descobrir por mim
         eyebrow: Descoberta da comunidade
         title: O que o traz aqui?
-        description: Escolha os interesses detalhados que combinam com você. Recomendaremos
-          conversas relacionadas e membros com interesses idênticos ou próximos.
+        description: Escolha os interesses detalhados que combinam com você. Recomendaremos conversas relacionadas e membros com interesses idênticos ou próximos.
         callout_title: Conheça o seu fórum
-        callout_description: Escolha alguns interesses e descubra conversas relacionadas
-          e membros com a mesma opinião.
+        callout_description: Escolha alguns interesses e descubra conversas relacionadas e membros com a mesma opinião.
         callout_cta: Personalizar o meu fórum
         choose_interests: Escolha os seus interesses
-        choose_interests_help: Alguns grupos são de seleção única (escolha um), outros
-          permitem escolher vários. Estes permanecem fora do seu perfil, a menos que
-          você os torne explicitamente públicos.
+        choose_interests_help: Alguns grupos são de seleção única (escolha um), outros permitem escolher vários. Estes permanecem fora do seu perfil, a menos que você os torne explicitamente públicos.
         single_select: escolha um
-        group_count: '%{count} / %{maximum}'
+        group_count: "%{count} / %{maximum}"
         search_label: Pesquisar interesses
         search_placeholder: 'Por exemplo: jogos, leve, segurança, histórias'
         search_empty: Nenhum interesse corresponde a essa pesquisa. Tente outro termo.
         community_group: Tags da comunidade existentes
-        selection_count: '%{count} / %{maximum} selecionados'
+        selection_count: "%{count} / %{maximum} selecionados"
         choose_purpose: O que gostaria de fazer agora?
         purposes:
           learn: Aprender
@@ -292,20 +245,15 @@ pt:
         privacy_title: Privacidade e descoberta
         recommendable: Permitir que membros adequados me descubram em suas recomendações
         public_interests: Mostrar os meus interesses selecionados no meu perfil
-        private_by_default: Suas seleções e propósito são privados por padrão. A similaridade
-          é apenas para descoberta e nunca implica consentimento de contato, convite
-          ou qualquer atividade. Nós nunca alteramos as configurações de notificação.
+        private_by_default: Suas seleções e propósito são privados por padrão. A similaridade é apenas para descoberta e nunca implica consentimento de contato, convite ou qualquer atividade. Nós nunca alteramos as configurações de notificação.
         save: Mostrar as minhas recomendações
         skip: Agora não
-        catalogue_empty: O catálogo de interesses está temporariamente indisponível.
-          Peça a um administrador para verificar os dados do plugin.
+        catalogue_empty: O catálogo de interesses está temporariamente indisponível. Peça a um administrador para verificar os dados do plugin.
         dismissed_title: A descoberta personalizada está desativada
-        dismissed_description: Nada está sendo personalizado a partir dos interesses.
-          Você pode ativá-la quando quiser.
+        dismissed_description: Nada está sendo personalizado a partir dos interesses. Você pode ativá-la quando quiser.
         enable: Escolher interesses
         results_title: Um ponto de partida para o seu fórum
-        results_description: Essas sugestões vêm apenas de conversas que você já pode
-          acessar.
+        results_description: Essas sugestões vêm apenas de conversas que você já pode acessar.
         edit: Editar interesses
         recommended_topics: Conversas para começar
         topic_reason: 'Relacionado aos seus interesses:'
@@ -313,27 +261,24 @@ pt:
         person_reason: 'Seus interesses apontam em direções semelhantes:'
         not_interested: Não tenho interesse
         empty_title: Nenhuma correspondência forte ainda
-        empty_description: As suas preferências foram salvas. As sugestões melhorarão
-          à medida que as conversas visíveis e os membros participantes aumentarem.
+        empty_description: As suas preferências foram salvas. As sugestões melhorarão à medida que as conversas visíveis e os membros participantes aumentarem.
         settings: Configurações de personalização
-        disable_description: Desativar a personalização e limpar os seus interesses
-          e recomendações dispensadas. As suas publicações no fórum e configurações
-          de notificação permanecem intactas.
+        disable_description: Desativar a personalização e limpar os seus interesses e recomendações dispensadas. As suas publicações no fórum e configurações de notificação permanecem intactas.
         disable: Desativar e limpar os meus dados
         loading: Atualizando as suas recomendações…
-        generic_error: Não conseguimos atualizar as suas recomendações. Por favor,
-          tente novamente.
+        generic_error: Não conseguimos atualizar as suas recomendações. Por favor, tente novamente.
         public_profile_title: Interessado em
       community_discovery:
         eyebrow: Descoberta da comunidade
         title: Descubra algo em que vale a pena participar
-        description: Conversas recentes, pessoas com contexto compartilhado e um passo
-          além dos seus interesses habituais.
+        description: Conversas recentes, pessoas com contexto compartilhado e um passo além dos seus interesses habituais.
         compact_title: Para você
-        compact_description: Descubra discussões, membros e interesses em que vale
-          a pena participar.
+        compact_description: Descubra discussões, membros e interesses em que vale a pena participar.
         expand: Expandir
         collapse: Recolher
+        quick_people: Conhecer pessoas
+        quick_topics: Tópicos em alta
+        same_city_badge: Mesma cidade · %{city}
         groups_label: Grupos de recomendação
         topics_group: Discussões %{count}
         people_group: Membros %{count}
@@ -343,24 +288,19 @@ pt:
         refresh: Atualizar
         retry: Tentar novamente
         error: A descoberta da comunidade não pôde ser carregada.
-        empty: Nenhuma recomendação forte ainda. Atualize os seus interesses ou verifique
-          novamente mais tarde.
+        empty: Nenhuma recomendação forte ainda. Atualize os seus interesses ou verifique novamente mais tarde.
         topics_title: Vale a pena participar agora
         people_title: Pessoas com quem você pode se dar bem
         interests_title: Tópicos para continuar explorando
         dynamics_title: Dinâmicas recentes de membros
-        dynamics_empty: Nenhuma dinâmica recente ainda. Você pode começar com o seu
-          próprio perfil.
+        dynamics_empty: Nenhuma dinâmica recente ainda. Você pode começar com o seu próprio perfil.
         share_dynamic: Compartilhar uma dinâmica
         latest_dynamic: 'Dinâmica recente:'
         why: 'Por que:'
         topic_reason: Relacionado a
         person_reason: Vocês compartilham contexto sobre
-        interest_reason: '%{topicCount} discussões, %{newCount} novas esta semana
-          e %{memberCount} membros ativos.'
-        interest_reason_private: '%{topicCount} discussões, %{newCount} novas esta
-          semana; a contagem de membros ativos permanece privada até que mais pessoas
-          participem.'
+        interest_reason: "%{topicCount} discussões, %{newCount} novas esta semana e %{memberCount} membros ativos."
+        interest_reason_private: "%{topicCount} discussões, %{newCount} novas esta semana; a contagem de membros ativos permanece privada até que mais pessoas participem."
         exploration_reason: 'Um passo além de %{from}: explore %{to}.'
         join_discussion: Abrir e responder
         join_person_discussion: Participar da discussão deles
@@ -375,16 +315,12 @@ pt:
       dynamics:
         tab: Dinâmicas
         title: Dinâmicas de @%{username}
-        description: Atualizações curtas deste membro, visíveis apenas para membros
-          conectados.
+        description: Atualizações curtas deste membro, visíveis apenas para membros conectados.
         publisher_title: Compartilhe uma atualização recente
         publisher_label: O que está acontecendo com você?
-        publisher_placeholder: 'Por exemplo: Estou praticando inglês falado esta semana
-          e adoraria trocar ideias.'
-        publisher_guidance: 8–500 caracteres visíveis. Membros conectados podem ver
-          isto e as respostas estão ativadas. Apenas texto, emoji e links comuns;
-          imagens e anexos não são aceitos.
-        character_count: '%{count}/500'
+        publisher_placeholder: 'Por exemplo: Estou praticando inglês falado esta semana e adoraria trocar ideias.'
+        publisher_guidance: 8–500 caracteres visíveis. Membros conectados podem ver isto e as respostas estão ativadas. Apenas texto, emoji e links comuns; imagens e anexos não são aceitos.
+        character_count: "%{count}/500"
         publish: Publicar dinâmica
         published_notice: Sua dinâmica agora está visível para membros conectados.
         queued_notice: Sua dinâmica foi enviada para a fila de revisão normal.
@@ -395,11 +331,10 @@ pt:
         empty_other: Este membro ainda não compartilhou uma dinâmica.
         load_older: Visualizar dinâmicas mais antigas
         reply_count:
-          one: '%{count} resposta'
-          other: '%{count} respostas'
+          one: "%{count} resposta"
+          other: "%{count} respostas"
         open_and_reply: Abrir e responder
-        reply_media_guidance: As respostas aceitam apenas texto, emoji e links comuns.
-          Imagens e anexos não estão disponíveis ainda.
+        reply_media_guidance: As respostas aceitam apenas texto, emoji e links comuns. Imagens e anexos não estão disponíveis ainda.
         emoji_picker: Adicionar emoji
         reactions_label: Enviar uma resposta rápida
         reaction_error: Sua resposta não pôde ser salva. Por favor, tente novamente.
@@ -416,43 +351,42 @@ pt:
           support: enviou apoio à sua dinâmica
         feed_eyebrow: Dinâmicas da comunidade
         feed_title: Dinâmicas recomendadas
-        feed_description: Veja atualizações recentes de outros membros. As respostas
-          rápidas não têm contagens públicas e nunca afetam o ranking.
-        feed_empty: Nenhuma dinâmica de outro membro está disponível ainda. Comece
-          com a sua própria atualização.
-        feed_load_error: Não conseguimos carregar o feed de dinâmicas. Por favor,
-          tente novamente.
+        feed_description: Veja atualizações recentes de outros membros. As respostas rápidas não têm contagens públicas e nunca afetam o ranking.
+        feed_empty: Nenhuma dinâmica de outro membro está disponível ainda. Comece com a sua própria atualização.
+        feed_load_error: Não conseguimos carregar o feed de dinâmicas. Por favor, tente novamente.
         retry: Tentar novamente
         view_all: Visualizar todas as dinâmicas
         load_more_feed: Carregar mais dinâmicas
+        my_dynamics: Minhas publicações
+        own_reaction_summary: "%{count} membros responderam a esta publicação"
+        open_chat_nudge: Quer continuar conversando? Inicie um chat direto e diga oi
+        quick_reply_cta: Responder
+        quick_reply_placeholder: Escreva uma resposta rápida…
+        quick_reply_send: Enviar
+        quick_reply_sent: Resposta publicada.
+        quick_reply_error: Não foi possível publicar sua resposta. Tente novamente.
       practice_invitations:
         eyebrow: Convite de Cena Um a Um
         form_title: Convidar @%{username}
-        one_to_one_notice: Este convite e qualquer mensagem pessoal aceita incluem
-          apenas você e este membro para privacidade.
+        one_to_one_notice: Este convite e qualquer mensagem pessoal aceita incluem apenas você e este membro para privacidade.
+        chat_dm_notice: Ao aceitar, será aberto um canal de chat direto no site apenas para vocês dois.
         interest: Interesse compartilhado
+        topic_label: Assunto inicial
         proposed_time: Horário sugerido (opcional)
         proposed_time_value: 'Horário sugerido: %{time}'
         note: Nota (opcional, máximo de 500 caracteres)
-        preset_message: Convide @%{username} para uma cena de spanking um a um ou
-          discussão sobre %{interest}.
+        note_placeholder: Compartilhe sua disponibilidade, ritmo preferido ou o que deseja conversar…
+        preset_message: Convide @%{username} para uma cena de spanking um a um ou discussão sobre %{interest}.
         safety_section_title: Protocolo de Segurança e Limites da Prática
-        safety_section_desc: 'Selecione os princípios de segurança que você se compromete
-          a manter para esta sessão (serão incluídos na mensagem pessoal após a aceitação):'
+        safety_section_desc: 'Selecione os princípios de segurança que você se compromete a manter para esta sessão (serão incluídos na mensagem pessoal após a aceitação):'
         safety_badges_title: 'Compromissos de Segurança do Remetente:'
         safety_items:
-          ssc_consensus: Seguir os princípios SSC (Seguro, São e Consensual) / RACK,
-            respeitando rigorosamente os limites rígidos e flexíveis
-          pure_practice: Comprometer-se com dinâmicas de SP consensuais, proibindo
-            estritamente violações de limites
-          safeword_mechanism: 'Estabelecer e honrar estritamente as palavras de segurança
-            (ex: Vermelho/Amarelo/Verde), parando imediatamente quando chamadas'
-          body_safety: Evitar áreas físicas de alto risco (cabeça, pescoço, coluna,
-            rins) e respeitar as preferências do alvo
-          aftercare: Fornecer aftercare apropriado, verificação física e feedback
-            emocional pós-cena
-          public_first_meet: Comprometer-se com um encontro baunilha (vanilla) público
-            antes de quaisquer cenas privadas
+          ssc_consensus: Seguir os princípios SSC (Seguro, São e Consensual) / RACK, respeitando rigorosamente os limites rígidos e flexíveis
+          pure_practice: Comprometer-se com dinâmicas de SP consensuais, proibindo estritamente violações de limites
+          safeword_mechanism: 'Estabelecer e honrar estritamente as palavras de segurança (ex: Vermelho/Amarelo/Verde), parando imediatamente quando chamadas'
+          body_safety: Evitar áreas físicas de alto risco (cabeça, pescoço, coluna, rins) e respeitar as preferências do alvo
+          aftercare: Fornecer aftercare apropriado, verificação física e feedback emocional pós-cena
+          public_first_meet: Comprometer-se com um encontro baunilha (vanilla) público antes de quaisquer cenas privadas
         safety_items_short:
           ssc_consensus: Protocolo SSC
           pure_practice: Prática Pura
@@ -463,6 +397,8 @@ pt:
         send: Enviar convite
         cancel: Cancelar
         sent: Convite de prática enviado.
+        send_confirm: Enviar um convite individual para @%{username}? A pessoa receberá uma notificação no site.
+        confirm_send: Confirmar envio
         invite: Convidar para praticar
         incoming: Convites de prática para você
         outgoing: Convites que você enviou
@@ -470,24 +406,38 @@ pt:
         decline: Recusar
         ignore: Ignorar
         open_pm: Abrir conversa privada
-        accept_setting: Permitir que membros com um interesse compartilhado me enviem
-          convites de prática um a um
+        open_chat: Abrir chat
+        complete_action: Concluir sessão
+        complete_action_title: Confirmar que esta sessão foi concluída
+        complete_confirm: Marcar este convite como concluído? Isso registrará sua confirmação.
+        completed_by_me: Sessão concluída
+        mutually_completed: Confirmado por ambos
+        propose_partner_tag: Sugerir tag
+        partner_tag_proposed: Tag sugerida
+        withdraw: Retirar
+        manage_sent: Gerenciar convites enviados
+        done: Concluído
+        accept_setting: Permitir que membros com um interesse compartilhado me enviem convites de prática um a um
         notification_title: Novo convite de prática um a um
         notification_message: enviou um convite de prática
+        accepted_notification_message: aceitou seu convite
+        completed_notification_message: marcou a sessão como concluída — confirme a sua também!
+        reminder_notification_title: Convite pendente
+        reminder_notification_message: Você ainda tem um convite pendente. Pode aceitar, recusar ou ignorar quando quiser.
         status:
           pending: Pendente
           accepted: Aceito
           declined: Recusado
           ignored: Ignorado
           cancelled: Cancelado
+        errors:
+          unavailable: Este membro não pode receber um convite no momento.
       legacy_practice_bookmarks:
         eyebrow: Migração
         title: Reveja os seus interesses de prática anteriores
-        description: Os interesses dos últimos 90 dias são marcadores privados. Nada
-          é enviado a menos que você escolha posteriormente criar um novo convite.
+        description: Os interesses dos últimos 90 dias são marcadores privados. Nada é enviado a menos que você escolha posteriormente criar um novo convite.
         mutual_history: Combinação mútua anterior · apenas histórico
-        no_auto_invite: Reconfirmar mantém este marcador; isso não notifica este membro
-          ou envia um convite.
+        no_auto_invite: Reconfirmar mantém este marcador; isso não notifica este membro ou envia um convite.
         reconfirm: Manter como interesse
         dismiss: Dispensar
         status:
@@ -496,12 +446,9 @@ pt:
       user_tags:
         eyebrow: Tags de impressão
         title: Minhas tags de impressão
-        description: Os membros podem propor tags de impressão sobre você. Uma tag
-          só se torna visível para os outros depois de aprová-la, e você pode endossar
-          as tags que outros membros publicaram.
+        description: Os membros podem propor tags de impressão sobre você. Uma tag só se torna visível para os outros depois de aprová-la, e você pode endossar as tags que outros membros publicaram.
         loading: Carregando tags de impressão…
-        load_error: As tags de impressão não puderam ser carregadas. Por favor, tente
-          novamente.
+        load_error: As tags de impressão não puderam ser carregadas. Por favor, tente novamente.
         accepting_toggle: Permitir que membros proponham tags de impressão sobre mim
         pending_title: Tags aguardando sua confirmação
         pending_empty: Nenhuma tag está aguardando sua confirmação.
@@ -517,22 +464,20 @@ pt:
           removed: Removido
         propose: Adicionar tag
         propose_title: Adicionar uma tag de impressão para @%{username}
-        propose_description: A tag torna-se visível para outros membros depois que
-          @%{username} a aprovar.
+        propose_description: A tag torna-se visível para outros membros depois que @%{username} a aprovar.
         propose_placeholder: 'ex: amigável, fácil de conversar, confiável'
         preset_title: 'Tags recomendadas populares (clique para preencher):'
         preset_groups:
           practice: Estilo de Prática
           personality: Personalidade
           community: Pontos Fortes na Comunidade
-          practice_tags: Gentle,Trustworthy,Communicative,Attentive Aftercare,Stable
-            Emotion
+          practice_tags: Gentle,Trustworthy,Communicative,Attentive Aftercare,Stable Emotion
           personality_tags: Caring,Elegant,Reliable,Humorous,Good Listener
-          community_tags: Great Writer,Chess Master,Insightful,Solid Theory,High Safety
-            Awareness
-        character_count: '%{count} / %{max}'
+          community_tags: Great Writer,Chess Master,Insightful,Solid Theory,High Safety Awareness
+        character_count: "%{count} / %{max}"
         cancel: Cancelar
-        endorse_count: '%{count} endossado'
+        endorse_count: "%{count} endossado"
+        manage_mine: Gerenciar minhas tags
         notification_title: Você recebeu uma tag de impressão
         notification_message: propôs uma tag de impressão
         errors:
@@ -540,21 +485,67 @@ pt:
       notification:
         title: Local Friends
         member_joined: entrou na descoberta local
-        monthly_digest: '%{count} novos membros entraram perto de você no mês passado'
+        monthly_digest: "%{count} novos membros entraram perto de você no mês passado"
         nearby_weekly: novos membros entraram em cidades vizinhas nesta semana
-        profile_location_invite: Você sabia que %{count} membros estão em %{city}?
-          Participe da descoberta local!
-        licensed_import_halted: importações de inglês licenciado requerem atenção
-          do administrador
+        profile_location_invite: Você sabia que %{count} membros estão em %{city}? Participe da descoberta local!
+        licensed_import_halted: importações de inglês licenciado requerem atenção do administrador
       admin:
+        growth:
+          title: Análises de crescimento
+          nav_description: Acompanhe os funis de descoberta local, convites, publicações e recomendações
+          description: Dados agregados de descoberta local, convites individuais, publicações pessoais, funil de recomendações e tendências diárias. Grupos pequenos são ocultados automaticamente para proteger a privacidade.
+          window_label: Período
+          days_option: Últimos %{days} dias
+          privacy_notice: Alguns subgrupos de convites ficaram abaixo do limite de privacidade (%{threshold}) e estão ocultos.
+          chat_dm_degraded_notice: Entrega de chat direto degradada (%{count} fallback(s) por MP neste período ou o chat direto está indisponível).
+          limited_value: Oculto (< limite)
+          daily_title: Tendência diária
+          empty_daily: Ainda não há registros diários para este período.
+          sections:
+            local: Funil de descoberta local
+            invitations: Convites 1-para-1 (Nativos)
+            dynamics: Publicações pessoais
+            recommendations: Recomendações e conteúdo
+          metrics:
+            discoverable_users: Membros visíveis
+            unique_visitors: Visitantes únicos
+            setup_completion_rate: Taxa de configuração concluída
+            profile_conversion_rate: Conversão para perfil
+            message_conversion_rate: Conversão para mensagem / chat
+            first_connection_dismissal_rate: Taxa de fechamento do cartão
+            invitations_sent: Convites enviados
+            unique_senders: Remetentes únicos
+            accepted_count: Convites aceitos
+            response_rate_7d: Taxa de resposta (7 dias)
+            reciprocal_rate_7d: Taxa de chat mútuo (7 dias)
+            completion_rate: Taxa de conclusão
+            pm_fallback_rate: Taxa de fallback por MP
+            pm_fallback_events: Eventos de fallback por MP
+            dynamics_created: Publicações criadas
+            unique_dynamic_authors: Autores únicos (membros)
+            dynamic_reply_rate_7d: Taxa de resposta (7 dias)
+            homepage_dynamic_open_rate: Taxa de abertura na início
+            publisher_return_rate_7d: Retorno de autores (7 dias)
+            onboarding_completion_rate: Taxa de início de interesses
+            recommendation_expanded_users: Usuários que expandiram painel
+            recommendation_open_rate: Taxa de abertura de recomendações
+            human_topics_created: Tópicos criados por membros
+            topic_reply_rate_7d: Taxa de resposta humana (7 dias)
+          columns:
+            date: Data
+            panel_expanded: Painel aberto
+            rec_exposed: Rec. exibidas
+            rec_openers: Rec. abertas
+            callout_viewers: Viram aviso
+            callout_openers: Abriram aviso
+            location_savers: Cidades salvas
+            public_topics: Tópicos públicos
+            topics_replied: Tópicos respondidos
         ai_providers:
           title: Provedores de IA
           nav_description: Configurar o gateway do modelo de tradução
-          description: Adicione o gateway de modelo usado para classificação, tradução
-            e revisão. Teste a configuração exata antes de ativá-la. A alteração de
-            uma configuração pausa as importações licenciadas.
-          import_running: As importações licenciadas estão ativadas no momento. Qualquer
-            alteração de provedor irá pausá-las.
+          description: Adicione o gateway de modelo usado para classificação, tradução e revisão. Teste a configuração exata antes de ativá-la. A alteração de uma configuração pausa as importações licenciadas.
+          import_running: As importações licenciadas estão ativadas no momento. Qualquer alteração de provedor irá pausá-las.
           key_configured: Configurada
           key_missing: Chave ausente
           active: Ativo
@@ -564,8 +555,7 @@ pt:
           test: Testar
           activate: Ativar
           delete: Excluir
-          delete_confirm: Excluir provedor %{name}? As importações licenciadas serão
-            pausadas.
+          delete_confirm: Excluir provedor %{name}? As importações licenciadas serão pausadas.
           add_title: Adicionar provedor
           edit_title: Editar provedor
           name: Nome de exibição
@@ -580,14 +570,12 @@ pt:
           base_url_placeholder: https://gateway.example/v1
           model: Modelo
           api_key: Chave da API
-          key_unchanged: Deixe em branco para manter a chave atual. A chave salva
-            nunca é retornada ao navegador.
+          key_unchanged: Deixe em branco para manter a chave atual. A chave salva nunca é retornada ao navegador.
           save: Salvar
           cancel: Cancelar
           saved: Provedor salvo. Teste-o antes de ativar.
           test_passed: Teste de conexão e saída estruturada aprovado.
-          activated: Provedor ativado. As importações licenciadas permanecem pausadas
-            até que você as ative explicitamente.
+          activated: Provedor ativado. As importações licenciadas permanecem pausadas até que você as ative explicitamente.
           empty: Nenhum provedor de IA está configurado ainda. Adicione um abaixo.
       roles:
         active:
