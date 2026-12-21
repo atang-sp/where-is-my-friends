@@ -316,6 +316,31 @@ RSpec.describe WhereIsMyFriends::PracticeInvitationsController do
     expect(response.parsed_body).to include("available" => false, "interests" => [])
   end
 
+  it "reports coarse recipient_low_activity without exposing timestamps" do
+    recipient.update_columns(last_seen_at: 45.days.ago)
+    get "/where-is-my-friends/practice-invitations/availability.json",
+        params: {
+          username: recipient.username,
+        }
+    expect(response.parsed_body["recipient_low_activity"]).to eq(true)
+    expect(response.parsed_body).not_to have_key("last_seen_at")
+
+    recipient.user_option.update!(hide_presence: true)
+    get "/where-is-my-friends/practice-invitations/availability.json",
+        params: {
+          username: recipient.username,
+        }
+    expect(response.parsed_body["recipient_low_activity"]).to eq(false)
+
+    recipient.user_option.update!(hide_presence: false)
+    recipient.update_columns(last_seen_at: 2.days.ago)
+    get "/where-is-my-friends/practice-invitations/availability.json",
+        params: {
+          username: recipient.username,
+        }
+    expect(response.parsed_body["recipient_low_activity"]).to eq(false)
+  end
+
   it "marks only the exact invitation notification as read" do
     invitation = create_invitation
     exact =

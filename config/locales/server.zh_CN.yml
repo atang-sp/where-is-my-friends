@@ -1,58 +1,58 @@
 zh_CN:
   where_is_my_friends:
-    invalid_location: "请提供有效的城市和位置信息"
-    invalid_event: "无法记录此活动"
-    invalid_interests: "请选择 3 至 20 个当前可见的兴趣，并确保每个分类未超出上限"
-    invalid_purpose: "请选择你当前使用论坛的主要目的"
-    invalid_recommendation: "这条推荐已不可用"
+    invalid_location: 请提供有效的城市和位置信息
+    invalid_event: 无法记录此活动
+    invalid_interests: 请选择 3 至 20 个当前可见的兴趣，并确保每个分类未超出上限
+    invalid_purpose: 请选择你当前使用论坛的主要目的
+    invalid_recommendation: 这条推荐已不可用
     flying_chess:
-      invalid_claim: "本局完成凭证无效或已过期"
-      already_claimed: "本局席位已被认领，或你的账号已经认领过本局"
-      claim_failed: "暂时无法保存本局完成记录"
-      profile_update_failed: "暂时无法更新飞行棋资料可见性"
+      invalid_claim: 本局完成凭证无效或已过期
+      already_claimed: 本局席位已被认领，或你的账号已经认领过本局
+      claim_failed: 暂时无法保存本局完成记录
+      profile_update_failed: 暂时无法更新飞行棋资料可见性
     dynamics:
-      unavailable: "个人动态当前不可用"
-      invalid_length: "动态需包含 8 至 500 个可见字符"
-      media_not_allowed: "个人动态暂不支持图片、音视频或附件"
-      invalid_reaction: "当前无法发送这个轻回应"
-      reaction_rate_limit: "你今天发送的轻回应过多，请稍后再试"
-      reaction_notification_title: "你的动态收到了一条轻回应"
+      unavailable: 个人动态当前不可用
+      invalid_length: 动态需包含 8 至 500 个可见字符
+      media_not_allowed: 个人动态暂不支持图片、音视频或附件
+      invalid_reaction: 当前无法发送这个轻回应
+      reaction_rate_limit: 你今天发送的轻回应过多，请稍后再试
+      reaction_notification_title: 你的动态收到了一条轻回应
       reaction_notifications:
-        relate: "对你的动态表示了同感"
-        curious: "想进一步了解你的动态"
-        open_to_chat: "表示愿意聊聊你的动态"
-        support: "支持了你的动态"
+        relate: 对你的动态表示了同感
+        curious: 想进一步了解你的动态
+        open_to_chat: 表示愿意聊聊你的动态
+        support: 支持了你的动态
     licensed_import:
       title_prefix: "[英文精选·译文]"
-      deleted_source_user: "已删除用户"
+      deleted_source_user: 已删除用户
       tags:
-        curated: "英文精选"
-        safety: "安全与边界"
-        sp_education: "sp知识"
+        curated: 英文精选
+        safety: 安全与边界
+        sp_education: sp知识
       redaction_placeholders:
         contact: "[已删除联系方式]"
         address: "[已删除精确地址]"
       redactions:
-        contact_information: "删除联系方式"
-        exact_address: "删除精确地址"
-        image: "删除图片"
-        long_quote: "删除无独立许可的长引用"
+        contact_information: 删除联系方式
+        exact_address: 删除精确地址
+        image: 删除图片
+        long_quote: 删除无独立许可的长引用
       modifications:
-        excerpted: "节选指定章节"
-        translated: "翻译为简体中文"
+        excerpted: 节选指定章节
+        translated: 翻译为简体中文
         separator: "；"
       post:
-        disclosure: "本主题由英文精选翻译机器人自动生成，并经过许可、安全与忠实度校验。下文是中文译文；“社区讨论”不是原作者内容。"
-        article_heading: "精选译文"
-        question_heading: "问题"
-        answer_heading: "优质回答"
-        discussion_heading: "社区讨论"
-        attribution_heading: "来源、署名与许可"
+        disclosure: 本主题由英文精选翻译机器人自动生成，并经过许可、安全与忠实度校验。下文是中文译文；“社区讨论”不是原作者内容。
+        article_heading: 精选译文
+        question_heading: 问题
+        answer_heading: 优质回答
+        discussion_heading: 社区讨论
+        attribution_heading: 来源、署名与许可
         question_attribution: "- 问题：%{author} · [原文](%{url}) · %{license}"
         answer_attribution: "- 回答：%{author} · [原文](%{url}) · %{license}"
         article_attribution: "- 来源：%{author} · [固定版本](%{revision_url}) · %{license}"
         modification_notice: "- 修改说明：%{modification}。未改变的部分按相同许可转载。"
-        gfdl_title_page_heading: "版本标题页"
+        gfdl_title_page_heading: 版本标题页
         gfdl_original_title: "- 原始标题：%{title}"
         gfdl_authors: "- 原始作者：%{authors}（完整贡献者以页面历史为准）"
         gfdl_source_links: "- 版本与历史：[原始页面](%{source_url}) · [固定归档版本](%{archive_url}) · [原站永久版本](%{revision_url}) · [完整贡献历史](%{history_url})"
@@ -63,79 +63,82 @@ zh_CN:
         gfdl_modification_notice: "- 修改说明：%{modification}；省略未选章节、图片、模板导航和外部链接。译文与原文标题不同。"
         gfdl_license_selection: "- 许可：原站声明 GFDL 但未指定版本；依 GFDL 第 10 节选择 %{license}，本修改版本继续采用相同许可。"
         gfdl_no_invariants: "- 原始页面未声明恒定章节、封面文字或封底文字；本版本无恒定章节、封面文字或封底文字。"
-        gfdl_history_heading: "修改历史 (History)"
+        gfdl_history_heading: 修改历史 (History)
         gfdl_original_history: "- 原始版本《%{title}》：[原站修订](%{revision_url})、[完整历史](%{history_url})；本次采用的[固定归档](%{archive_url})时间为 %{archived_at}。"
         gfdl_modified_history: "- 中文修改版本：%{date} 由 Where Is My Friends 英文精选翻译机器人翻译、节选并编排后发布。"
-        gfdl_full_license_notice: "以下为本主题所采用的 GNU Free Documentation License 1.3 英文全文，保持原样，未作修改。"
+        gfdl_full_license_notice: 以下为本主题所采用的 GNU Free Documentation License 1.3 英文全文，保持原样，未作修改。
       reasons:
-        missing_api_key: "缺少所选模型的 API 密钥"
-        monthly_token_budget_exhausted: "月度 token 预算已耗尽"
-        dry_run_ready_for_review: "三篇干跑预览已等待人工复核"
-        pilot_without_human_reply: "五篇成熟试点译文均无七天内真人回复"
-        thirty_day_insufficient_mature_sample: "30 天复核时不足五篇成熟试点译文"
-        thirty_day_reply_rate_below_half: "30 天七日真人回复率低于 50%"
-        human_original_topics_declined: "真人原创主题数量下降"
-        copyright_complaint: "已确认版权投诉"
-        serious_safety_miss: "已确认严重安全漏检"
-        attribution_error: "已确认错误署名"
-        source_sync_failure: "来源同步失败"
-        source_error: "英文来源 API 失败"
-        ai_error: "AI 供应商 API 失败"
-        publication_category_missing: "未配置成员可读的英文精选发布分区"
-        unexpected_failure: "未预期任务失败"
+        missing_api_key: 缺少所选模型的 API 密钥
+        monthly_token_budget_exhausted: 月度 token 预算已耗尽
+        dry_run_ready_for_review: 三篇干跑预览已等待人工复核
+        pilot_without_human_reply: 五篇成熟试点译文均无七天内真人回复
+        thirty_day_insufficient_mature_sample: 30 天复核时不足五篇成熟试点译文
+        thirty_day_reply_rate_below_half: 30 天七日真人回复率低于 50%
+        human_original_topics_declined: 真人原创主题数量下降
+        copyright_complaint: 已确认版权投诉
+        serious_safety_miss: 已确认严重安全漏检
+        attribution_error: 已确认错误署名
+        source_sync_failure: 来源同步失败
+        source_error: 英文来源 API 失败
+        ai_error: AI 供应商 API 失败
+        publication_category_missing: 未配置成员可读的英文精选发布分区
+        unexpected_failure: 未预期任务失败
     interest_catalogue:
       groups:
         sp_psychology:
-          name: "SP心理类型"
-          description: "你在SP中追求的核心体验是什么？选最像你的 1–2 个。"
+          name: SP心理类型
+          description: 你在SP中追求的核心体验是什么？选最像你的 1–2 个。
         interaction_role:
-          name: "互动角色"
-          description: "角色可以随关系和场景变化，不代表固定身份。"
+          name: 互动角色
+          description: 角色可以随关系和场景变化，不代表固定身份。
         interaction_style:
-          name: "互动类型"
-          description: "你更感兴趣的互动框架和整体氛围。"
+          name: 互动类型
+          description: 你更感兴趣的互动框架和整体氛围。
         intensity:
-          name: "强度偏好"
-          description: "用宽泛区间表达舒适范围，具体边界仍需单独沟通。"
+          name: 强度偏好
+          description: 用宽泛区间表达舒适范围，具体边界仍需单独沟通。
         emotional_experience:
-          name: "感受主题"
-          description: "描述你想讨论的心理体验，而不是替任何人作判断。"
+          name: 感受主题
+          description: 描述你想讨论的心理体验，而不是替任何人作判断。
         scene_type:
-          name: "场景类型"
-          description: "你感兴趣的角色扮演和情景设定。"
+          name: 场景类型
+          description: 你感兴趣的角色扮演和情景设定。
         position:
-          name: "姿势偏好"
-          description: "你偏好的实践姿势。"
+          name: 姿势偏好
+          description: 你偏好的实践姿势。
         tools:
-          name: "工具偏好"
-          description: "只用于兴趣发现；具体使用必须建立在成年、同意和安全沟通之上。"
+          name: 工具偏好
+          description: 只用于兴趣发现；具体使用必须建立在成年、同意和安全沟通之上。
         focus_area:
-          name: "关注部位"
-          description: "帮助查找对应经验；不表示对任何具体行为的同意。"
+          name: 关注部位
+          description: 帮助查找对应经验；不表示对任何具体行为的同意。
         additional_elements:
-          name: "附加元素"
-          description: "查找更细分的经验和创作讨论。"
+          name: 附加元素
+          description: 查找更细分的经验和创作讨论。
         aftercare:
-          name: "事后照护"
-          description: "你期望的实践后照护方式。"
+          name: 事后照护
+          description: 你期望的实践后照护方式。
         content_interest:
-          name: "内容兴趣"
-          description: "选择你更想在论坛里阅读或参与的内容。"
+          name: 内容兴趣
+          description: 选择你更想在论坛里阅读或参与的内容。
         communication_style:
-          name: "交流方式"
-          description: "表达你希望如何参与社区，不会自动发起联系或邀请。"
+          name: 交流方式
+          description: 表达你希望如何参与社区，不会自动发起联系或邀请。
         practice_frequency:
-          name: "实践意愿"
-          description: "你目前对实践的态度，不影响兴趣匹配。"
+          name: 实践意愿
+          description: 你目前对实践的态度，不影响兴趣匹配。
         community:
-          name: "社区原有标签"
-          description: "管理员补充的标签，或你之前已经选择的论坛标签。"
+          name: 社区原有标签
+          description: 管理员补充的标签，或你之前已经选择的论坛标签。
     practice_invitations:
-      preset_message: "邀请 @%{username} 围绕「%{interest}」进行一次一对一实践。"
+      preset_message: 邀请 @%{username} 围绕「%{interest}」进行一次一对一实践。
       accepted_message: "@%{username}，我接受了你围绕「%{interest}」的一对一实践邀请。我们在这里继续沟通吧。"
-      proposed_time: "建议时间：%{time}"
-      original_note: "邀请备注：\n\n> %{note}"
-      safety_agreement_header: "### 🛡️ 双方安全与实践共识"
+      proposed_time: 建议时间：%{time}
+      original_note: |-
+        邀请备注：
+
+        > %{note}
+      safety_agreement_header: "### \U0001F6E1️ 双方安全与实践共识"
       safety_items:
         ssc_consensus: "**基本原则**：遵守 SSC（安全、理智、知情同意）原则，绝不违背意愿"
         pure_practice: "**纯粹交流**：承诺纯粹 SP 交流，严禁任何非约定越界行为"
@@ -143,49 +146,57 @@ zh_CN:
         body_safety: "**身体安全**：避开危险部位（头部、颈部、脊柱、肾脏等）"
         aftercare: "**事后照护**：包含事后安抚、沟通复盘与必要照护 (Aftercare)"
         public_first_meet: "**初见建议**：初次沟通建议在白天公共场所进行"
-      safety_tips: "社区温馨提示：良好的实践建立在充分沟通与相互信任的基础上。初次接触建议先在线上详聊偏好与底线，如遇任何骚扰或强迫行为请及时联系论坛管理团队。"
-      pm_title: "一起实践：%{interest}"
+      safety_tips: 社区温馨提示：良好的实践建立在充分沟通与相互信任的基础上。初次接触建议先在线上详聊偏好与底线，如遇任何骚扰或强迫行为请及时联系论坛管理团队。
+      pm_title: 一起实践：%{interest}
       starters:
-        online_chat: "线上聊聊 / 交个朋友"
-        local_meetup: "同城喝茶 / 线下初见"
-        practice_exchange: "探讨实践偏好与边界"
-        flying_chess: "约一局在线飞行棋"
-      notification_title: "新的一对一实践邀请"
-      notification_message: "where_is_my_friends.practice_invitations.notification_message"
-      accepted_notification_title: "你的实践邀请已被接受"
-      accepted_notification_message: "where_is_my_friends.practice_invitations.accepted_notification_message"
-      completed_notification_title: "对方已标记结束约定"
-      completed_notification_message: "where_is_my_friends.practice_invitations.completed_notification_message"
-      reminder_notification_title: "实践邀请待处理"
-      reminder_notification_message: "where_is_my_friends.practice_invitations.reminder_notification_message"
-      reminder_notification_topic_title: "你有 %{count} 条实践邀请还没处理；不回复也没关系。"
+        online_chat: 线上聊聊 / 交个朋友
+        local_meetup: 同城喝茶 / 线下初见
+        practice_exchange: 探讨实践偏好与边界
+        flying_chess: 约一局在线飞行棋
+      notification_title: 新的一对一实践邀请
+      notification_message: where_is_my_friends.practice_invitations.notification_message
+      accepted_notification_title: 你的实践邀请已被接受
+      accepted_notification_message: where_is_my_friends.practice_invitations.accepted_notification_message
+      completed_notification_title: 对方已标记结束约定
+      completed_notification_message: where_is_my_friends.practice_invitations.completed_notification_message
+      reminder_notification_title: 实践邀请待处理
+      reminder_notification_message: where_is_my_friends.practice_invitations.reminder_notification_message
+      reminder_notification_topic_title: 你有 %{count} 条实践邀请还没处理；不回复也没关系。
       errors:
-        trust_level: "你的信任等级暂时不能发送实践邀请"
-        unavailable: "该成员或共同兴趣目前不可用于邀请"
-        daily_limit: "你今天发送的实践邀请已达上限"
-        duplicate: "这两位成员之间已有一个待处理邀请"
-        invalid: "实践邀请无效"
-        invalid_state: "这个邀请已经处理过了"
-        private_messages_unavailable: "当前无法为这两位成员创建私信会话"
+        trust_level: 你的信任等级暂时不能发送实践邀请
+        unavailable: 该成员或共同兴趣目前不可用于邀请
+        daily_limit: 你今天发送的实践邀请已达上限
+        duplicate: 这两位成员之间已有一个待处理邀请
+        invalid: 实践邀请无效
+        invalid_state: 这个邀请已经处理过了
+        private_messages_unavailable: 当前无法为这两位成员创建私信会话
+      reminder_email_subject: "[%{site_name}] 你有待处理的实践邀请"
+      reminder_email_body: |-
+        你在 %{site_name} 有 %{count} 条实践邀请尚未处理。为保护隐私，本邮件不包含发送者、兴趣、备注或位置等任何细节。
+
+        前往处理或忽略：%{inbox_url}
+        管理提醒偏好：%{preferences_url}
+
+        不回复也没关系。
     user_tags:
-      notification_title: "你收到了一条印象标签"
-      notification_message: "where_is_my_friends.user_tags.notification_message"
+      notification_title: 你收到了一条印象标签
+      notification_message: where_is_my_friends.user_tags.notification_message
       errors:
-        self_tag: "不能给自己添加印象标签"
-        unavailable: "该成员目前不可用于添加印象标签"
-        opted_out: "这位成员已关闭印象标签接收"
-        daily_limit: "你今天提议的印象标签已达上限"
-        duplicate: "你已向这位成员提议过同样的标签"
-        invalid: "印象标签无效"
-        invalid_state: "这条印象标签已经处理过了"
-        invalid_endorsement: "这个标签当前不能被赞同"
-        already_endorsed: "你已经赞同过这个标签"
+        self_tag: 不能给自己添加印象标签
+        unavailable: 该成员目前不可用于添加印象标签
+        opted_out: 这位成员已关闭印象标签接收
+        daily_limit: 你今天提议的印象标签已达上限
+        duplicate: 你已向这位成员提议过同样的标签
+        invalid: 印象标签无效
+        invalid_state: 这条印象标签已经处理过了
+        invalid_endorsement: 这个标签当前不能被赞同
+        already_endorsed: 你已经赞同过这个标签
     legacy_practice_bookmarks:
-      already_handled: "这条旧实践意向已经处理过了"
-    invite_pm_title: "发现你身边的同城社区成员"
-    invite_pm_cta: "立即加入同城朋友"
+      already_handled: 这条旧实践意向已经处理过了
+    invite_pm_title: 发现你身边的同城社区成员
+    invite_pm_cta: 立即加入同城朋友
     announcement:
-      title: "同城朋友——一键找到你身边的人"
+      title: 同城朋友——一键找到你身边的人
       body: |
         **同城朋友** 帮你发现论坛里跟你同城或附近的成员。
 
@@ -199,7 +210,7 @@ zh_CN:
         :point_right: **[立即加入同城朋友](%{link})** —— 只需 10 秒。
 
         只有城市会展示给其他成员，隐私优先。
-      category_title: "用「同城朋友」一键查看你附近的所有人"
+      category_title: 用「同城朋友」一键查看你附近的所有人
       category_body: |
         想找同城的人？不用每次都发帖啦——试试 **同城朋友**，设置一次城市就能随时看到附近所有成员。
 
@@ -209,49 +220,50 @@ zh_CN:
 
         当然，你仍然可以在这里发帖找人。但同城朋友给你一个永远在线的同城目录。
     notification:
-      member_joined_description: "也加入了 %{city} 的同城发现"
-      profile_location_invite: "你的资料显示你在 %{city}——你知道附近有 %{count} 位论坛成员吗？加入同城朋友，与他们建立连接！"
-      profile_location_invite_suppressed: "你的资料显示你在 %{city}——附近已有论坛成员加入同城朋友。加入后即可与他们建立连接！"
-      profile_location_invite_empty: "你的资料显示你在 %{city}。加入同城朋友，帮助附近的人彼此发现！"
-      monthly_digest: "上个月有 %{count} 位新成员加入了你附近的同城发现"
-      weekly_nearby_digest: "本周附近城市新加入 %{count} 位成员"
-      weekly_nearby_digest_suppressed: "本周附近城市有新成员加入"
-      licensed_import_reason: "英文精选任务已暂停：%{reason}"
+      member_joined_description: 也加入了 %{city} 的同城发现
+      profile_location_invite: 你的资料显示你在 %{city}——你知道附近有 %{count} 位论坛成员吗？加入同城朋友，与他们建立连接！
+      profile_location_invite_suppressed: 你的资料显示你在 %{city}——附近已有论坛成员加入同城朋友。加入后即可与他们建立连接！
+      profile_location_invite_empty: 你的资料显示你在 %{city}。加入同城朋友，帮助附近的人彼此发现！
+      monthly_digest: 上个月有 %{count} 位新成员加入了你附近的同城发现
+      weekly_nearby_digest: 本周附近城市新加入 %{count} 位成员
+      weekly_nearby_digest_suppressed: 本周附近城市有新成员加入
+      licensed_import_reason: 英文精选任务已暂停：%{reason}
   site_settings:
-    where_is_my_friends_enabled: "启用城市优先的本地成员发现"
-    where_is_my_friends_flying_chess_achievements_enabled: "启用飞行棋服务端完成记录认领与个人资料展示"
-    where_is_my_friends_flying_chess_claim_secret: "验证飞行棋房间服务完成凭证的共享密钥（至少 32 字节）"
-    where_is_my_friends_flying_chess_game_url: "论坛个人资料卡中的飞行棋入口"
-    where_is_my_friends_interest_onboarding_enabled: "启用首次兴趣引导和个性化推荐"
-    where_is_my_friends_first_connection_enabled: "在首页显示一个阶段感知的今日行动入口"
-    where_is_my_friends_interest_tags: "在插件内置细分兴趣目录之外补充的论坛标签，最多 20 个"
-    where_is_my_friends_dynamics_enabled: "启用仅登录会员可见的个人动态"
-    where_is_my_friends_dynamics_homepage_enabled: "在首页社区发现面板中启用动态分组"
-    where_is_my_friends_dynamics_feed_enabled: "在首页显示个人动态推荐流和全部动态入口"
-    where_is_my_friends_dynamics_member_preview_enabled: "在成员推荐卡中显示近期动态摘要"
-    where_is_my_friends_dynamics_category_id: "仅登录会员可见且默认静音的个人动态分区"
-    where_is_my_friends_practice_invitations_enabled: "启用严格一对一实践邀请"
-    where_is_my_friends_practice_invitation_min_trust_level: "允许发送实践邀请的最低信任等级"
-    where_is_my_friends_practice_invitation_daily_limit: "每位成员每天最多发送的实践邀请数"
-    where_is_my_friends_practice_invitation_reminder_hours: "实践邀请发出多少小时后仍未处理时，向收件人发送一次站内提醒；0 表示关闭"
-    where_is_my_friends_enable_virtual_location: "允许可选的 GPS 和地图距离范围"
-    where_is_my_friends_map_provider: "可选地图定位使用的地图服务"
-    where_is_my_friends_amap_api_key: "限制到论坛域名的高德浏览器密钥"
-    where_is_my_friends_baidu_api_key: "限制到论坛域名的百度浏览器密钥"
-    where_is_my_friends_max_users_display: "同城用户列表的最大显示数量"
-    where_is_my_friends_aggregate_privacy_threshold: "显示精确聚合人数所需的最少参与者"
-    where_is_my_friends_seed_cities: "补全推荐城市列表，用竖线分隔（如 上海|北京|深圳|New York|Tokyo）"
-    where_is_my_friends_default_discovery_radius_km: "默认发现半径（公里）。用户可在 50/100/200 中自选。"
-    where_is_my_friends_target_category_slug: "同城相关分区的 slug。在该分区中显示更强的引导组件。"
-    where_is_my_friends_target_category_id: "实践交友话题所在分区。优先于旧的 slug 设置。"
-    where_is_my_friends_filterable_user_fields: "允许在发现结果中筛选的自定义用户字段名称（下拉或复选框类型），用竖线分隔"
-    licensed_import_enabled: "启用有明确许可的英文精选翻译任务"
-    licensed_import_dry_run: "只生成管理员预览，不创建公开主题"
-    licensed_import_category_id: "英文精选公开主题的发布分区"
-    licensed_import_interval_hours: "两次英文精选任务之间的最短小时数"
-    licensed_import_publish_hour: "英文精选任务的北京时间发布小时"
-    licensed_import_monthly_token_budget: "英文精选每月最多使用的生成 token 总量"
-    licensed_import_max_per_day: "每天最多创建的英文精选数量（固定为 1）"
-    where_is_my_friends_avatar_frames_enabled: "启用社区等级头像框与装饰系统"
-    where_is_my_friends_avatar_frames_animated: "开启动态流光头像框特效"
-    where_is_my_friends_avatar_frames_show_pill: "在头像下方显示等级数字微型胶囊"
+    where_is_my_friends_enabled: 启用城市优先的本地成员发现
+    where_is_my_friends_flying_chess_achievements_enabled: 启用飞行棋服务端完成记录认领与个人资料展示
+    where_is_my_friends_flying_chess_claim_secret: 验证飞行棋房间服务完成凭证的共享密钥（至少 32 字节）
+    where_is_my_friends_flying_chess_game_url: 论坛个人资料卡中的飞行棋入口
+    where_is_my_friends_interest_onboarding_enabled: 启用首次兴趣引导和个性化推荐
+    where_is_my_friends_first_connection_enabled: 在首页显示一个阶段感知的今日行动入口
+    where_is_my_friends_interest_tags: 在插件内置细分兴趣目录之外补充的论坛标签，最多 20 个
+    where_is_my_friends_dynamics_enabled: 启用仅登录会员可见的个人动态
+    where_is_my_friends_dynamics_homepage_enabled: 在首页社区发现面板中启用动态分组
+    where_is_my_friends_dynamics_feed_enabled: 在首页显示个人动态推荐流和全部动态入口
+    where_is_my_friends_dynamics_member_preview_enabled: 在成员推荐卡中显示近期动态摘要
+    where_is_my_friends_dynamics_category_id: 仅登录会员可见且默认静音的个人动态分区
+    where_is_my_friends_practice_invitations_enabled: 启用严格一对一实践邀请
+    where_is_my_friends_practice_invitation_min_trust_level: 允许发送实践邀请的最低信任等级
+    where_is_my_friends_practice_invitation_daily_limit: 每位成员每天最多发送的实践邀请数
+    where_is_my_friends_practice_invitation_reminder_hours: 实践邀请发出多少小时后仍未处理时，向收件人发送一次站内提醒；0 表示关闭
+    where_is_my_friends_enable_virtual_location: 允许可选的 GPS 和地图距离范围
+    where_is_my_friends_map_provider: 可选地图定位使用的地图服务
+    where_is_my_friends_amap_api_key: 限制到论坛域名的高德浏览器密钥
+    where_is_my_friends_baidu_api_key: 限制到论坛域名的百度浏览器密钥
+    where_is_my_friends_max_users_display: 同城用户列表的最大显示数量
+    where_is_my_friends_aggregate_privacy_threshold: 显示精确聚合人数所需的最少参与者
+    where_is_my_friends_seed_cities: 补全推荐城市列表，用竖线分隔（如 上海|北京|深圳|New York|Tokyo）
+    where_is_my_friends_default_discovery_radius_km: 默认发现半径（公里）。用户可在 50/100/200 中自选。
+    where_is_my_friends_target_category_slug: 同城相关分区的 slug。在该分区中显示更强的引导组件。
+    where_is_my_friends_target_category_id: 实践交友话题所在分区。优先于旧的 slug 设置。
+    where_is_my_friends_filterable_user_fields: 允许在发现结果中筛选的自定义用户字段名称（下拉或复选框类型），用竖线分隔
+    licensed_import_enabled: 启用有明确许可的英文精选翻译任务
+    licensed_import_dry_run: 只生成管理员预览，不创建公开主题
+    licensed_import_category_id: 英文精选公开主题的发布分区
+    licensed_import_interval_hours: 两次英文精选任务之间的最短小时数
+    licensed_import_publish_hour: 英文精选任务的北京时间发布小时
+    licensed_import_monthly_token_budget: 英文精选每月最多使用的生成 token 总量
+    licensed_import_max_per_day: 每天最多创建的英文精选数量（固定为 1）
+    where_is_my_friends_avatar_frames_enabled: 启用社区等级头像框与装饰系统
+    where_is_my_friends_avatar_frames_animated: 开启动态流光头像框特效
+    where_is_my_friends_avatar_frames_show_pill: 在头像下方显示等级数字微型胶囊
+    where_is_my_friends_practice_invitation_reminder_email_enabled: 允许在 48 小时未处理提醒时，向已开启选项的收件人发送一封不含细节的站外提醒邮件

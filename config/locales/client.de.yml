@@ -432,6 +432,9 @@ de:
           cancelled: Abgebrochen
         errors:
           unavailable: Dieses Mitglied kann derzeit keine Einladung erhalten.
+        low_activity_notice: Dieses Mitglied war in letzter Zeit selten angemeldet, daher kann eine Antwort länger dauern.
+        send_confirm_low_activity: Eine persönliche Einladung an @%{username} senden? Die Person war in letzter Zeit selten angemeldet, daher kann die Antwort länger dauern.
+        email_reminder_setting: Eine datenschutzfreundliche E-Mail-Erinnerung bei offener Einladung senden (ohne Absender oder Notiz)
       legacy_practice_bookmarks:
         eyebrow: Migration
         title: Überprüfe deine früheren Praxisinteressen
@@ -587,3 +590,4 @@ de:
         switch:
           label: Switch
           title: 'Role: Switch'
+      recently_active_badge: Diese Woche aktiv

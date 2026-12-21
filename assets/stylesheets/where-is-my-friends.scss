@@ -3216,6 +3216,28 @@
   }
 }
 
+.where-is-my-friends__active-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.35rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: var(--success-low);
+  color: var(--success);
+  font-size: var(--font-down-2);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.where-is-my-friends-invitation-modal__activity-hint {
+  margin: 0.5rem 0;
+  padding: 0.55rem 0.75rem;
+  border-radius: 6px;
+  background: var(--highlight-low);
+  color: var(--primary-high);
+  font-size: var(--font-down-1);
+}
+
 .growth-report-dashboard__chat-warning {
   margin: 0.5rem 0 0;
 }

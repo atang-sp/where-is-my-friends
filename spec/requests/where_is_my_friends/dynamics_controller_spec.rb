@@ -869,6 +869,48 @@ RSpec.describe WhereIsMyFriends::DynamicsController do
     expect(author_item.fetch("own_reaction_count")).to eq(1)
   end
 
+  it "filters discover feed by optional max_age_days" do
+    members = Group.find(Group::AUTO_GROUPS[:trust_level_0])
+    category = Fabricate(:private_category, group: members)
+    SiteSetting.where_is_my_friends_dynamics_category_id = category.id
+    SiteSetting.default_categories_muted = category.id.to_s
+    SiteSetting.where_is_my_friends_dynamics_feed_enabled = true
+
+    fresh_author = Fabricate(:user, trust_level: TrustLevel[1], refresh_auto_groups: true)
+    stale_author = Fabricate(:user, trust_level: TrustLevel[1], refresh_auto_groups: true)
+    fresh =
+      create_dynamic.call(
+        category: category,
+        author: fresh_author,
+        raw: "两天前的新鲜动态应当出现在首页发现流中。",
+        created_at: 2.days.ago
+      )
+    stale =
+      create_dynamic.call(
+        category: category,
+        author: stale_author,
+        raw: "十天前的旧动态不应出现在七日首页发现流中。",
+        created_at: 10.days.ago
+      )
+
+    get "/where-is-my-friends/dynamics/feed.json",
+        params: {
+          limit: 2,
+          max_age_days: 7
+        }
+    expect(response.status).to eq(200)
+    ids = response.parsed_body.fetch("dynamics").pluck("id")
+    expect(ids).to include(fresh.id)
+    expect(ids).not_to include(stale.id)
+
+    get "/where-is-my-friends/dynamics/feed.json", params: { limit: 10 }
+    expect(response.status).to eq(200)
+    expect(response.parsed_body.fetch("dynamics").pluck("id")).to include(
+      fresh.id,
+      stale.id
+    )
+  end
+
   let(:create_dynamic) do
     lambda do |category:, author:, raw:, created_at: Time.current|
       topic =

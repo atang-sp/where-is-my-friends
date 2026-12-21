@@ -190,6 +190,14 @@ export default class CommunityMemberCard extends Component {
               data-test-mutual-intent-badge
             >{{i18n "where_is_my_friends.mutual_intent_badge"}}</span>
           {{/if}}
+          {{#if @user.recently_active}}
+            {{#unless @user.online}}
+              <span
+                class="where-is-my-friends__active-badge"
+                data-test-recently-active-badge
+              >{{i18n "where_is_my_friends.recently_active_badge"}}</span>
+            {{/unless}}
+          {{/if}}
         </h3>
         <LinkTo @route="user" @model={{@user.username}}>
           @{{@user.username}}

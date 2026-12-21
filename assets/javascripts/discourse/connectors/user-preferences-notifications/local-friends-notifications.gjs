@@ -32,6 +32,16 @@ export default class LocalFriendsNotifications extends Component {
           data-setting-name="user-where-is-my-friends-accept-practice-invitations"
           class="pref-where-is-my-friends-accept-practice-invitations"
         />
+        {{#if
+          this.siteSettings.where_is_my_friends_practice_invitation_reminder_email_enabled
+        }}
+          <PreferenceCheckbox
+            @labelKey="where_is_my_friends.practice_invitations.email_reminder_setting"
+            @checked={{@outletArgs.model.user_option.where_is_my_friends_email_practice_invitation_reminders}}
+            data-setting-name="user-where-is-my-friends-email-practice-invitation-reminders"
+            class="pref-where-is-my-friends-email-practice-invitation-reminders"
+          />
+        {{/if}}
       {{/if}}
     </div>
   </template>

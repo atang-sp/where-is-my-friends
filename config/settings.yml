@@ -130,6 +130,14 @@ plugins:
     category: "where_is_my_friends"
     translated: true
 
+  where_is_my_friends_practice_invitation_reminder_email_enabled:
+    default: false
+    client: true
+    type: bool
+    description: "允许在 48 小时未处理提醒时，向已开启选项的收件人发送一封不含细节的站外提醒邮件"
+    category: "where_is_my_friends"
+    translated: true
+
   where_is_my_friends_enable_virtual_location:
     default: true
     client: true

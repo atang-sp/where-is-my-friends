@@ -170,6 +170,14 @@ de:
         invalid: Die Praxiseinladung ist ungültig.
         invalid_state: Diese Einladung wurde bereits bearbeitet.
         private_messages_unavailable: Für diese Mitglieder kann keine private Unterhaltung erstellt werden.
+      reminder_email_subject: "[%{site_name}] Du hast eine offene Einladung"
+      reminder_email_body: |-
+        Du hast %{count} offene Einladung(en) auf %{site_name}. Zum Schutz deiner Privatsphäre enthält diese E-Mail keine Angaben zu Absender, Interessen, Notiz oder Standort.
+
+        Hier ansehen oder ignorieren: %{inbox_url}
+        Benachrichtigungen verwalten: %{preferences_url}
+
+        Eine Antwort ist nicht erforderlich.
     user_tags:
       notification_title: Sie haben ein Eindrucks-Tag erhalten
       notification_message: where_is_my_friends.user_tags.notification_message
@@ -258,3 +266,4 @@ de:
     where_is_my_friends_avatar_frames_enabled: Community-Level-Avatar-Rahmen und Dekorationssystem aktivieren
     where_is_my_friends_avatar_frames_animated: Animierte Leuchteffekte auf Avatar-Rahmen aktivieren
     where_is_my_friends_avatar_frames_show_pill: Mini-Pillen-Abzeichen unter dem Avatar anzeigen
+    where_is_my_friends_practice_invitation_reminder_email_enabled: Eine datenschutzfreundliche E-Mail-Erinnerung ohne Details für offene Einladungen erlauben

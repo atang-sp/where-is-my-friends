@@ -621,8 +621,27 @@ RSpec.describe WhereIsMyFriends::LocationsController do
       expect(members.fetch(hidden_online.username)).to include(
         "online" => false,
         "activity_status" => "recent",
+        "recently_active" => false,
         "last_seen_at" => nil,
       )
+    end
+
+    it "marks members seen within 7 days as recently_active unless presence is hidden" do
+      UserLocation.upsert_city_location(user.id, city: "上海")
+      seen_2d = Fabricate(:user, last_seen_at: 2.days.ago)
+      seen_20d = Fabricate(:user, last_seen_at: 20.days.ago)
+      hidden_2d = Fabricate(:user, last_seen_at: 2.days.ago)
+      hidden_2d.user_option.update!(hide_presence: true)
+      UserLocation.upsert_city_location(seen_2d.id, city: "上海")
+      UserLocation.upsert_city_location(seen_20d.id, city: "上海")
+      UserLocation.upsert_city_location(hidden_2d.id, city: "上海")
+
+      get "/where-is-my-friends/locations/nearby.json"
+
+      members = response.parsed_body.fetch("users").index_by { |entry| entry.fetch("username") }
+      expect(members.fetch(seen_2d.username)["recently_active"]).to eq(true)
+      expect(members.fetch(seen_20d.username)["recently_active"]).to eq(false)
+      expect(members.fetch(hidden_2d.username)["recently_active"]).to eq(false)
     end
 
     it "includes a truncated plain-text bio excerpt for nearby members" do

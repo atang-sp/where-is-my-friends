@@ -337,7 +337,7 @@ acceptance("Where Is My Friends | city discovery", function (needs) {
   });
 
   test("returning users can dismiss the topic-list callout with local persistence", async function (assert) {
-    api.initial = readyState();
+    api.initial = readyState({}, { new_nearby_count: 2 });
 
     await visit("/");
 
@@ -353,6 +353,14 @@ acceptance("Where Is My Friends | city discovery", function (needs) {
       null,
       "dismissal is persisted"
     );
+  });
+
+  test("returning users with no new nearby members do not see the homepage callout", async function (assert) {
+    api.initial = readyState({}, { new_nearby_count: 0 });
+
+    await visit("/");
+
+    assert.dom("[data-test-local-friends-callout]").doesNotExist();
   });
 
   test("returning users respect a persisted dismissal cooldown", async function (assert) {
@@ -434,7 +442,7 @@ acceptance("Where Is My Friends | city discovery", function (needs) {
   });
 
   test("route reuse does not record a dismissed callout on a new surface", async function (assert) {
-    api.initial = readyState();
+    api.initial = readyState({}, { new_nearby_count: 2 });
 
     await visit("/");
     await click("[data-test-dismiss-local-friends]");

@@ -432,6 +432,9 @@ ja:
           cancelled: キャンセル済み
         errors:
           unavailable: このメンバーは現在招待を受け取れません。
+        low_activity_notice: このメンバーは最近ログインしていないため、返信に時間がかかる場合があります。最近アクティブなメンバーも試してみてください。
+        send_confirm_low_activity: "@%{username} に1対1の実践招待を送信しますか？相手は最近ログインしていないため、返信に時間がかかる場合があります。"
+        email_reminder_setting: 未処理の実践招待がある場合に、詳細を含まないリマインダーメールを1通受け取る（送信者やメモは非表示）
       legacy_practice_bookmarks:
         eyebrow: 移行と引き継ぎ
         title: 過去のプレイ意向の確認
@@ -587,3 +590,4 @@ ja:
         switch:
           label: Switch
           title: 'Role: Switch'
+      recently_active_badge: 今週アクティブ

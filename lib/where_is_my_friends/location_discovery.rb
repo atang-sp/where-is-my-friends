@@ -82,14 +82,16 @@ module WhereIsMyFriends
       end
 
       limit = UserLocation.discovery_limit(SiteSetting.where_is_my_friends_max_users_display)
+      conn = ActiveRecord::Base.connection
+      order_sql =
+        "CASE " \
+          "WHEN users.last_seen_at >= #{conn.quote(7.days.ago)} THEN 0 " \
+          "WHEN users.last_seen_at >= #{conn.quote(30.days.ago)} THEN 1 " \
+          "WHEN users.last_seen_at >= #{conn.quote(90.days.ago)} THEN 2 " \
+          "ELSE 3 END, users.last_seen_at DESC NULLS LAST, users.id ASC"
       selection =
         @member_selection.select(
-          scope:
-            locations.order(
-              Arel.sql(
-                "CASE WHEN users.last_seen_at >= #{ActiveRecord::Base.connection.quote(90.days.ago)} THEN 0 ELSE 1 END, users.last_seen_at DESC NULLS LAST, users.id ASC",
-              ),
-            ),
+          scope: locations.order(Arel.sql(order_sql)),
           limit: limit,
           scan_limit: limit * ViewerAwareMemberSelection::DEFAULT_SCAN_MULTIPLIER,
           &:user

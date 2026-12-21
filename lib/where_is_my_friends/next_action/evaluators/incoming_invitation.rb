@@ -23,6 +23,16 @@ module WhereIsMyFriends
               status: "pending"
             )
         end
+
+        def pending_since?(timestamp)
+          return false unless invitation_actions_enabled?
+          return pending? if timestamp.blank?
+
+          WhereIsMyFriendsPracticeInvitation
+            .where(recipient_id: user.id, status: "pending")
+            .where("created_at > ?", timestamp)
+            .exists?
+        end
       end
     end
   end

@@ -170,6 +170,14 @@ es:
         invalid: La invitación de práctica es inválida.
         invalid_state: Esta invitación ya ha sido gestionada.
         private_messages_unavailable: No se puede crear una conversación privada para estos miembros.
+      reminder_email_subject: "[%{site_name}] Tienes una invitación pendiente"
+      reminder_email_body: |-
+        Tienes %{count} invitación(es) pendiente(s) en %{site_name}. Para proteger tu privacidad, este correo no incluye remitente, intereses, notas ni ubicación.
+
+        Revisar o ignorar aquí: %{inbox_url}
+        Gestionar preferencias: %{preferences_url}
+
+        No es necesario responder.
     user_tags:
       notification_title: Recibiste una etiqueta de impresión
       notification_message: where_is_my_friends.user_tags.notification_message
@@ -258,3 +266,4 @@ es:
     where_is_my_friends_avatar_frames_enabled: Habilitar sistema de marcos de avatar y decoraciones por nivel de comunidad
     where_is_my_friends_avatar_frames_animated: Habilitar efectos de brillo animado en los marcos de avatar
     where_is_my_friends_avatar_frames_show_pill: Mostrar mini píldora de nivel debajo del avatar
+    where_is_my_friends_practice_invitation_reminder_email_enabled: Permitir un correo de recordatorio privado (sin detalles) para invitaciones pendientes cuando el usuario lo active

@@ -71,8 +71,12 @@ module WhereIsMyFriends
       @queries.recent
     end
 
-    def discover(before_id: nil, limit: nil)
-      @queries.discover(before_id: before_id, limit: limit)
+    def discover(before_id: nil, limit: nil, max_age_days: nil)
+      @queries.discover(
+        before_id: before_id,
+        limit: limit,
+        max_age_days: max_age_days
+      )
     end
 
     def latest_by_user_ids(user_ids)

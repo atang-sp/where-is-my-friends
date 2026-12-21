@@ -17,7 +17,7 @@ import {
 import { isWhereIsMyFriendsTargetCategory } from "discourse/plugins/where-is-my-friends/discourse/lib/target-category";
 
 const STORAGE_KEY = "local-friends-callout-state";
-const MAX_VIEWS = 2;
+const MAX_VIEWS = 1;
 const DISMISS_DAYS = 7;
 
 function readCalloutState() {
@@ -159,6 +159,14 @@ export default class LocalFriendsCallout extends Component {
 
   get newMemberCount() {
     return this.data?.new_nearby_count ?? 0;
+  }
+
+  get shouldShowReturning() {
+    return Boolean(
+      this.hasLocation &&
+      !this.dismissed &&
+      (this.newMemberCount > 0 || this.justJoined)
+    );
   }
 
   get returningWidgetText() {
@@ -393,7 +401,7 @@ export default class LocalFriendsCallout extends Component {
             </form>
           </section>
         {{else if this.hasLocation}}
-          {{#unless this.dismissed}}
+          {{#if this.shouldShowReturning}}
             <section
               class="local-friends-callout-banner local-friends-callout-banner--returning"
               data-test-local-friends-callout
@@ -421,7 +429,7 @@ export default class LocalFriendsCallout extends Component {
                 data-test-dismiss-local-friends
               />
             </section>
-          {{/unless}}
+          {{/if}}
         {{else}}
           {{#unless this.dismissed}}
             {{#if this.compact}}

@@ -164,4 +164,60 @@ RSpec.describe Jobs::WhereIsMyFriendsPracticeInvitationReminder do
 
     expect { job.execute({}) }.not_to change { recipient.notifications.count }
   end
+
+  it "sends a privacy-safe reminder email when enabled and opted in" do
+    SiteSetting.where_is_my_friends_practice_invitation_reminder_email_enabled =
+      true
+    SiteSetting.disable_emails = "no"
+    recipient.user_option.update!(
+      where_is_my_friends_email_practice_invitation_reminders: true,
+      email_level: UserOption.email_level_types[:always]
+    )
+    create_invitation(note: "Private note must not leak")
+
+    expect { job.execute({}) }.to change { ActionMailer::Base.deliveries.size }
+      .by(1)
+
+    mail = ActionMailer::Base.deliveries.last
+    body = mail.body.to_s
+    expect(mail.to).to eq([recipient.email])
+    expect(body).to include("/where-is-my-friends/interests")
+    expect(body).not_to include(sender.username)
+    expect(body).not_to include(tag.name)
+    expect(body).not_to include("Private note must not leak")
+  end
+
+  it "skips reminder email when disabled by user preference or site setting" do
+    SiteSetting.where_is_my_friends_practice_invitation_reminder_email_enabled =
+      true
+    SiteSetting.disable_emails = "no"
+    recipient.user_option.update!(
+      where_is_my_friends_email_practice_invitation_reminders: false
+    )
+    create_invitation
+
+    expect { job.execute({}) }.not_to change {
+      ActionMailer::Base.deliveries.size
+    }
+
+    recipient.user_option.update!(
+      where_is_my_friends_email_practice_invitation_reminders: true,
+      email_level: UserOption.email_level_types[:never]
+    )
+    create_invitation(sender: Fabricate(:user))
+
+    expect { job.execute({}) }.not_to change {
+      ActionMailer::Base.deliveries.size
+    }
+
+    recipient.user_option.update!(
+      email_level: UserOption.email_level_types[:always]
+    )
+    SiteSetting.disable_emails = "yes"
+    create_invitation(sender: Fabricate(:user))
+
+    expect { job.execute({}) }.not_to change {
+      ActionMailer::Base.deliveries.size
+    }
+  end
 end

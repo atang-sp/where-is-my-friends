@@ -123,7 +123,7 @@ acceptance("Where Is My Friends | first connection", function (needs) {
 
     const emptyDynamics = () =>
       helper.response({
-        dynamics: [],
+        dynamics: api.dynamics ?? [],
         has_more: false,
       });
     server.get("/where-is-my-friends/dynamics.json", emptyDynamics);
@@ -332,11 +332,57 @@ acceptance("Where Is My Friends | first connection", function (needs) {
     settings.where_is_my_friends_dynamics_enabled = true;
     settings.where_is_my_friends_dynamics_feed_enabled = true;
     settings.where_is_my_friends_dynamics_category_id = 5;
+    api.dynamics = [
+      {
+        id: 42,
+        url: "/t/dynamic-42/42",
+        cooked: "<p>Fresh update today</p>",
+        excerpt: "Fresh update today",
+        created_at: new Date().toISOString(),
+        reply_count: 0,
+        can_react: false,
+        reaction: null,
+        author: {
+          id: 2,
+          username: "neighbor",
+          name: "Neighbor",
+          profile_url: "/u/neighbor",
+          dynamics_url: "/u/neighbor/activity/dynamics",
+          avatar_template: "/letter_avatar_proxy/v4/letter/n/1.png",
+        },
+      },
+    ];
 
     await visit("/");
 
     assert.dom("[data-test-first-connection-card]").exists({ count: 1 });
     assert.dom("[data-test-community-discovery]").exists();
     assert.dom("[data-test-personal-dynamics-homepage]").exists();
+  });
+
+  test("wakes up from local cooldown when a new incoming invitation arrives", async function (assert) {
+    localStorage.setItem(FIRST_CONNECTION_COOLDOWN_KEY, String(Date.now()));
+    api.response = exclusiveAction();
+
+    await visit("/");
+
+    assert.dom("[data-test-first-connection-card]").exists({ count: 1 });
+    assert.strictEqual(
+      localStorage.getItem(FIRST_CONNECTION_COOLDOWN_KEY),
+      null
+    );
+  });
+
+  test("stays hidden during local cooldown when server returns dismissed", async function (assert) {
+    localStorage.setItem(FIRST_CONNECTION_COOLDOWN_KEY, String(Date.now()));
+    api.response = {
+      state: "dismissed",
+      algorithm_version: "first_connection_v1",
+    };
+
+    await visit("/");
+
+    assert.dom("[data-test-first-connection-card]").doesNotExist();
+    assert.strictEqual(api.requests, 1);
   });
 });

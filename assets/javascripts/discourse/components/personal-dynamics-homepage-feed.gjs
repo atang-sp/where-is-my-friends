@@ -10,6 +10,7 @@ import PersonalDynamicsComposer from "discourse/plugins/where-is-my-friends/disc
 import { createClientTelemetry } from "discourse/plugins/where-is-my-friends/discourse/lib/client-telemetry";
 
 const HOMEPAGE_DYNAMIC_LIMIT = 2;
+const HOMEPAGE_DYNAMIC_MAX_AGE_DAYS = 7;
 
 export default class PersonalDynamicsHomepageFeed extends Component {
   @service currentUser;
@@ -31,6 +32,10 @@ export default class PersonalDynamicsHomepageFeed extends Component {
 
   get ownDynamicsUrl() {
     return `/u/${this.currentUser.username}/activity/dynamics`;
+  }
+
+  get shouldShow() {
+    return Boolean(this.dynamics.length || this.composing);
   }
 
   @action
@@ -62,10 +67,13 @@ export default class PersonalDynamicsHomepageFeed extends Component {
     this.error = null;
     try {
       const result = await ajax("/where-is-my-friends/dynamics/feed.json", {
-        data: { limit: HOMEPAGE_DYNAMIC_LIMIT },
+        data: {
+          limit: HOMEPAGE_DYNAMIC_LIMIT,
+          max_age_days: HOMEPAGE_DYNAMIC_MAX_AGE_DAYS,
+        },
       });
       this.dynamics = (result.dynamics ?? []).slice(0, HOMEPAGE_DYNAMIC_LIMIT);
-      if (!this.viewRecorded) {
+      if (this.dynamics.length && !this.viewRecorded) {
         this.viewRecorded = true;
         void this.telemetry.record("recent_dynamics_viewed");
       }
@@ -77,75 +85,70 @@ export default class PersonalDynamicsHomepageFeed extends Component {
   }
 
   <template>
-    <section
-      class="personal-dynamics-homepage"
-      data-test-personal-dynamics-homepage
-    >
-      <header class="personal-dynamics-homepage__header">
-        <div>
-          <p class="personal-dynamics-homepage__eyebrow">{{i18n
-              "where_is_my_friends.dynamics.feed_eyebrow"
-            }}</p>
-          <h2>{{i18n "where_is_my_friends.dynamics.feed_title"}}</h2>
-          <p>{{i18n "where_is_my_friends.dynamics.feed_description"}}</p>
-        </div>
-        <div class="personal-dynamics-homepage__actions">
-          <a
-            class="btn btn-flat"
-            href="/where-is-my-friends/dynamics"
-            data-test-personal-dynamics-browse
-          >{{i18n "where_is_my_friends.dynamics.view_all"}}</a>
-          <DButton
-            @action={{this.toggleCompose}}
-            @label="where_is_my_friends.dynamics.publish"
-            @icon="paper-plane"
-            class="btn-primary"
-            data-test-personal-dynamics-publish-homepage
-          />
-        </div>
-      </header>
-
-      {{#if this.composing}}
-        <PersonalDynamicsComposer
-          @compact={{true}}
-          @onPublished={{this.onPublished}}
-          @onCancel={{this.toggleCompose}}
-        />
-      {{/if}}
-
-      {{#if this.loading}}
-        <p role="status" data-test-personal-dynamics-homepage-loading>{{i18n
-            "where_is_my_friends.dynamics.loading"
-          }}</p>
-      {{else if this.error}}
-        <div class="personal-dynamics-homepage__state" role="alert">
-          <span>{{this.error}}</span>
-          <DButton
-            @action={{this.retry}}
-            @label="where_is_my_friends.dynamics.retry"
-            class="btn-flat"
-            data-test-personal-dynamics-homepage-retry
-          />
-        </div>
-      {{else if this.dynamics.length}}
-        <div class="personal-dynamics-homepage__list">
-          {{#each this.dynamics as |dynamic|}}
-            <PersonalDynamicsCard
-              @dynamic={{dynamic}}
-              @onOpen={{this.trackOpen}}
-              @showAuthor={{true}}
-              @compact={{true}}
+    {{#if this.shouldShow}}
+      <section
+        class="personal-dynamics-homepage"
+        data-test-personal-dynamics-homepage
+      >
+        <header class="personal-dynamics-homepage__header">
+          <div>
+            <p class="personal-dynamics-homepage__eyebrow">{{i18n
+                "where_is_my_friends.dynamics.feed_eyebrow"
+              }}</p>
+            <h2>{{i18n "where_is_my_friends.dynamics.feed_title"}}</h2>
+            <p>{{i18n "where_is_my_friends.dynamics.feed_description"}}</p>
+          </div>
+          <div class="personal-dynamics-homepage__actions">
+            <a
+              class="btn btn-flat"
+              href="/where-is-my-friends/dynamics"
+              data-test-personal-dynamics-browse
+            >{{i18n "where_is_my_friends.dynamics.view_all"}}</a>
+            <DButton
+              @action={{this.toggleCompose}}
+              @label="where_is_my_friends.dynamics.publish"
+              @icon="paper-plane"
+              class="btn-primary"
+              data-test-personal-dynamics-publish-homepage
             />
-          {{/each}}
-        </div>
-      {{else}}
-        <div class="personal-dynamics-homepage__state">
-          <span>{{i18n "where_is_my_friends.dynamics.feed_empty"}}</span>
-          <a class="btn btn-primary" href={{this.ownDynamicsUrl}}>{{i18n
-              "where_is_my_friends.dynamics.publish"
-            }}</a>
-        </div>
-      {{/if}}
-    </section>
+          </div>
+        </header>
+
+        {{#if this.composing}}
+          <PersonalDynamicsComposer
+            @compact={{true}}
+            @onPublished={{this.onPublished}}
+            @onCancel={{this.toggleCompose}}
+          />
+        {{/if}}
+
+        {{#if this.loading}}
+          <p role="status" data-test-personal-dynamics-homepage-loading>{{i18n
+              "where_is_my_friends.dynamics.loading"
+            }}</p>
+        {{else if this.error}}
+          <div class="personal-dynamics-homepage__state" role="alert">
+            <span>{{this.error}}</span>
+            <DButton
+              @action={{this.retry}}
+              @label="where_is_my_friends.dynamics.retry"
+              class="btn-flat"
+              data-test-personal-dynamics-homepage-retry
+            />
+          </div>
+        {{else if this.dynamics.length}}
+          <div class="personal-dynamics-homepage__list">
+            {{#each this.dynamics as |dynamic|}}
+              <PersonalDynamicsCard
+                @dynamic={{dynamic}}
+                @onOpen={{this.trackOpen}}
+                @showAuthor={{true}}
+                @compact={{true}}
+              />
+            {{/each}}
+          </div>
+        {{/if}}
+      </section>
+    {{/if}}
   </template>
 }
