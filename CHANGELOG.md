@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.35.0 — 2026-12-21
+
+- Preload community levels and role badges in bulk via `TopicList.on_preload` and `TopicView.on_preload`, and cache `nil` lookups in `WhereIsMyFriends::CurrentContext` to eliminate per-user serialization N+1 queries across topic lists and topic views.
+- Support Discourse core's `allowed_user_locales` allowlist (with legacy `allow_user_locale` fallback) inside `UserLoginLocaleSync` so guest-to-user locale sync respects restricted locale lists on newer cores.
+- Connect the practice-completion → impression-tag flywheel: once both participants mark an accepted practice invitation as completed (`mutually_completed`), offer a one-click “Suggest a tag” shortcut in `<PracticeCompletionControl>` and the invitation inbox when `where_is_my_friends_user_tags_enabled` is enabled.
+- Achieve full 9-language i18n key and placeholder parity across `ja`, `ar`, `de`, `es`, `fr`, `pt`, and `ru` (539 client keys and 199 server keys each, matching `en` and `zh_CN`).
+- Sync `README.md` with v1.31–v1.35 behavior (default min trust level `0`, Chat DM, completion loop, Growth Dashboard, API endpoints) and add the 2026-12-21 forum optimization roadmap.
+
 ## 1.34.1 — 2026-12-21
 
 - Exclude personal dynamics from topic tracking state reports and realtime new/unread/latest broadcasts so the global New and Replies counts match the filtered topic lists.

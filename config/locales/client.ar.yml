@@ -4,16 +4,11 @@ ar:
       logs:
         staff_actions:
           actions:
-            create_where_is_my_friends_ai_provider_profile: إنشاء ملف مزود الذكاء
-              الاصطناعي للأصدقاء المحليين
-            update_where_is_my_friends_ai_provider_profile: تحديث ملف مزود الذكاء
-              الاصطناعي للأصدقاء المحليين
-            test_where_is_my_friends_ai_provider_profile: اختبار مزود الذكاء الاصطناعي
-              للأصدقاء المحليين
-            activate_where_is_my_friends_ai_provider_profile: تفعيل مزود الذكاء الاصطناعي
-              للأصدقاء المحليين
-            delete_where_is_my_friends_ai_provider_profile: حذف مزود الذكاء الاصطناعي
-              للأصدقاء المحليين
+            create_where_is_my_friends_ai_provider_profile: إنشاء ملف مزود الذكاء الاصطناعي للأصدقاء المحليين
+            update_where_is_my_friends_ai_provider_profile: تحديث ملف مزود الذكاء الاصطناعي للأصدقاء المحليين
+            test_where_is_my_friends_ai_provider_profile: اختبار مزود الذكاء الاصطناعي للأصدقاء المحليين
+            activate_where_is_my_friends_ai_provider_profile: تفعيل مزود الذكاء الاصطناعي للأصدقاء المحليين
+            delete_where_is_my_friends_ai_provider_profile: حذف مزود الذكاء الاصطناعي للأصدقاء المحليين
   js:
     where_is_my_friends:
       locale_switcher:
@@ -21,8 +16,7 @@ ar:
         switch_language: تغيير اللغة
       title: مكتشف الضرب المحلي
       eyebrow: اتصالات محلية خاصة
-      description: ابحث عن شركاء ضرب محليين بخصوصية وأمان — اكتشف الأعضاء Top و Bottom
-        و Switch الذين تم التحقق منهم في منطقتك.
+      description: ابحث عن شركاء ضرب محليين بخصوصية وأمان — اكتشف الأعضاء Top و Bottom و Switch الذين تم التحقق منهم في منطقتك.
       first_connection:
         eyebrow: ماذا يمكنك أن تفعل اليوم؟
         loading: جاري تحميل الإجراء المقترح لليوم
@@ -31,13 +25,11 @@ ar:
         more_people: رؤية المزيد من الأعضاء
         onboarding:
           title: ابحث عن المواضيع والأعضاء التي تناسبك
-          description: اختر ثلاثة اهتمامات أولاً، وسنقترح على الفور فرصة مجتمعية يمكنك
-            الانضمام إليها.
+          description: اختر ثلاثة اهتمامات أولاً، وسنقترح على الفور فرصة مجتمعية يمكنك الانضمام إليها.
           cta: اختر الاهتمامات
         incoming_invitation:
           title: لقد تلقيت دعوة تواصل
-          description: راجع اهتمامكم المشترك، ثم اختر ما إذا كنت ستقبله، أو ترفضه،
-            أو تتجاهله.
+          description: راجع اهتمامكم المشترك، ثم اختر ما إذا كنت ستقبله، أو ترفضه، أو تتجاهله.
           cta: عرض الدعوة
         continue_conversation:
           title: استمر في المحادثة التي بدأتها للتو
@@ -49,8 +41,7 @@ ar:
           cta: انضم إلى المناقشة
         person:
           title: تعرف على عضو قد تستمتع بالتحدث معه
-          description: أنتما تتشاركان في اتجاه الاهتمام، لذا يمكنك البدء بمساهماتهما
-            العامة.
+          description: أنتما تتشاركان في اتجاه الاهتمام، لذا يمكنك البدء بمساهماتهما العامة.
           topic_cta: ابدأ من موضوع مشترك
           profile_cta: عرض الملف الشخصي
         dynamic:
@@ -59,72 +50,62 @@ ar:
           cta: عرض التحديث
         local_discovery:
           title: اكتشف الأعضاء في مدينتك
-          description: ابدأ بمدينة — الموقع الدقيق غير مطلوب — للعثور على أشخاص في
-            المجتمع المحلي.
+          description: ابدأ بمدينة — الموقع الدقيق غير مطلوب — للعثور على أشخاص في المجتمع المحلي.
           cta: استكشف الأعضاء المحليين
         recommendations:
           title: استكشف توصيات مجتمعك
-          description: تصفح لوحة التوصيات الحالية عندما لا تكون هناك نتيجة واحدة جاهزة
-            للتمييز.
+          description: تصفح لوحة التوصيات الحالية عندما لا تكون هناك نتيجة واحدة جاهزة للتمييز.
           cta: عرض التوصيات
       flying_chess:
         eyebrow: إنجاز تم التحقق منه من الخادم
         claim_title: حفظ لعبة الشطرنج الطائر هذه
         unavailable: مطالبات إنجاز الشطرنج الطائر غير مفعلة.
-        missing_claim: لم يتم العثور على مطالبة إكمال. افتح هذه الصفحة مرة أخرى من
-          شاشة انتهاء اللعبة.
-        login_description: سجل الدخول، ثم اختر ما إذا كنت تريد حفظ هذه اللعبة المجهولة
-          في حساب المنتدى الخاص بك.
+        missing_claim: لم يتم العثور على مطالبة إكمال. افتح هذه الصفحة مرة أخرى من شاشة انتهاء اللعبة.
+        login_description: سجل الدخول، ثم اختر ما إذا كنت تريد حفظ هذه اللعبة المجهولة في حساب المنتدى الخاص بك.
         login: تسجيل الدخول والمتابعة
-        confirm_description: أصدر خادم الغرفة هذه المطالبة عند انتهاء اللعبة. قم بالتأكيد
-          لحفظ أول لعبة مكتملة لك والحصول على شارة الإقلاع الأول.
-        claim_privacy: لا يحفظ المنتدى أو ينشر لقب اللعبة الخاص بك. يمكنك إخفاء بطاقة
-          الشطرنج الطائر والشارة من ملفك الشخصي في أي وقت.
+        confirm_description: أصدر خادم الغرفة هذه المطالبة عند انتهاء اللعبة. قم بالتأكيد لحفظ أول لعبة مكتملة لك والحصول على شارة الإقلاع الأول.
+        claim_privacy: لا يحفظ المنتدى أو ينشر لقب اللعبة الخاص بك. يمكنك إخفاء بطاقة الشطرنج الطائر والشارة من ملفك الشخصي في أي وقت.
         confirm: حفظ هذا الإنجاز
         claimed: تم الحفظ. لا يمكن المطالبة بهذا المقعد إلا بواسطة حساب منتدى واحد.
         claim_error: تعذرت المطالبة بهذه اللعبة. يرجى المحاولة مرة أخرى.
         profile_update_error: تعذر تحديث رؤية إنجازك.
-        completed_games_one: '%{count} لعبة عبر الإنترنت مكتملة تم التحقق منها من
-          الخادم'
-        completed_games_other: '%{count} ألعاب عبر الإنترنت مكتملة تم التحقق منها
-          من الخادم'
+        completed_games_one: "%{count} لعبة عبر الإنترنت مكتملة تم التحقق منها من الخادم"
+        completed_games_other: "%{count} ألعاب عبر الإنترنت مكتملة تم التحقق منها من الخادم"
         profile_eyebrow: الشطرنج الطائر
         profile_title: إنجازات اللعبة عبر الإنترنت
         profile_public: هذه البطاقة مرئية لأعضاء المنتدى الآخرين.
         profile_private: هذه البطاقة والشارة مرئيتان لك فقط.
         start_game: بدء لعبة الشطرنج الطائر
+        empty_starter: العب جولة طيران الشطرنج المجهولة واحصل على شارة الإقلاع الأول في ملفك الشخصي عند الانتهاء.
+        sidebar_title: شطرنج الطيران
         hide_profile: إخفاء بطاقة الإنجاز
         show_profile: عرض بطاقة الإنجاز
       callout_title: هل ترغب في العثور على شركاء ضرب بالقرب منك؟
-      callout_setup_description: حدد مدينتك بشكل خاص — اكتشف على الفور الأعضاء Dom/Sub
-        و Top/Bottom المحليين بأمان.
-      callout_returning_description: مجتمع الضرب المحلي الخاص بك نشط — تعال للتفاوض
-        والتواصل بأمان.
+      callout_setup_description: حدد مدينتك بشكل خاص — اكتشف على الفور الأعضاء Dom/Sub و Top/Bottom المحليين بأمان.
+      callout_returning_description: مجتمع الضرب المحلي الخاص بك نشط — تعال للتفاوض والتواصل بأمان.
       callout_proof_count: لقد انضم %{count} أشخاص — هل يوجد أي منهم بالقرب منك؟
       callout_proof_generic: الأشخاص في منطقتك موجودون هنا بالفعل
       callout_set_city: ابحث عن أشخاص بالقرب مني
       callout_view_members: شاهد من هو قريب
       callout_dismiss: رفض اقتراح الاكتشاف المحلي
       setup_title: ابحث عن الشركاء حسب المدينة
-      setup_description: 'الخصوصية أولاً: لا يشترط الموقع الدقيق أو نظام تحديد المواقع.
-        أدخل مدينة لاكتشاف شركاء الضرب محليًا بأمان.'
+      setup_description: 'الخصوصية أولاً: لا يشترط الموقع الدقيق أو نظام تحديد المواقع. أدخل مدينة لاكتشاف شركاء الضرب محليًا بأمان.'
       participant_proof_count: لقد انضم %{count} عضوًا إلى الاكتشاف المحلي
       participant_proof_generic: انضم أعضاء المنتدى إلى الاكتشاف المحلي
       city: المدينة
       city_placeholder: 'مثال: شنغهاي، بكين، نيويورك'
-      city_member_count: '%{count} عضوًا في %{city}'
+      city_member_count: "%{count} عضوًا في %{city}"
       city_will_match_as: سيطابق الأعضاء تحت "%{normalized}"
       active_cities: المدن النشطة مؤخرًا
       growing_cities: المدن التي تكتسب أعضاء
-      city_directory_counts: '%{active} نشط · %{joined} انضموا'
+      city_directory_counts: "%{active} نشط · %{joined} انضموا"
       aggregate_counts_suppressed: يتم إخفاء أعداد الأعضاء الدقيقة للخصوصية
       preview_city: معاينة الشبكة القريبة
-      preview_city_counts: '%{active} نشط في آخر 90 يومًا · %{joined} انضموا'
-      preview_radius_summary: '%{radius} كم · %{active} نشط · %{joined} انضموا'
-      preview_radius_counts_suppressed: '%{radius} كم · الأعداد الدقيقة مخفية'
+      preview_city_counts: "%{active} نشط في آخر 90 يومًا · %{joined} انضموا"
+      preview_radius_summary: "%{radius} كم · %{active} نشط · %{joined} انضموا"
+      preview_radius_counts_suppressed: "%{radius} كم · الأعداد الدقيقة مخفية"
       join_preview_city: انضم باسم %{city}
-      unverified_city_notice: هذه المدينة ليست في كتالوج المسافات بعد. لا يزال بإمكانك
-        الانضمام، ولكن ستبدأ المطابقة مع المدن المجاورة بعد التحقق منها.
+      unverified_city_notice: هذه المدينة ليست في كتالوج المسافات بعد. لا يزال بإمكانك الانضمام، ولكن ستبدأ المطابقة مع المدن المجاورة بعد التحقق منها.
       recommended_activity_range: نطاق النشاط الموصى به
       nearby_city_network: شبكة المدن المجاورة
       nearby_city_counts: حوالي %{distance} كم · %{active} نشط · %{joined} انضموا
@@ -132,8 +113,7 @@ ar:
       region_optional: الولاية / المنطقة (اختياري)
       add_region: إضافة ولاية / منطقة
       save_city: إظهار الأشخاص القريبين مني
-      city_privacy: يتم عرض مدينتك فقط للأعضاء الآخرين. لا يتم جمع إحداثياتك الدقيقة
-        في وضع المدينة.
+      city_privacy: يتم عرض مدينتك فقط للأعضاء الآخرين. لا يتم جمع إحداثياتك الدقيقة في وضع المدينة.
       your_city: مدينة الاكتشاف الخاصة بك
       update_city: تحديث المدينة
       remove_location: إزالة الموقع
@@ -141,33 +121,28 @@ ar:
       loading_results: جاري البحث عن أعضاء محليين…
       generic_error: لم نتمكن من تحميل الاكتشاف المحلي. يرجى المحاولة مرة أخرى.
       people_in_city: الأشخاص في مدينتك
-      results_count_one: '%{count} عضو داخل %{radius} كم من %{city}'
-      results_count_other: '%{count} أعضاء داخل %{radius} كم من %{city}'
+      results_count_one: "%{count} عضو داخل %{radius} كم من %{city}"
+      results_count_other: "%{count} أعضاء داخل %{radius} كم من %{city}"
       discovery_radius: نصف قطر الاكتشاف
-      discovery_radius_option: '%{radius} كم'
+      discovery_radius_option: "%{radius} كم"
       filter_members: تصفية الأعضاء
       filter_members_placeholder: ابحث بالاسم أو اسم المستخدم
       online_now: متصل الآن
       seen_recently: كان هنا منذ %{time}
-      presence_privacy_note: حالة الاتصال تقريبية. لا يتم عرض الأعضاء الذين يخفون
-        وجودهم أبدًا كمتصلين.
+      presence_privacy_note: حالة الاتصال تقريبية. لا يتم عرض الأعضاء الذين يخفون وجودهم أبدًا كمتصلين.
       view_profile: عرض الملف الشخصي
       view_profile_for: عرض الملف الشخصي لـ %{username}
       send_message: رسالة
       start_chat: دردشة
       message_user: أرسل رسالة إلى %{username}
       empty_title: كن أول اتصال في %{city}
-      empty_description: لا يوجد أعضاء آخرون مرئيون حتى الآن. انضم إلى محادثة محلية
-        بينما ينمو المجتمع.
+      empty_description: لا يوجد أعضاء آخرون مرئيون حتى الآن. انضم إلى محادثة محلية بينما ينمو المجتمع.
       browse_local_topics: تصفح المواضيع المحلية
       browse_topics_for: تصفح المواضيع حول %{city}
       start_local_topic: بدء موضوع محلي
       safety_title: إرشادات السلامة SSC & RACK
-      safety_copy: تحقق من الشركاء بدقة، ورتب لقاءً عامًا عاديًا (munch) أولاً، وتفاوض
-        على الحدود الصارمة / اللينة مسبقًا، واستخدم أدوات الحظر / الإبلاغ لأي انتهاكات
-        للحدود.
-      empty_invitation: هل تعرف شخصًا محليًا؟ قم بدعوته للانضمام إلى هذه المحادثة
-        في المنتدى.
+      safety_copy: تحقق من الشركاء بدقة، ورتب لقاءً عامًا عاديًا (munch) أولاً، وتفاوض على الحدود الصارمة / اللينة مسبقًا، واستخدم أدوات الحظر / الإبلاغ لأي انتهاكات للحدود.
+      empty_invitation: هل تعرف شخصًا محليًا؟ قم بدعوته للانضمام إلى هذه المحادثة في المنتدى.
       copy_invite: نسخ رابط الدعوة
       invite_copied: تم نسخ رابط الدعوة إلى الحافظة الخاصة بك
       invite_copy_failed: تعذر نسخ رابط الدعوة. يرجى المحاولة مرة أخرى.
@@ -181,16 +156,14 @@ ar:
         over_20: أكثر من حوالي 20 كم بعيدًا
       advanced_location: إضافة نطاقات مسافة خاصة
       advanced_location_title: موقع دقيق اختياري
-      advanced_location_description: تظل إحداثياتك على الخادم وتستخدم فقط لوضع الأعضاء
-        الآخرين في نطاقات مسافة واسعة.
+      advanced_location_description: تظل إحداثياتك على الخادم وتستخدم فقط لوضع الأعضاء الآخرين في نطاقات مسافة واسعة.
       use_gps: استخدم موقع هذا الجهاز
       use_gps_description: يضيف الخادم إزاحة خصوصية قبل تخزين إحداثيات GPS.
       choose_on_map: اختر على الخريطة
       choose_on_map_description: اختر منطقة عامة بدلاً من مشاركة مكان تواجدك الآن.
       gps_city_fallback: الموقع الدقيق غير متاح. اكتشاف المدينة لا يزال نشطًا.
       select_virtual_location: اختر موقعًا تقريبيًا
-      virtual_location_instruction: انقر على الخريطة أو أدخل إحداثيات لمنطقة عامة.
-        لم يتم إرسال طلب ترميز جغرافي عكسي.
+      virtual_location_instruction: انقر على الخريطة أو أدخل إحداثيات لمنطقة عامة. لم يتم إرسال طلب ترميز جغرافي عكسي.
       map_aria_label: خريطة لاختيار موقع تقريبي
       map_loading: جاري تحميل الخريطة…
       map_init_failed: تعذر تحميل الخريطة. لا يزال بإمكانك إدخال الإحداثيات أدناه.
@@ -199,17 +172,21 @@ ar:
       invalid_coordinates: أدخل قيم خطوط العرض والطول الصالحة.
       confirm_selection: استخدم موقع الخريطة هذا
       new_member_badge: جديد
+      mutual_intent_filter: تفضيل التطابق
+      mutual_intent_only: التطابق المتبادل فقط
+      mutual_intent_badge: تطابق متبادل
+      clear_filters: مسح المرشحات
+      common_interests_label: اهتمامات مشتركة
       city_group_same: مدينة %{city}
-      city_group_nearby: '%{city} · حوالي %{distance} كم'
-      city_group_counts: '%{active} نشط · %{joined} انضموا'
+      city_group_nearby: "%{city} · حوالي %{distance} كم"
+      city_group_counts: "%{active} نشط · %{joined} انضموا"
       inactive_member: غير نشط لأكثر من 90 يومًا
       last_active: آخر نشاط
       empty_notify_prompt: أبلغني عندما ينضم شخص ما إلى %{city}
       empty_nearby_count: انضم بالفعل %{count} عضوًا في المدن المجاورة
       empty_nearby_count_suppressed: انضم أعضاء في المدن المجاورة بالفعل
       results_limited_title: تعذر التحقق من بعض الملفات الشخصية
-      results_limited: قد توجد المزيد من الملفات الشخصية المطابقة، ولكن توقف هذا العرض
-        عند حد الفحص الآمن للخصوصية. قم بتضييق عوامل التصفية أو تحقق مرة أخرى لاحقًا.
+      results_limited: قد توجد المزيد من الملفات الشخصية المطابقة، ولكن توقف هذا العرض عند حد الفحص الآمن للخصوصية. قم بتضييق عوامل التصفية أو تحقق مرة أخرى لاحقًا.
       join_notifications: أبلغني بعد الانضمام
       notify_city_members: أبلغني عندما ينضم شخص جديد إلى مدينتي
       notify_nearby_members: أرسل إشعارًا أسبوعيًا عند انضمام أعضاء إلى المدن المجاورة
@@ -219,49 +196,39 @@ ar:
       callout_joined_description: عرض الأعضاء المحليين في %{city}
       callout_save_error: تعذر حفظ مدينتك. يرجى المحاولة مرة أخرى.
       user_card_city_title: عضو اكتشاف محلي في %{city}
-      profile_location_suggestion: لقد لاحظنا أنك في %{city}. انضم إلى الاكتشاف المحلي
-        للعثور على الأعضاء القريبين!
-      callout_suggestion: لقد لاحظنا أنك في %{city} — هل ترغب في الانضمام إلى الاكتشاف
-        المحلي؟
-      expanded_radius_notice: لا يوجد أعضاء ضمن %{original_radius} كم — تم توسيعه
-        إلى %{expanded_radius} كم
+      profile_location_suggestion: لقد لاحظنا أنك في %{city}. انضم إلى الاكتشاف المحلي للعثور على الأعضاء القريبين!
+      callout_suggestion: لقد لاحظنا أنك في %{city} — هل ترغب في الانضمام إلى الاكتشاف المحلي؟
+      expanded_radius_notice: لا يوجد أعضاء ضمن %{original_radius} كم — تم توسيعه إلى %{expanded_radius} كم
+      mutual_intent_fallback_notice: لم يتم العثور على تطابقات متبادلة (قد لا يكون أحد الطرفين أو كلاهما قد حدد «أرغب في التعرف على» بعد) — يتم عرض جميع الأعضاء القريبين.
       global_stats: انضم %{count} أعضاء عبر %{city_count} مدن إلى الاكتشاف المحلي
       global_stats_pioneer: أنت الرائد في %{city}!
       monthly_digest: انضم %{count} أعضاء جدد بالقرب منك الشهر الماضي
       auto_city_hint: تمت تعبئة المدينة مسبقًا كـ "%{city}" — قم بالتأكيد للانضمام
       category_callout_title: هل تبحث عن شخص قريب؟
-      category_callout_description: '%{count} أعضاء عبر %{city_count} مدن يستخدمون
-        الأصدقاء المحليين'
+      category_callout_description: "%{count} أعضاء عبر %{city_count} مدن يستخدمون الأصدقاء المحليين"
       category_callout_cta: انضم الآن لرؤية الجميع بالقرب منك
-      category_callout_stats: '%{count} أعضاء في %{city_count} مدن'
-      composer_hint: هل تريد المزيد من الرؤية؟ انضم إلى الأصدقاء المحليين للسماح لأعضاء
-        %{city} بالعثور عليك مباشرة.
+      category_callout_stats: "%{count} أعضاء في %{city_count} مدن"
+      composer_hint: هل تريد المزيد من الرؤية؟ انضم إلى الأصدقاء المحليين للسماح لأعضاء %{city} بالعثور عليك مباشرة.
       composer_hint_cta: انضم إلى الأصدقاء المحليين
-      composer_hint_no_city: 'نصيحة: انضم إلى الأصدقاء المحليين حتى يتمكن الآخرون
-        من العثور عليك بسهولة أكبر'
+      composer_hint_no_city: 'نصيحة: انضم إلى الأصدقاء المحليين حتى يتمكن الآخرون من العثور عليك بسهولة أكبر'
       filter_all: الكل
-      no_results_with_filters: لا يوجد أعضاء يطابقون عوامل التصفية الحالية. حاول اختيار
-        معايير أقل.
+      no_results_with_filters: لا يوجد أعضاء يطابقون عوامل التصفية الحالية. حاول اختيار معايير أقل.
       sidebar_widget_title: الأصدقاء المحليون
-      sidebar_widget_new_members: '%{count} أعضاء جدد بالقرب منك'
+      sidebar_widget_new_members: "%{count} أعضاء جدد بالقرب منك"
       sidebar_widget_view: عرض الكل
       sidebar_widget_no_new: مجتمعك المحلي
       interests:
         sidebar_title: اكتشف من أجلي
         eyebrow: اكتشاف المجتمع
         title: ما الذي أتى بك إلى هنا؟
-        description: اختر الاهتمامات التفصيلية التي تناسبك. سنوصي بالمحادثات والأعضاء
-          ذوي الصلة ممن لديهم اهتمامات مطابقة أو مجاورة.
+        description: اختر الاهتمامات التفصيلية التي تناسبك. سنوصي بالمحادثات والأعضاء ذوي الصلة ممن لديهم اهتمامات مطابقة أو مجاورة.
         callout_title: تعرف على منتداك
-        callout_description: اختر بضعة اهتمامات واكتشف المحادثات ذات الصلة والأعضاء
-          ذوي التفكير المماثل.
+        callout_description: اختر بضعة اهتمامات واكتشف المحادثات ذات الصلة والأعضاء ذوي التفكير المماثل.
         callout_cta: تخصيص منتداي
         choose_interests: اختر اهتماماتك
-        choose_interests_help: بعض المجموعات أحادية التحديد (اختر واحدًا)، والبعض
-          الآخر يتيح لك اختيار عدة خيارات. تظل هذه خارج ملفك الشخصي ما لم تجعلها عامة
-          صراحةً.
+        choose_interests_help: بعض المجموعات أحادية التحديد (اختر واحدًا)، والبعض الآخر يتيح لك اختيار عدة خيارات. تظل هذه خارج ملفك الشخصي ما لم تجعلها عامة صراحةً.
         single_select: اختر واحدًا
-        group_count: '%{count} / %{maximum}'
+        group_count: "%{count} / %{maximum}"
         search_label: بحث عن الاهتمامات
         search_placeholder: 'على سبيل المثال: الألعاب، الضوء، السلامة، القصص'
         search_empty: لا يوجد اهتمام يطابق هذا البحث. جرب مصطلحًا آخر.
@@ -278,20 +245,15 @@ ar:
         privacy_title: الخصوصية والاكتشاف
         recommendable: اسمح للأعضاء المناسبين باكتشافي في توصياتهم
         public_interests: أظهر اهتماماتي المحددة في ملفي الشخصي
-        private_by_default: اختياراتك وهدفك خاصة افتراضيًا. التشابه مخصص فقط للاكتشاف
-          ولا يعني أبدًا الموافقة على الاتصال أو الدعوة أو أي نشاط. نحن لا نغير أبدًا
-          إعدادات الإشعارات.
+        private_by_default: اختياراتك وهدفك خاصة افتراضيًا. التشابه مخصص فقط للاكتشاف ولا يعني أبدًا الموافقة على الاتصال أو الدعوة أو أي نشاط. نحن لا نغير أبدًا إعدادات الإشعارات.
         save: إظهار توصياتي
         skip: ليس الآن
-        catalogue_empty: كتالوج الاهتمامات غير متوفر مؤقتًا. اطلب من المسؤول التحقق
-          من بيانات الملحق.
+        catalogue_empty: كتالوج الاهتمامات غير متوفر مؤقتًا. اطلب من المسؤول التحقق من بيانات الملحق.
         dismissed_title: الاكتشاف المخصص متوقف
-        dismissed_description: لا يتم تخصيص أي شيء من الاهتمامات. يمكنك تشغيله متى
-          شئت.
+        dismissed_description: لا يتم تخصيص أي شيء من الاهتمامات. يمكنك تشغيله متى شئت.
         enable: اختر الاهتمامات
         results_title: نقطة انطلاق لمنتداك
-        results_description: تأتي هذه الاقتراحات فقط من المحادثات التي يمكنك الوصول
-          إليها بالفعل.
+        results_description: تأتي هذه الاقتراحات فقط من المحادثات التي يمكنك الوصول إليها بالفعل.
         edit: تعديل الاهتمامات
         recommended_topics: محادثات لتبدأ بها
         topic_reason: 'متعلق باهتماماتك:'
@@ -299,11 +261,9 @@ ar:
         person_reason: 'تشير اهتماماتك في اتجاهات مماثلة:'
         not_interested: غير مهتم
         empty_title: لا يوجد تطابق قوي حتى الآن
-        empty_description: تم حفظ تفضيلاتك. ستتحسن الاقتراحات مع نمو المحادثات المرئية
-          والأعضاء المشاركين.
+        empty_description: تم حفظ تفضيلاتك. ستتحسن الاقتراحات مع نمو المحادثات المرئية والأعضاء المشاركين.
         settings: إعدادات التخصيص
-        disable_description: تعطيل التخصيص ومسح اهتماماتك والتوصيات المرفوضة. لم يتم
-          المساس بمنشورات المنتدى الخاصة بك وإعدادات الإشعارات.
+        disable_description: تعطيل التخصيص ومسح اهتماماتك والتوصيات المرفوضة. لم يتم المساس بمنشورات المنتدى الخاصة بك وإعدادات الإشعارات.
         disable: تعطيل ومسح بياناتي
         loading: جاري تحديث توصياتك…
         generic_error: لم نتمكن من تحديث توصياتك. يرجى المحاولة مرة أخرى.
@@ -311,12 +271,14 @@ ar:
       community_discovery:
         eyebrow: اكتشاف المجتمع
         title: اكتشف شيئًا يستحق الانضمام إليه
-        description: محادثات جديدة، وأشخاص لديهم سياق مشترك، وخطوة واحدة تتجاوز اهتماماتك
-          المعتادة.
+        description: محادثات جديدة، وأشخاص لديهم سياق مشترك، وخطوة واحدة تتجاوز اهتماماتك المعتادة.
         compact_title: من أجلك
         compact_description: اكتشف مناقشات وأعضاء واهتمامات تستحق الانضمام إليها.
         expand: توسيع
         collapse: طي
+        quick_people: تعرّف على الأعضاء
+        quick_topics: مواضيع رائجة
+        same_city_badge: نفس المدينة · %{city}
         groups_label: مجموعات التوصيات
         topics_group: مناقشات %{count}
         people_group: أعضاء %{count}
@@ -326,23 +288,19 @@ ar:
         refresh: تحديث
         retry: حاول مرة أخرى
         error: تعذر تحميل اكتشاف المجتمع.
-        empty: لا توجد توصيات قوية حتى الآن. قم بتحديث اهتماماتك أو تحقق مرة أخرى
-          لاحقًا.
+        empty: لا توجد توصيات قوية حتى الآن. قم بتحديث اهتماماتك أو تحقق مرة أخرى لاحقًا.
         topics_title: يستحق الانضمام الآن
         people_title: أشخاص قد تتواصل معهم
         interests_title: مواضيع لمواصلة استكشافها
         dynamics_title: ديناميكيات الأعضاء الأخيرة
-        dynamics_empty: لا توجد ديناميكيات حديثة حتى الآن. يمكنك البدء بملفك الشخصي
-          الخاص.
+        dynamics_empty: لا توجد ديناميكيات حديثة حتى الآن. يمكنك البدء بملفك الشخصي الخاص.
         share_dynamic: شارك ديناميكية
         latest_dynamic: 'ديناميكية حديثة:'
         why: 'السبب:'
         topic_reason: متعلق بـ
         person_reason: أنتم تشاركون سياقًا حول
-        interest_reason: '%{topicCount} مناقشات، %{newCount} جديد هذا الأسبوع، و %{memberCount}
-          أعضاء نشطون.'
-        interest_reason_private: '%{topicCount} مناقشات، %{newCount} جديد هذا الأسبوع؛
-          يظل عدد الأعضاء النشطين خاصًا حتى يشارك المزيد من الأشخاص.'
+        interest_reason: "%{topicCount} مناقشات، %{newCount} جديد هذا الأسبوع، و %{memberCount} أعضاء نشطون."
+        interest_reason_private: "%{topicCount} مناقشات، %{newCount} جديد هذا الأسبوع؛ يظل عدد الأعضاء النشطين خاصًا حتى يشارك المزيد من الأشخاص."
         exploration_reason: 'خطوة واحدة بعد %{from}: استكشف %{to}.'
         join_discussion: افتح ورد
         join_person_discussion: انضم إلى مناقشتهم
@@ -360,12 +318,9 @@ ar:
         description: تحديثات قصيرة من هذا العضو، مرئية فقط للأعضاء المسجلين.
         publisher_title: شارك تحديثًا حديثًا
         publisher_label: ما الذي يحدث معك؟
-        publisher_placeholder: 'على سبيل المثال: أمارس اللغة الإنجليزية المنطوقة هذا
-          الأسبوع وأود مقارنة الملاحظات.'
-        publisher_guidance: 8–500 حرف مرئي. يمكن للأعضاء المسجلين رؤية ذلك والردود
-          مفعلة. النصوص والرموز التعبيرية والروابط العادية فقط؛ لا يتم قبول الصور
-          والمرفقات.
-        character_count: '%{count}/500'
+        publisher_placeholder: 'على سبيل المثال: أمارس اللغة الإنجليزية المنطوقة هذا الأسبوع وأود مقارنة الملاحظات.'
+        publisher_guidance: 8–500 حرف مرئي. يمكن للأعضاء المسجلين رؤية ذلك والردود مفعلة. النصوص والرموز التعبيرية والروابط العادية فقط؛ لا يتم قبول الصور والمرفقات.
+        character_count: "%{count}/500"
         publish: نشر الديناميكية
         published_notice: ديناميكيتك مرئية الآن للأعضاء المسجلين.
         queued_notice: تم إرسال ديناميكيتك إلى قائمة المراجعة العادية.
@@ -379,8 +334,7 @@ ar:
           one: رد %{count}
           other: ردود %{count}
         open_and_reply: افتح ورد
-        reply_media_guidance: تقبل الردود النصوص والرموز التعبيرية والروابط العادية
-          فقط. الصور والمرفقات غير متوفرة بعد.
+        reply_media_guidance: تقبل الردود النصوص والرموز التعبيرية والروابط العادية فقط. الصور والمرفقات غير متوفرة بعد.
         emoji_picker: إضافة رمز تعبيري
         reactions_label: أرسل ردًا خفيفًا
         reaction_error: تعذر حفظ ردك. يرجى المحاولة مرة أخرى.
@@ -397,39 +351,41 @@ ar:
           support: أرسل دعمًا لديناميكيتك
         feed_eyebrow: ديناميكيات المجتمع
         feed_title: الديناميكيات الموصى بها
-        feed_description: اطلع على التحديثات الأخيرة من الأعضاء الآخرين. الردود الخفيفة
-          ليس لها أعداد عامة ولا تؤثر أبدًا على الترتيب.
+        feed_description: اطلع على التحديثات الأخيرة من الأعضاء الآخرين. الردود الخفيفة ليس لها أعداد عامة ولا تؤثر أبدًا على الترتيب.
         feed_empty: لا تتوفر ديناميكيات أعضاء أخرى حتى الآن. ابدأ بتحديثك الخاص.
         feed_load_error: لم نتمكن من تحميل موجز الديناميكيات. يرجى المحاولة مرة أخرى.
         retry: حاول مرة أخرى
         view_all: عرض جميع الديناميكيات
         load_more_feed: تحميل المزيد من الديناميكيات
+        my_dynamics: تحديثاتي
+        own_reaction_summary: تفاعل %{count} من الأعضاء مع هذا التحديث
+        open_chat_nudge: هل ترغب في متابعة الحديث؟ ابدأ محادثة مباشرة وألقِ التحية
+        quick_reply_cta: رد
+        quick_reply_placeholder: اكتب رداً سريعاً…
+        quick_reply_send: إرسال
+        quick_reply_sent: تم نشر الرد.
+        quick_reply_error: تعذر نشر ردك. يرجى المحاولة مرة أخرى.
       practice_invitations:
         eyebrow: دعوة مشهد واحد لواحد
         form_title: دعوة @%{username}
-        one_to_one_notice: تتضمن هذه الدعوة وأي رسالة شخصية مقبولة أنت وهذا العضو
-          فقط من أجل الخصوصية.
+        one_to_one_notice: تتضمن هذه الدعوة وأي رسالة شخصية مقبولة أنت وهذا العضو فقط من أجل الخصوصية.
+        chat_dm_notice: عند القبول ستُفتح قناة محادثة خاصة داخل الموقع مقتصرة عليكما فقط.
         interest: اهتمام مشترك
+        topic_label: موضوع بدء المحادثة
         proposed_time: الوقت المقترح (اختياري)
         proposed_time_value: 'الوقت المقترح: %{time}'
         note: ملاحظة (اختياري، بحد أقصى 500 حرف)
-        preset_message: دعوة @%{username} لمشهد ضرب أو مناقشة حول %{interest} بشكل
-          فردي.
+        note_placeholder: شارك أوقات فراغك أو أسلوبك المفضل أو ما تود مناقشته…
+        preset_message: دعوة @%{username} لمشهد ضرب أو مناقشة حول %{interest} بشكل فردي.
         safety_section_title: بروتوكول سلامة الممارسة والحدود
-        safety_section_desc: 'حدد مبادئ السلامة التي تلتزم بالتمسك بها في هذه الجلسة
-          (سيتم تضمينها في الرسالة الشخصية عند القبول):'
+        safety_section_desc: 'حدد مبادئ السلامة التي تلتزم بالتمسك بها في هذه الجلسة (سيتم تضمينها في الرسالة الشخصية عند القبول):'
         safety_badges_title: 'التزامات سلامة المرسل:'
         safety_items:
-          ssc_consensus: الالتزام بمبادئ SSC (آمن، عاقل، توافقي) / RACK، مع احترام
-            الحدود الصارمة واللينة تمامًا
-          pure_practice: الالتزام بديناميكيات SP التوافقية، مع حظر انتهاكات الحدود
-            تمامًا
-          safeword_mechanism: 'إنشاء وتكريم كلمات الأمان بصرامة (مثل: أحمر/أصفر/أخضر)،
-            والتوقف فورًا عند استدعائها'
-          body_safety: تجنب المناطق الجسدية عالية المخاطر (الرأس، الرقبة، العمود الفقري،
-            الكلى) واحترام تفضيلات الهدف
-          aftercare: توفير رعاية ما بعد مناسبة، والتحقق الجسدي، واستخلاص المعلومات
-            العاطفية بعد المشهد
+          ssc_consensus: الالتزام بمبادئ SSC (آمن، عاقل، توافقي) / RACK، مع احترام الحدود الصارمة واللينة تمامًا
+          pure_practice: الالتزام بديناميكيات SP التوافقية، مع حظر انتهاكات الحدود تمامًا
+          safeword_mechanism: 'إنشاء وتكريم كلمات الأمان بصرامة (مثل: أحمر/أصفر/أخضر)، والتوقف فورًا عند استدعائها'
+          body_safety: تجنب المناطق الجسدية عالية المخاطر (الرأس، الرقبة، العمود الفقري، الكلى) واحترام تفضيلات الهدف
+          aftercare: توفير رعاية ما بعد مناسبة، والتحقق الجسدي، واستخلاص المعلومات العاطفية بعد المشهد
           public_first_meet: الالتزام بلقاء عادي عام قبل أي مشاهد خاصة
         safety_items_short:
           ssc_consensus: بروتوكول SSC
@@ -441,6 +397,8 @@ ar:
         send: إرسال دعوة
         cancel: إلغاء
         sent: تم إرسال دعوة الممارسة.
+        send_confirm: إرسال دعوة ممارسة فردية إلى @%{username}؟ سيتلقى إشعاراً داخل الموقع.
+        confirm_send: تأكيد الإرسال
         invite: دعوة للممارسة
         incoming: دعوات الممارسة لك
         outgoing: الدعوات التي أرسلتها
@@ -448,24 +406,38 @@ ar:
         decline: رفض
         ignore: تجاهل
         open_pm: فتح محادثة خاصة
-        accept_setting: السماح للأعضاء الذين لديهم اهتمام مشترك بإرسال دعوات ممارسة
-          فردية لي
+        open_chat: فتح المحادثة
+        complete_action: إنهاء الجلسة
+        complete_action_title: تأكيد اكتمال جلسة الممارسة هذه
+        complete_confirm: هل تريد تحديد دعوة الممارسة هذه كمكتملة؟ سيتم تسجيل تأكيد الإتمام الخاص بك.
+        completed_by_me: اكتملت الجلسة
+        mutually_completed: مؤكدة من الطرفين
+        propose_partner_tag: اقتراح وسم
+        partner_tag_proposed: تم اقتراح الوسم
+        withdraw: سحب
+        manage_sent: إدارة الدعوات المرسلة
+        done: تم
+        accept_setting: السماح للأعضاء الذين لديهم اهتمام مشترك بإرسال دعوات ممارسة فردية لي
         notification_title: دعوة ممارسة فردية جديدة
         notification_message: أرسل دعوة ممارسة
+        accepted_notification_message: قبل دعوتك للممارسة
+        completed_notification_message: حدد جلستكما كمكتملة — أكّد من طرفك أيضاً!
+        reminder_notification_title: دعوة ممارسة معلقة
+        reminder_notification_message: لا تزال لديك دعوة ممارسة بانتظار الرد. يمكنك قبولها أو رفضها أو تجاهلها وقتما تشاء.
         status:
           pending: قيد الانتظار
           accepted: مقبول
           declined: مرفوض
           ignored: تم التجاهل
           cancelled: ملغى
+        errors:
+          unavailable: لا يمكن لهذا العضو استقبال دعوة حالياً.
       legacy_practice_bookmarks:
         eyebrow: الترحيل
         title: راجع اهتمامات الممارسة السابقة الخاصة بك
-        description: الاهتمامات من آخر 90 يومًا هي إشارات مرجعية خاصة. لا يتم إرسال
-          أي شيء ما لم تختر لاحقًا إنشاء دعوة جديدة.
+        description: الاهتمامات من آخر 90 يومًا هي إشارات مرجعية خاصة. لا يتم إرسال أي شيء ما لم تختر لاحقًا إنشاء دعوة جديدة.
         mutual_history: تطابق متبادل سابق · السجل فقط
-        no_auto_invite: إعادة التأكيد يحتفظ بهذه الإشارة المرجعية؛ لا يبلغ هذا العضو
-          أو يرسل دعوة.
+        no_auto_invite: إعادة التأكيد يحتفظ بهذه الإشارة المرجعية؛ لا يبلغ هذا العضو أو يرسل دعوة.
         reconfirm: احتفظ به كاهتمام
         dismiss: رفض
         status:
@@ -474,8 +446,7 @@ ar:
       user_tags:
         eyebrow: علامات الانطباع
         title: علامات الانطباع الخاصة بي
-        description: يمكن للأعضاء اقتراح علامات انطباع عنك. لا تصبح العلامة مرئية
-          للآخرين إلا بعد الموافقة عليها، ويمكنك تأييد العلامات التي نشرها أعضاء آخرون.
+        description: يمكن للأعضاء اقتراح علامات انطباع عنك. لا تصبح العلامة مرئية للآخرين إلا بعد الموافقة عليها، ويمكنك تأييد العلامات التي نشرها أعضاء آخرون.
         loading: جاري تحميل علامات الانطباع…
         load_error: تعذر تحميل علامات الانطباع. يرجى المحاولة مرة أخرى.
         accepting_toggle: السماح للأعضاء باقتراح علامات انطباع عني
@@ -493,22 +464,20 @@ ar:
           removed: تمت الإزالة
         propose: إضافة علامة
         propose_title: إضافة علامة انطباع لـ @%{username}
-        propose_description: تصبح العلامة مرئية للأعضاء الآخرين بعد موافقة @%{username}
-          عليها.
+        propose_description: تصبح العلامة مرئية للأعضاء الآخرين بعد موافقة @%{username} عليها.
         propose_placeholder: 'مثال: ودود، يسهل التحدث معه، جدير بالثقة'
         preset_title: 'العلامات الشائعة الموصى بها (انقر للتعبئة):'
         preset_groups:
           practice: أسلوب الممارسة
           personality: الشخصية
           community: نقاط قوة المجتمع
-          practice_tags: Gentle,Trustworthy,Communicative,Attentive Aftercare,Stable
-            Emotion
+          practice_tags: Gentle,Trustworthy,Communicative,Attentive Aftercare,Stable Emotion
           personality_tags: Caring,Elegant,Reliable,Humorous,Good Listener
-          community_tags: Great Writer,Chess Master,Insightful,Solid Theory,High Safety
-            Awareness
-        character_count: '%{count} / %{max}'
+          community_tags: Great Writer,Chess Master,Insightful,Solid Theory,High Safety Awareness
+        character_count: "%{count} / %{max}"
         cancel: إلغاء
         endorse_count: تم تأييد %{count}
+        manage_mine: إدارة وسومي
         notification_title: لقد تلقيت علامة انطباع
         notification_message: اقترح علامة انطباع
         errors:
@@ -518,18 +487,65 @@ ar:
         member_joined: انضم إلى الاكتشاف المحلي
         monthly_digest: انضم %{count} أعضاء جدد بالقرب منك الشهر الماضي
         nearby_weekly: أعضاء جدد انضموا إلى المدن المجاورة هذا الأسبوع
-        profile_location_invite: هل تعلم أن %{count} أعضاء متواجدون في %{city}؟ انضم
-          إلى الاكتشاف المحلي!
+        profile_location_invite: هل تعلم أن %{count} أعضاء متواجدون في %{city}؟ انضم إلى الاكتشاف المحلي!
         licensed_import_halted: واردات اللغة الإنجليزية المرخصة تحتاج إلى انتباه المسؤول
       admin:
+        growth:
+          title: تحليلات النمو
+          nav_description: عرض مسارات الاكتشاف المحلي والدعوات الفردية والتحديثات والتوصيات
+          description: إحصاءات مجمعة للاكتشاف المحلي ودعوات الممارسة الفردية والتحديثات الشخصية ومسار التوصيات والاتجاهات اليومية. تُخفى المجموعات الصغيرة تلقائياً لحماية خصوصية الأعضاء.
+          window_label: الفترة الزمنية
+          days_option: آخر %{days} يوماً
+          privacy_notice: بعض مجموعات الدعوات الفرعية أقل من حد الخصوصية (%{threshold}) وتم إخفاؤها.
+          chat_dm_degraded_notice: تراجع تسليم الرسائل المباشرة في الدردشة (%{count} عملية تراجع إلى الرسائل الخاصة في هذه الفترة، أو الدردشة المباشرة غير متاحة حالياً).
+          limited_value: مخفي (< الحد)
+          daily_title: الاتجاه اليومي
+          empty_daily: لا توجد سجلات اتجاه يومي لهذه الفترة بعد.
+          sections:
+            local: مسار الاكتشاف المحلي
+            invitations: الدعوات الفردية (الأصلية)
+            dynamics: التحديثات الشخصية
+            recommendations: التوصيات وإمداد المحتوى
+          metrics:
+            discoverable_users: الأعضاء القابلون للاكتشاف
+            unique_visitors: الزوار الفريدون للاكتشاف
+            setup_completion_rate: معدل إكمال الإعداد
+            profile_conversion_rate: تحويل عرض الملف الشخصي
+            message_conversion_rate: تحويل الرسائل / الدردشة
+            first_connection_dismissal_rate: معدل إغلاق بطاقة الرئيسية
+            invitations_sent: الدعوات المرسلة
+            unique_senders: المرسلون الفريدون
+            accepted_count: الدعوات المقبولة
+            response_rate_7d: معدل الاستجابة خلال 7 أيام
+            reciprocal_rate_7d: معدل المحادثة المتبادلة خلال 7 أيام
+            completion_rate: معدل إتمام الجلسات
+            pm_fallback_rate: معدل التراجع للرسائل الخاصة
+            pm_fallback_events: أحداث التراجع للرسائل الخاصة
+            dynamics_created: التحديثات المنشورة
+            unique_dynamic_authors: المؤلفون الفريدون (أعضاء)
+            dynamic_reply_rate_7d: معدل الرد على التحديثات خلال 7 أيام
+            homepage_dynamic_open_rate: معدل فتح تحديثات الرئيسية
+            publisher_return_rate_7d: معدل عودة المؤلف خلال 7 أيام
+            onboarding_completion_rate: معدل إكمال تهيئة الاهتمامات
+            recommendation_expanded_users: مستخدمو توسيع اللوحة
+            recommendation_open_rate: معدل فتح التوصيات
+            human_topics_created: مواضيع الأعضاء المنشأة
+            topic_reply_rate_7d: معدل الرد البشري خلال 7 أيام
+          columns:
+            date: التاريخ
+            panel_expanded: توسيع اللوحة
+            rec_exposed: عرض التوصيات
+            rec_openers: فتح التوصيات
+            callout_viewers: مشاهدو الدعوة
+            callout_openers: فاتحو الدعوة
+            location_savers: حافظو المدينة
+            public_topics: مواضيع عامة
+            topics_replied: مواضيع مجابة
         ai_providers:
           title: مزودو الذكاء الاصطناعي
           nav_description: تكوين بوابة نموذج الترجمة
-          description: أضف بوابة النموذج المستخدمة للتصنيف والترجمة والمراجعة. اختبر
-            التكوين الدقيق قبل تنشيطه. سيؤدي تغيير التكوين إلى إيقاف الواردات المرخصة
-            مؤقتًا.
-          import_running: الواردات المرخصة قيد التشغيل حاليًا. أي تغيير في المزود
-            سيؤدي إلى إيقافها مؤقتًا.
+          description: أضف بوابة النموذج المستخدمة للتصنيف والترجمة والمراجعة. اختبر التكوين الدقيق قبل تنشيطه. سيؤدي تغيير التكوين إلى إيقاف الواردات المرخصة مؤقتًا.
+          import_running: الواردات المرخصة قيد التشغيل حاليًا. أي تغيير في المزود سيؤدي إلى إيقافها مؤقتًا.
           key_configured: تم التكوين
           key_missing: المفتاح مفقود
           active: نشط
@@ -539,8 +555,7 @@ ar:
           test: اختبار
           activate: تفعيل
           delete: حذف
-          delete_confirm: هل تريد حذف المزود %{name}؟ سيتم إيقاف الواردات المرخصة
-            مؤقتًا.
+          delete_confirm: هل تريد حذف المزود %{name}؟ سيتم إيقاف الواردات المرخصة مؤقتًا.
           add_title: إضافة مزود
           edit_title: تعديل المزود
           name: اسم العرض
@@ -555,14 +570,12 @@ ar:
           base_url_placeholder: https://gateway.example/v1
           model: النموذج
           api_key: مفتاح واجهة برمجة التطبيقات (API Key)
-          key_unchanged: اتركه فارغًا للاحتفاظ بالمفتاح الحالي. لا يتم إرجاع المفتاح
-            المحفوظ إلى المتصفح أبدًا.
+          key_unchanged: اتركه فارغًا للاحتفاظ بالمفتاح الحالي. لا يتم إرجاع المفتاح المحفوظ إلى المتصفح أبدًا.
           save: حفظ
           cancel: إلغاء
           saved: تم حفظ المزود. اختبره قبل التفعيل.
           test_passed: اجتاز اختبار الاتصال والإخراج المنظم.
-          activated: تم تنشيط المزود. تظل الواردات المرخصة متوقفة مؤقتًا حتى تقوم
-            بتمكينها صراحةً.
+          activated: تم تنشيط المزود. تظل الواردات المرخصة متوقفة مؤقتًا حتى تقوم بتمكينها صراحةً.
           empty: لم يتم تكوين مزودي الذكاء الاصطناعي بعد. أضف واحداً أدناه.
       roles:
         active:

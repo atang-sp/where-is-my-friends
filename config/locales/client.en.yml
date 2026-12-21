@@ -490,6 +490,8 @@ en:
           your completion confirmation.
         completed_by_me: Session completed
         mutually_completed: Confirmed by both
+        propose_partner_tag: Suggest a tag
+        partner_tag_proposed: Tag suggested
         withdraw: Withdraw
         manage_sent: Manage sent invitations
         done: Done

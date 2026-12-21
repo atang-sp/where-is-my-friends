@@ -1,10 +1,13 @@
 import Component from "@glimmer/component";
+import { tracked } from "@glimmer/tracking";
 import { concat, fn } from "@ember/helper";
 import { on } from "@ember/modifier";
 import { action } from "@ember/object";
+import { service } from "@ember/service";
 import { eq, or } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
+import UserTagProposeDialog from "./user-tag-propose-dialog";
 
 const SAFETY_OPTIONS = Object.freeze([
   {
@@ -39,7 +42,42 @@ const SAFETY_OPTIONS = Object.freeze([
 ]);
 
 export default class InterestOnboardingInvitations extends Component {
+  @service modal;
+  @service siteSettings;
+
+  @tracked proposedTagInvitationIds = [];
+
   safetyOptions = SAFETY_OPTIONS;
+
+  hasProposedTag = (invitationId) => {
+    return this.proposedTagInvitationIds.includes(invitationId);
+  };
+
+  get userTagsEnabled() {
+    return Boolean(
+      this.siteSettings.where_is_my_friends_enabled &&
+      this.siteSettings.where_is_my_friends_user_tags_enabled
+    );
+  }
+
+  @action
+  openProposePartnerTag(invitation, username) {
+    if (!this.userTagsEnabled || !username) {
+      return;
+    }
+
+    this.modal.show(UserTagProposeDialog, {
+      model: {
+        username,
+        onProposed: () => {
+          this.proposedTagInvitationIds = [
+            ...this.proposedTagInvitationIds,
+            invitation.id,
+          ];
+        },
+      },
+    });
+  }
 
   @action
   updateInterest(event) {
@@ -337,6 +375,32 @@ export default class InterestOnboardingInvitations extends Component {
                         )
                       }}
                     </span>
+                    {{#if this.userTagsEnabled}}
+                      {{#if invitation.mutually_completed}}
+                        {{#if (this.hasProposedTag invitation.id)}}
+                          <span
+                            class="interest-onboarding__invitation-status"
+                            data-test-invitation-partner-tag-proposed={{invitation.id}}
+                          >
+                            {{i18n
+                              "where_is_my_friends.practice_invitations.partner_tag_proposed"
+                            }}
+                          </span>
+                        {{else}}
+                          <DButton
+                            @action={{fn
+                              this.openProposePartnerTag
+                              invitation
+                              invitation.sender.username
+                            }}
+                            @icon="tag"
+                            @label="where_is_my_friends.practice_invitations.propose_partner_tag"
+                            class="btn-flat btn-small"
+                            data-test-invitation-propose-partner-tag={{invitation.id}}
+                          />
+                        {{/if}}
+                      {{/if}}
+                    {{/if}}
                   {{else}}
                     <DButton
                       @action={{fn
@@ -417,6 +481,32 @@ export default class InterestOnboardingInvitations extends Component {
                     )
                   }}
                 </span>
+                {{#if this.userTagsEnabled}}
+                  {{#if invitation.mutually_completed}}
+                    {{#if (this.hasProposedTag invitation.id)}}
+                      <span
+                        class="interest-onboarding__invitation-status"
+                        data-test-invitation-partner-tag-proposed={{invitation.id}}
+                      >
+                        {{i18n
+                          "where_is_my_friends.practice_invitations.partner_tag_proposed"
+                        }}
+                      </span>
+                    {{else}}
+                      <DButton
+                        @action={{fn
+                          this.openProposePartnerTag
+                          invitation
+                          invitation.recipient.username
+                        }}
+                        @icon="tag"
+                        @label="where_is_my_friends.practice_invitations.propose_partner_tag"
+                        class="btn-flat btn-small"
+                        data-test-invitation-propose-partner-tag={{invitation.id}}
+                      />
+                    {{/if}}
+                  {{/if}}
+                {{/if}}
               {{else}}
                 <DButton
                   @action={{fn @on.respond "invitation" invitation "complete"}}
