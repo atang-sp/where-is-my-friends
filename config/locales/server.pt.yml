@@ -170,6 +170,14 @@ pt:
         invalid: O convite de prática é inválido.
         invalid_state: Este convite já foi tratado.
         private_messages_unavailable: Uma conversa privada não pode ser criada para estes membros.
+      reminder_email_subject: "[%{site_name}] Você tem um convite pendente"
+      reminder_email_body: |-
+        Você tem %{count} convite(s) pendente(s) em %{site_name}. Para proteger sua privacidade, este e-mail não inclui remetente, interesses, nota nem localização.
+
+        Ver ou ignorar aqui: %{inbox_url}
+        Gerenciar preferências: %{preferences_url}
+
+        Não é necessário responder.
     user_tags:
       notification_title: Você recebeu uma tag de impressão
       notification_message: where_is_my_friends.user_tags.notification_message
@@ -258,3 +266,4 @@ pt:
     where_is_my_friends_avatar_frames_enabled: Ativar molduras de avatar de nível da comunidade e sistema de decoração
     where_is_my_friends_avatar_frames_animated: Ativar efeitos de brilho animado nas molduras de avatar
     where_is_my_friends_avatar_frames_show_pill: Mostrar mini-selo de nível sob o avatar
+    where_is_my_friends_practice_invitation_reminder_email_enabled: Permitir um e-mail de lembrete privado (sem detalhes) para convites pendentes quando ativado

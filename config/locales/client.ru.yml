@@ -432,6 +432,9 @@ ru:
           cancelled: Отменено
         errors:
           unavailable: Этот участник сейчас не может получить приглашение.
+        low_activity_notice: Этот участник давно не заходил, поэтому ответ может занять больше времени.
+        send_confirm_low_activity: Отправить личное приглашение @%{username}? Участник давно не заходил, ответ может занять больше времени.
+        email_reminder_setting: Отправлять одно конфиденциальное напоминание по e-mail о приглашении без ответа (без отправителя и текста)
       legacy_practice_bookmarks:
         eyebrow: Миграция
         title: Проверьте свои предыдущие интересы в практике
@@ -587,3 +590,4 @@ ru:
         switch:
           label: Switch
           title: 'Role: Switch'
+      recently_active_badge: Активен на этой неделе

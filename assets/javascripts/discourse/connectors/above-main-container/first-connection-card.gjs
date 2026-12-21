@@ -11,6 +11,7 @@ import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
 import { createClientTelemetry } from "discourse/plugins/where-is-my-friends/discourse/lib/client-telemetry";
 import {
+  clearFirstConnectionCooldown,
   firstConnectionCooldownActive,
   startFirstConnectionCooldown,
 } from "discourse/plugins/where-is-my-friends/discourse/lib/first-connection-cooldown";
@@ -90,6 +91,10 @@ export default class FirstConnectionCard extends Component {
     return this.status === "ready";
   }
 
+  get isDismissed() {
+    return this.status === "dismissed";
+  }
+
   get title() {
     return i18n(this.nextAction.title_key);
   }
@@ -119,16 +124,26 @@ export default class FirstConnectionCard extends Component {
       return;
     }
 
-    if (firstConnectionCooldownActive()) {
-      this.status = "dismissed";
-      this.firstConnectionHomepage.release(this);
-      return;
-    }
-
+    const cooledDown = firstConnectionCooldownActive();
     this.loaded = true;
 
     try {
       const payload = await ajax("/where-is-my-friends/next-action.json");
+      if (cooledDown) {
+        if (
+          validActionPayload(payload) &&
+          payload.state === "incoming_invitation"
+        ) {
+          clearFirstConnectionCooldown();
+          this.nextAction = payload;
+          this.status = "ready";
+        } else {
+          this.status = "dismissed";
+        }
+        this.firstConnectionHomepage.release(this);
+        return;
+      }
+
       if (payload?.state === "empty" || payload?.state === "dismissed") {
         this.status = payload.state;
         if (payload.state === "dismissed") {
@@ -154,7 +169,7 @@ export default class FirstConnectionCard extends Component {
         this.firstConnectionHomepage.release(this);
       }
     } catch {
-      this.status = "error";
+      this.status = cooledDown ? "dismissed" : "error";
       this.firstConnectionHomepage.release(this);
     }
   }
@@ -264,6 +279,8 @@ export default class FirstConnectionCard extends Component {
             data-test-dismiss-first-connection
           />
         </section>
+      {{else if this.isDismissed}}
+        <span hidden {{didInsert this.load}}></span>
       {{/if}}
     {{/if}}
   </template>

@@ -432,6 +432,9 @@ pt:
           cancelled: Cancelado
         errors:
           unavailable: Este membro não pode receber um convite no momento.
+        low_activity_notice: Este membro não fez login recentemente, então a resposta pode demorar mais.
+        send_confirm_low_activity: Enviar um convite individual para @%{username}? A pessoa não fez login recentemente e pode demorar a responder.
+        email_reminder_setting: Enviar um e-mail de lembrete privado se um convite ficar pendente (sem remetente nem nota)
       legacy_practice_bookmarks:
         eyebrow: Migração
         title: Reveja os seus interesses de prática anteriores
@@ -587,3 +590,4 @@ pt:
         switch:
           label: Switch
           title: 'Role: Switch'
+      recently_active_badge: Ativo esta semana

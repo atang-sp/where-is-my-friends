@@ -170,6 +170,14 @@ ru:
         invalid: Приглашение на практику недействительно.
         invalid_state: Это приглашение уже было обработано.
         private_messages_unavailable: Невозможно создать личную беседу для этих участников.
+      reminder_email_subject: "[%{site_name}] У вас есть приглашение без ответа"
+      reminder_email_body: |-
+        У вас %{count} приглашение(я) без ответа на %{site_name}. В целях конфиденциальности это письмо не содержит имени отправителя, интересов, текста или местоположения.
+
+        Открыть или проигнорировать: %{inbox_url}
+        Настройки уведомлений: %{preferences_url}
+
+        Отвечать не обязательно.
     user_tags:
       notification_title: Вы получили тег впечатления
       notification_message: where_is_my_friends.user_tags.notification_message
@@ -258,3 +266,4 @@ ru:
     where_is_my_friends_avatar_frames_enabled: Включить рамки аватаров уровня сообщества и систему украшений
     where_is_my_friends_avatar_frames_animated: Включить анимированные эффекты свечения на рамках аватаров
     where_is_my_friends_avatar_frames_show_pill: Показывать значок уровня-таблетки под аватаром
+    where_is_my_friends_practice_invitation_reminder_email_enabled: Разрешить одно конфиденциальное напоминание по e-mail (без деталей) о приглашениях без ответа

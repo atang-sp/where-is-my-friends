@@ -76,6 +76,7 @@ module WhereIsMyFriends
                name: recipient.name,
                available: true,
                channel_mode: eligibility.preferred_channel_mode,
+               recipient_low_activity: recipient_low_activity?(recipient),
                interests: interests.map { |tag| serialize_tag(tag) },
                starter_topics: starter_topics_payload,
              }
@@ -417,6 +418,12 @@ module WhereIsMyFriends
 
     def daily_limit
       SiteSetting.where_is_my_friends_practice_invitation_daily_limit
+    end
+
+    def recipient_low_activity?(recipient)
+      return false if recipient.user_option&.hide_presence
+
+      recipient.last_seen_at.blank? || recipient.last_seen_at < 30.days.ago
     end
 
     def daily_limit_reached?

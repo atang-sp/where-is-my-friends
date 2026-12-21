@@ -46,7 +46,7 @@ module Jobs
       return if recipient.blank?
 
       ids = invitations.map(&:id)
-      sent = false
+      claimed_count = 0
 
       WhereIsMyFriendsPracticeInvitation.transaction do
         claimed_ids =
@@ -56,6 +56,7 @@ module Jobs
             .pluck(:id)
         raise ActiveRecord::Rollback if claimed_ids.empty?
 
+        claimed_count = claimed_ids.size
         WhereIsMyFriendsPracticeInvitation.where(id: claimed_ids).update_all(
           reminder_sent_at: Time.current,
           updated_at: Time.current
@@ -71,7 +72,7 @@ module Jobs
               topic_title:
                 I18n.t(
                   TOPIC_TITLE_KEY,
-                  count: claimed_ids.size,
+                  count: claimed_count,
                   locale: recipient.effective_locale
                 ),
               action_url: "/where-is-my-friends/interests",
@@ -83,17 +84,40 @@ module Jobs
           )
         notification.skip_send_email = true
         notification.save!
-        sent = true
       end
 
-      return unless sent
+      return if claimed_count.zero?
 
       WhereIsMyFriendsEvent.create!(
         user_id: recipient_id,
         event_name: "practice_invitation_reminder_sent"
       )
+      send_reminder_email(recipient, claimed_count)
     rescue StandardError
       # Individual failures must not abort the batch.
+    end
+
+    def send_reminder_email(recipient, count)
+      unless SiteSetting.where_is_my_friends_practice_invitation_reminder_email_enabled
+        return
+      end
+      return unless SiteSetting.disable_emails == "no"
+      return if recipient.email.blank?
+      unless recipient.user_option&.where_is_my_friends_email_practice_invitation_reminders?
+        return
+      end
+      if recipient.user_option&.email_level == UserOption.email_level_types[:never]
+        return
+      end
+
+      message =
+        WhereIsMyFriendsMailer.practice_invitation_reminder(
+          recipient,
+          count: count
+        )
+      Email::Sender.new(message, :practice_invitation_reminder, recipient).send
+    rescue StandardError
+      # Email delivery errors must never fail the in-product reminder batch.
     end
 
     def remindable?(invitation)

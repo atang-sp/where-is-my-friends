@@ -792,4 +792,43 @@ RSpec.describe WhereIsMyFriends::NextActionsController do
     expect(response.status).to eq(200)
     expect(response.parsed_body.fetch("state")).not_to eq("dismissed")
   end
+
+  it "bypasses dismissal cooldown only for incoming invitations created after dismissal" do
+    SiteSetting.where_is_my_friends_practice_invitations_enabled = true
+    sign_in(user)
+    sender = Fabricate(:user)
+    tag = Fabricate(:tag)
+
+    old_invitation =
+      WhereIsMyFriendsPracticeInvitation.create!(
+        sender: sender,
+        recipient: user,
+        tag: tag,
+        safety_items: %w[ssc_consensus],
+      )
+    old_invitation.update_columns(created_at: 3.days.ago)
+
+    WhereIsMyFriendsEvent.create!(
+      user: user,
+      event_name: "first_connection_card_dismissed",
+      surface: "homepage",
+      created_at: 2.days.ago,
+    )
+
+    get "/where-is-my-friends/next-action.json"
+    expect(response.parsed_body.fetch("state")).to eq("dismissed")
+
+    other_sender = Fabricate(:user)
+    new_invitation =
+      WhereIsMyFriendsPracticeInvitation.create!(
+        sender: other_sender,
+        recipient: user,
+        tag: tag,
+        safety_items: %w[ssc_consensus],
+      )
+    new_invitation.update_columns(created_at: 1.hour.ago)
+
+    get "/where-is-my-friends/next-action.json"
+    expect(response.parsed_body.fetch("state")).to eq("incoming_invitation")
+  end
 end

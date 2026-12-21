@@ -13,6 +13,7 @@ class UserLocationSerializer < ApplicationSerializer
              :is_recent,
              :online,
              :activity_status,
+             :recently_active,
              :last_seen_at,
              :last_posted_at,
              :bio_excerpt,
@@ -64,6 +65,12 @@ class UserLocationSerializer < ApplicationSerializer
 
     last_seen = user.last_seen_at
     last_seen.present? && last_seen >= 90.days.ago ? "recent" : "inactive"
+  end
+
+  def recently_active
+    return false if user.user_option&.hide_presence
+
+    user.last_seen_at.present? && user.last_seen_at >= 7.days.ago
   end
 
   def online

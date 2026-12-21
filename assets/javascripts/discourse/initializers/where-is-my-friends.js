@@ -82,6 +82,10 @@ export default {
         "where_is_my_friends_accept_practice_invitations",
         { page: "notifications" }
       );
+      api.addSaveableUserOption(
+        "where_is_my_friends_email_practice_invitation_reminders",
+        { page: "notifications" }
+      );
       api.addSaveableUserOption("where_is_my_friends_accept_user_tags", {
         page: "notifications",
       });

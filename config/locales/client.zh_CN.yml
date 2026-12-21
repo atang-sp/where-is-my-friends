@@ -83,7 +83,7 @@ zh_CN:
       callout_title: 想找同城玩伴？
       callout_setup_description: 填一次城市，立刻看到谁在你附近。
       callout_returning_description: 你的同城伙伴还在等你——回来看看吧。
-      callout_proof_count: '%{count} 人已加入——有没有你附近的？'
+      callout_proof_count: "%{count} 人已加入——有没有你附近的？"
       callout_proof_generic: 你附近已经有人在了
       callout_set_city: 找找附近的人
       callout_view_members: 看看谁在附近
@@ -94,7 +94,7 @@ zh_CN:
       participant_proof_generic: 已有论坛成员加入本地发现
       city: 城市
       city_placeholder: 如：上海、Beijing、New York
-      city_member_count: '%{city} 有 %{count} 位成员'
+      city_member_count: "%{city} 有 %{count} 位成员"
       city_will_match_as: 将按「%{normalized}」匹配同城成员
       active_cities: 近期活跃城市
       growing_cities: 最近增长城市
@@ -102,8 +102,8 @@ zh_CN:
       aggregate_counts_suppressed: 为保护隐私，精确人数已隐藏
       preview_city: 预览附近网络
       preview_city_counts: 近 90 天活跃 %{active} 人 · 累计加入 %{joined} 人
-      preview_radius_summary: '%{radius} 公里 · 活跃 %{active} 人 · 累计 %{joined} 人'
-      preview_radius_counts_suppressed: '%{radius} 公里 · 精确人数已隐藏'
+      preview_radius_summary: "%{radius} 公里 · 活跃 %{active} 人 · 累计 %{joined} 人"
+      preview_radius_counts_suppressed: "%{radius} 公里 · 精确人数已隐藏"
       join_preview_city: 以 %{city} 加入
       unverified_city_notice: 该城市尚未收录进距离库。你仍可加入，管理员确认后将启用附近城市匹配。
       recommended_activity_range: 推荐活动范围
@@ -121,14 +121,14 @@ zh_CN:
       loading_results: 正在寻找附近成员…
       generic_error: 暂时无法加载本地发现，请稍后重试。
       people_in_city: 附近成员
-      results_count_one: '%{city} 附近 %{radius} 公里内有 %{count} 位成员'
-      results_count_other: '%{city} 附近 %{radius} 公里内有 %{count} 位成员'
+      results_count_one: "%{city} 附近 %{radius} 公里内有 %{count} 位成员"
+      results_count_other: "%{city} 附近 %{radius} 公里内有 %{count} 位成员"
       discovery_radius: 发现半径
-      discovery_radius_option: '%{radius} 公里'
+      discovery_radius_option: "%{radius} 公里"
       filter_members: 筛选成员
       filter_members_placeholder: 按昵称或用户名搜索
       online_now: 正在在线
-      seen_recently: '%{time}前来过'
+      seen_recently: "%{time}前来过"
       presence_privacy_note: 在线状态为近似判断；已隐藏在线状态的成员不会显示为正在在线。
       view_profile: 查看主页
       view_profile_for: 查看%{username}的主页
@@ -177,8 +177,8 @@ zh_CN:
       mutual_intent_badge: 双向合拍
       clear_filters: 清除筛选
       common_interests_label: 共同兴趣
-      city_group_same: '%{city}同城'
-      city_group_nearby: '%{city} · 约 %{distance} 公里'
+      city_group_same: "%{city}同城"
+      city_group_nearby: "%{city} · 约 %{distance} 公里"
       city_group_counts: 活跃 %{active} 人 · 累计加入 %{joined} 人
       inactive_member: 超过 90 天未活跃
       last_active: 最近活跃
@@ -195,11 +195,10 @@ zh_CN:
       callout_joined_title: 已加入！
       callout_joined_description: 查看 %{city} 的同城成员
       callout_save_error: 无法保存城市，请重试。
-      user_card_city_title: '%{city} 的同城发现成员'
+      user_card_city_title: "%{city} 的同城发现成员"
       profile_location_suggestion: 我们发现你在 %{city}，加入同城发现来找到附近的朋友吧！
       callout_suggestion: 我们发现你在 %{city}，一键加入同城发现？
-      expanded_radius_notice: '%{original_radius} 公里内暂无成员，已自动扩大到 %{expanded_radius}
-        公里'
+      expanded_radius_notice: "%{original_radius} 公里内暂无成员，已自动扩大到 %{expanded_radius} 公里"
       mutual_intent_fallback_notice: 暂无双向合拍成员（可能一方或双方尚未填写「想认识」），已为你展示附近全部成员。
       global_stats: 已有 %{count} 位成员在 %{city_count} 个城市加入同城发现
       global_stats_pioneer: 你是 %{city} 的先行者！
@@ -208,7 +207,7 @@ zh_CN:
       category_callout_title: 想找同城玩伴？
       category_callout_description: 已有 %{count} 位成员在 %{city_count} 个城市使用同城朋友
       category_callout_cta: 一键加入，查看你附近的所有人
-      category_callout_stats: '%{count} 人覆盖 %{city_count} 个城市'
+      category_callout_stats: "%{count} 人覆盖 %{city_count} 个城市"
       composer_hint: 想让更多同城人找到你？加入同城朋友，让 %{city} 的成员直接看到你。
       composer_hint_cta: 加入同城朋友
       composer_hint_no_city: 小贴士：加入同城朋友，让同城的人更容易找到你
@@ -229,7 +228,7 @@ zh_CN:
         choose_interests: 选择你的兴趣
         choose_interests_help: 部分分类为单选（选一个），其余可以多选。除非你主动公开，否则这些兴趣不会显示在个人资料中。
         single_select: 单选
-        group_count: '%{count} / %{maximum}'
+        group_count: "%{count} / %{maximum}"
         search_label: 搜索兴趣
         search_placeholder: 例如：游戏、轻度、安全、小说
         search_empty: 没有找到这个兴趣，换个关键词试试。
@@ -300,8 +299,8 @@ zh_CN:
         why: 为什么：
         topic_reason: 与你选择的兴趣相关：
         person_reason: 你们在这些方向上有共同语境：
-        interest_reason: '%{topicCount} 个讨论，本周新增 %{newCount} 个，%{memberCount} 位成员近期活跃。'
-        interest_reason_private: '%{topicCount} 个讨论，本周新增 %{newCount} 个；参与人数达到隐私阈值后才显示活跃成员数。'
+        interest_reason: "%{topicCount} 个讨论，本周新增 %{newCount} 个，%{memberCount} 位成员近期活跃。"
+        interest_reason_private: "%{topicCount} 个讨论，本周新增 %{newCount} 个；参与人数达到隐私阈值后才显示活跃成员数。"
         exploration_reason: 这是兴趣之外的一步：从「%{from}」延伸到「%{to}」。
         join_discussion: 打开并回复
         join_person_discussion: 参与相关讨论
@@ -315,13 +314,13 @@ zh_CN:
           active: 讨论仍在活跃
       dynamics:
         tab: 动态
-        title: '@%{username} 的动态'
+        title: "@%{username} 的动态"
         description: 展示这位成员最近的短状态，仅登录会员可见。
         publisher_title: 分享一条近况
         publisher_label: 最近在做什么？
         publisher_placeholder: 例如：这周在练习英语口语，想找人一起交流心得。
         publisher_guidance: 8–500 个可见字符。仅登录会员可见，默认允许回复。只支持文字、表情和普通链接；不接受图片或附件。
-        character_count: '%{count}/500'
+        character_count: "%{count}/500"
         publish: 发布动态
         published_notice: 动态已发布，仅登录会员可见。
         queued_notice: 动态已进入论坛的正常审核队列。
@@ -332,8 +331,8 @@ zh_CN:
         empty_other: 这位成员还没有发布过动态。
         load_older: 查看较早动态
         reply_count:
-          one: '%{count} 条回复'
-          other: '%{count} 条回复'
+          one: "%{count} 条回复"
+          other: "%{count} 条回复"
         open_and_reply: 打开并回复
         reply_media_guidance: 回复只支持文字、表情和普通链接；暂不支持图片或附件。
         emoji_picker: 添加表情
@@ -433,6 +432,9 @@ zh_CN:
           cancelled: 已取消
         errors:
           unavailable: 当前暂无法向该成员发起邀请
+        low_activity_notice: 对方近期较少登录，回复可能会比较慢；也可以优先联系标记为「近 7 天活跃」的成员。
+        send_confirm_low_activity: 确认向 @%{username} 发送一对一实践邀请吗？对方近期较少登录，回复可能会比较慢。
+        email_reminder_setting: 当实践邀请长时间未处理时，向我发送一封不含细节的提醒邮件（不含发送者、兴趣或备注）
       legacy_practice_bookmarks:
         eyebrow: 迁移接管
         title: 确认你以前的实践意向
@@ -475,9 +477,9 @@ zh_CN:
           practice_tags: 手法温和,严格守信,注重沟通,Aftercare细致,情绪稳定
           personality_tags: 温柔体贴,谈吐文雅,靠谱真诚,幽默风趣,善于倾听
           community_tags: 小说大触,棋力高超,干货满满,理论扎实,安全意识高
-        character_count: '%{count} / %{max}'
+        character_count: "%{count} / %{max}"
         cancel: 取消
-        endorse_count: '%{count} 人赞同'
+        endorse_count: "%{count} 人赞同"
         manage_mine: 管理我的标签
         notification_title: 你收到了一条印象标签
         notification_message: 为你添加了印象标签
@@ -498,8 +500,7 @@ zh_CN:
           window_label: 统计周期
           days_option: 最近 %{days} 天
           privacy_notice: 部分邀请分组样本量低于隐私阈值（%{threshold}），已自动折叠以保护隐私。
-          chat_dm_degraded_notice: Chat 私聊通道存在降级：本周期共记录 %{count} 次私信（PM）降级，或站内
-            Chat 当前不可用。
+          chat_dm_degraded_notice: Chat 私聊通道存在降级：本周期共记录 %{count} 次私信（PM）降级，或站内 Chat 当前不可用。
           limited_value: 已隐藏（低于阈值）
           daily_title: 每日趋势
           empty_daily: 当前周期暂无每日趋势数据。
@@ -589,3 +590,4 @@ zh_CN:
         switch:
           label: 双
           title: 角色：双
+      recently_active_badge: 近 7 天活跃

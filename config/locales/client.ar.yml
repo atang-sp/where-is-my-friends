@@ -432,6 +432,9 @@ ar:
           cancelled: ملغى
         errors:
           unavailable: لا يمكن لهذا العضو استقبال دعوة حالياً.
+        low_activity_notice: لم يسجل هذا العضو الدخول مؤخراً، لذا قد يستغرق الرد وقتاً أطول. يمكنك أيضاً دعوة الأعضاء النشطين مؤخراً.
+        send_confirm_low_activity: إرسال دعوة ممارسة فردية إلى @%{username}؟ لم يسجل الدخول مؤخراً، وقد يستغرق الرد وقتاً أطول.
+        email_reminder_setting: أرسل لي رسالة بريد إلكتروني تذكيرية واحدة تحمي الخصوصية عند وجود دعوة معلقة (دون تفاصيل المرسل أو الملاحظة)
       legacy_practice_bookmarks:
         eyebrow: الترحيل
         title: راجع اهتمامات الممارسة السابقة الخاصة بك
@@ -587,3 +590,4 @@ ar:
         switch:
           label: Switch
           title: 'Role: Switch'
+      recently_active_badge: نشط هذا الأسبوع

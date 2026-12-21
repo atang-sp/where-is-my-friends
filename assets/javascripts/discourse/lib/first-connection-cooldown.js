@@ -36,3 +36,12 @@ export function startFirstConnectionCooldown({
     // Storage is optional. The component's tracked state still hides this view.
   }
 }
+
+export function clearFirstConnectionCooldown({ storage } = {}) {
+  try {
+    const activeStorage = storage ?? browserStorage();
+    activeStorage?.removeItem(FIRST_CONNECTION_COOLDOWN_KEY);
+  } catch {
+    // Storage is optional.
+  }
+}

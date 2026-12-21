@@ -46,6 +46,7 @@ acceptance("Where Is My Friends | personal dynamics", function (needs) {
       reactionRequests: [],
       events: [],
       publishError: null,
+      emptyHomepageFeed: false,
     });
   });
 
@@ -81,6 +82,9 @@ acceptance("Where Is My Friends | personal dynamics", function (needs) {
 
     server.get("/where-is-my-friends/dynamics/feed.json", (request) => {
       api.homepageFeedRequests.push(request.queryParams);
+      if (api.emptyHomepageFeed) {
+        return helper.response({ dynamics: [], has_more: false });
+      }
       return helper.response({
         dynamics: [
           dynamic(4, "A member shared a small win"),
@@ -262,12 +266,21 @@ acceptance("Where Is My Friends | personal dynamics", function (needs) {
       .exists({ count: 2 });
     assert.strictEqual(api.homepageFeedRequests.length, 1);
     assert.strictEqual(api.homepageFeedRequests[0].limit, "2");
+    assert.strictEqual(api.homepageFeedRequests[0].max_age_days, "7");
     assert
       .dom("[data-test-personal-dynamics-browse]")
       .hasAttribute("href", "/where-is-my-friends/dynamics");
     assert
       .dom("[data-test-personal-dynamics-homepage-load-more]")
       .doesNotExist();
+  });
+
+  test("the homepage hides the dynamics feed when there are no recent dynamics", async function (assert) {
+    api.emptyHomepageFeed = true;
+    await visit("/latest");
+
+    assert.dom("[data-test-personal-dynamics-homepage]").doesNotExist();
+    assert.false(api.events.includes("recent_dynamics_viewed"));
   });
 
   test("a lightweight response can be selected and removed without a public count", async function (assert) {

@@ -432,6 +432,9 @@ es:
           cancelled: Cancelada
         errors:
           unavailable: Este miembro no puede recibir una invitación en este momento.
+        low_activity_notice: Este miembro no ha iniciado sesión recientemente, por lo que podría tardar en responder.
+        send_confirm_low_activity: "¿Enviar una invitación individual a @%{username}? No ha iniciado sesión recientemente y podría tardar en responder."
+        email_reminder_setting: Enviarme un correo de recordatorio privado si una invitación sigue pendiente (sin remitente ni notas)
       legacy_practice_bookmarks:
         eyebrow: Migración
         title: Revisa tus intereses de práctica anteriores
@@ -587,3 +590,4 @@ es:
         switch:
           label: Switch
           title: 'Role: Switch'
+      recently_active_badge: Activo esta semana

@@ -56,7 +56,14 @@ module WhereIsMyFriends
         return empty_action
       end
 
-      return dismissed_action if dismissed_within_cooldown?
+      dismissed_at = latest_dismissed_at
+      if dismissed_at.present?
+        if @incoming_invitation_evaluator.pending_since?(dismissed_at)
+          return @incoming_invitation_evaluator.evaluate
+        end
+
+        return dismissed_action
+      end
 
       if (action = @incoming_invitation_evaluator.evaluate)
         return action
@@ -161,12 +168,14 @@ module WhereIsMyFriends
       self.class.dismissed_action
     end
 
-    def dismissed_within_cooldown?
-      WhereIsMyFriendsEvent.where(
-        user_id: @user.id,
-        event_name: "first_connection_card_dismissed",
-        created_at: (@as_of - DISMISS_COOLDOWN)..@as_of,
-      ).exists?
+    def latest_dismissed_at
+      WhereIsMyFriendsEvent
+        .where(
+          user_id: @user.id,
+          event_name: "first_connection_card_dismissed",
+          created_at: (@as_of - DISMISS_COOLDOWN)..@as_of,
+        )
+        .maximum(:created_at)
     end
   end
 end

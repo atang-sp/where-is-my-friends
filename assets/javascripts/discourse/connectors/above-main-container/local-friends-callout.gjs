@@ -161,6 +161,14 @@ export default class LocalFriendsCallout extends Component {
     return this.data?.new_nearby_count ?? 0;
   }
 
+  get shouldShowReturning() {
+    return Boolean(
+      this.hasLocation &&
+      !this.dismissed &&
+      (this.newMemberCount > 0 || this.justJoined)
+    );
+  }
+
   get returningWidgetText() {
     const count = this.newMemberCount;
     if (count > 0) {
@@ -393,7 +401,7 @@ export default class LocalFriendsCallout extends Component {
             </form>
           </section>
         {{else if this.hasLocation}}
-          {{#unless this.dismissed}}
+          {{#if this.shouldShowReturning}}
             <section
               class="local-friends-callout-banner local-friends-callout-banner--returning"
               data-test-local-friends-callout
@@ -421,7 +429,7 @@ export default class LocalFriendsCallout extends Component {
                 data-test-dismiss-local-friends
               />
             </section>
-          {{/unless}}
+          {{/if}}
         {{else}}
           {{#unless this.dismissed}}
             {{#if this.compact}}

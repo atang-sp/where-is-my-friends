@@ -2,7 +2,7 @@
 
 # name: where-is-my-friends
 # about: Interest-based community introductions and city-first local member discovery
-# version: 1.35.0
+# version: 1.36.0
 # authors: atang
 # url: https://github.com/atang-sp/where-is-my-friends
 # required_version: 2026.7.0-latest
@@ -293,6 +293,9 @@ after_initialize do
   UserUpdater::OPTION_ATTR.push(
     :where_is_my_friends_accept_practice_invitations
   )
+  UserUpdater::OPTION_ATTR.push(
+    :where_is_my_friends_email_practice_invitation_reminders
+  )
   add_to_serializer(:user_option, :where_is_my_friends_notify_city) do
     object.where_is_my_friends_notify_city
   end
@@ -303,6 +306,10 @@ after_initialize do
     :user_option,
     :where_is_my_friends_accept_practice_invitations
   ) { object.where_is_my_friends_accept_practice_invitations }
+  add_to_serializer(
+    :user_option,
+    :where_is_my_friends_email_practice_invitation_reminders
+  ) { object.where_is_my_friends_email_practice_invitation_reminders }
   UserUpdater::OPTION_ATTR.push(:where_is_my_friends_accept_user_tags)
   add_to_serializer(:user_option, :where_is_my_friends_accept_user_tags) do
     object.where_is_my_friends_accept_user_tags

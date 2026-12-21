@@ -170,6 +170,14 @@ fr:
         invalid: L'invitation de pratique est invalide.
         invalid_state: Cette invitation a déjà été traitée.
         private_messages_unavailable: Une conversation privée ne peut pas être créée pour ces membres.
+      reminder_email_subject: "[%{site_name}] Vous avez une invitation en attente"
+      reminder_email_body: |-
+        Vous avez %{count} invitation(s) en attente sur %{site_name}. Pour protéger votre vie privée, cet e-mail n'inclut ni expéditeur, ni intérêt, ni note, ni localisation.
+
+        Consulter ou ignorer ici : %{inbox_url}
+        Gérer les préférences : %{preferences_url}
+
+        Aucune réponse n'est requise.
     user_tags:
       notification_title: Vous avez reçu une balise d'impression
       notification_message: where_is_my_friends.user_tags.notification_message
@@ -258,3 +266,4 @@ fr:
     where_is_my_friends_avatar_frames_enabled: Activer le système de cadres d'avatar et de décoration de niveau communautaire
     where_is_my_friends_avatar_frames_animated: Activer les effets de lueur animés sur les cadres d'avatar
     where_is_my_friends_avatar_frames_show_pill: Afficher le mini-badge de niveau sous l'avatar
+    where_is_my_friends_practice_invitation_reminder_email_enabled: Autoriser un e-mail de rappel confidentiel (sans détails) pour les invitations en attente

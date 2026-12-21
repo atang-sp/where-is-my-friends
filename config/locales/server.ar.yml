@@ -170,6 +170,14 @@ ar:
         invalid: دعوة الممارسة غير صالحة.
         invalid_state: تمت معالجة هذه الدعوة بالفعل.
         private_messages_unavailable: لا يمكن إنشاء محادثة خاصة لهؤلاء الأعضاء.
+      reminder_email_subject: "[%{site_name}] لديك دعوة ممارسة معلقة"
+      reminder_email_body: |-
+        لديك %{count} دعوة ممارسة معلقة على %{site_name}. لحماية خصوصيتك، لا تتضمن هذه الرسالة تفاصيل المرسل أو الاهتمامات أو الملاحظات أو الموقع.
+
+        المراجعة أو التجاهل من هنا: %{inbox_url}
+        إدارة تفضيلات التذكير: %{preferences_url}
+
+        لا يلزم الرد.
     user_tags:
       notification_title: لقد تلقيت علامة انطباع
       notification_message: اقترح علامة انطباع
@@ -258,3 +266,4 @@ ar:
     where_is_my_friends_avatar_frames_enabled: تمكين إطارات الصور الرمزية لمستوى المجتمع ونظام التزيين
     where_is_my_friends_avatar_frames_animated: تمكين تأثيرات التوهج المتحركة على إطارات الصور الرمزية
     where_is_my_friends_avatar_frames_show_pill: إظهار شارة حبة مصغرة للمستوى تحت الصورة الرمزية
+    where_is_my_friends_practice_invitation_reminder_email_enabled: السماح بإرسال رسالة تذكير واحدة تحمي الخصوصية (دون تفاصيل) لدعوات الممارسة المعلقة لمن فعّل الخيار

@@ -54,6 +54,7 @@ export default class PracticeInvitationModal extends Component {
   @tracked available = false;
   @tracked recipientId = null;
   @tracked channelMode = "chat";
+  @tracked recipientLowActivity = false;
   @tracked interests = [];
   @tracked starterTopics = [];
   @tracked selectedOption = "";
@@ -102,6 +103,7 @@ export default class PracticeInvitationModal extends Component {
     if (!this.username) {
       this.loading = false;
       this.available = false;
+      this.recipientLowActivity = false;
       return;
     }
 
@@ -115,12 +117,14 @@ export default class PracticeInvitationModal extends Component {
       this.available = Boolean(response.available);
       this.recipientId = response.recipient_id ?? null;
       this.channelMode = response.channel_mode ?? "pm";
+      this.recipientLowActivity = Boolean(response.recipient_low_activity);
       this.interests = response.interests ?? [];
       this.starterTopics = response.starter_topics ?? [];
       const first = this.topicOptions[0];
       this.selectedOption = first ? first.value : "";
     } catch {
       this.available = false;
+      this.recipientLowActivity = false;
       this.error = i18n("where_is_my_friends.interests.generic_error");
     } finally {
       this.loading = false;
@@ -164,8 +168,11 @@ export default class PracticeInvitationModal extends Component {
 
     this.confirming = true;
     try {
+      const confirmKey = this.recipientLowActivity
+        ? "where_is_my_friends.practice_invitations.send_confirm_low_activity"
+        : "where_is_my_friends.practice_invitations.send_confirm";
       const confirmed = await this.dialog.confirm({
-        message: i18n("where_is_my_friends.practice_invitations.send_confirm", {
+        message: i18n(confirmKey, {
           username: this.username,
         }),
         confirmButtonLabel:
@@ -259,6 +266,14 @@ export default class PracticeInvitationModal extends Component {
             <p>{{i18n this.channelNoticeKey}}</p>
           {{else if this.available}}
             <p>{{i18n this.channelNoticeKey}}</p>
+            {{#if this.recipientLowActivity}}
+              <p
+                class="where-is-my-friends-invitation-modal__activity-hint"
+                data-test-recipient-low-activity-notice
+              >{{i18n
+                  "where_is_my_friends.practice_invitations.low_activity_notice"
+                }}</p>
+            {{/if}}
 
             {{#if this.error}}
               <div class="alert alert-error" role="alert">{{this.error}}</div>

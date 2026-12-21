@@ -28,7 +28,8 @@ module WhereIsMyFriends
       render json:
                dynamic_feed.discover(
                  before_id: params[:before_id],
-                 limit: params[:limit]
+                 limit: params[:limit],
+                 max_age_days: params[:max_age_days]
                )
     end
 

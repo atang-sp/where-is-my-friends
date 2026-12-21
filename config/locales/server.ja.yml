@@ -170,6 +170,14 @@ ja:
         invalid: プレイの招待が無効です。
         invalid_state: この招待は既に処理されています。
         private_messages_unavailable: 現在、この2人のメンバー間でプライベートメッセージのスレッドを作成できません。
+      reminder_email_subject: "[%{site_name}] 未処理の実践招待があります"
+      reminder_email_body: |-
+        %{site_name} に %{count} 件の未処理の実践招待があります。プライバシー保護のため、このメールには送信者・興味・メモ・位置情報は含まれていません。
+
+        確認または無視する：%{inbox_url}
+        通知設定を変更する：%{preferences_url}
+
+        返信しなくても構いません。
     user_tags:
       notification_title: 印象タグを受け取りました
       notification_message: where_is_my_friends.user_tags.notification_message
@@ -258,3 +266,4 @@ ja:
     where_is_my_friends_avatar_frames_enabled: コミュニティレベルのアバターフレームと装飾システムを有効にする
     where_is_my_friends_avatar_frames_animated: アニメーション付きの光るアバターフレームエフェクトを有効にする
     where_is_my_friends_avatar_frames_show_pill: アバターの下にレベル番号のミニカプセルを表示する
+    where_is_my_friends_practice_invitation_reminder_email_enabled: 未処理の実践招待について、許可した受信者へ詳細を含まないリマインダーメールを1通送る

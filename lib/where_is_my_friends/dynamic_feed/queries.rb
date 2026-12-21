@@ -39,11 +39,17 @@ module WhereIsMyFriends
       end
 
       # Author-diverse discover feed, excluding the viewer's own dynamics.
-      def discover(before_id: nil, limit: nil)
+      def discover(before_id: nil, limit: nil, max_age_days: nil)
         page_size = discovery_page_size(limit)
+        window =
+          if max_age_days.to_i.positive?
+            max_age_days.to_i.clamp(1, 30).days
+          else
+            RECENT_WINDOW
+          end
         scope =
           visible_topics
-            .where("topics.created_at >= ?", RECENT_WINDOW.ago)
+            .where("topics.created_at >= ?", window.ago)
             .where.not(user_id: @viewer.id)
         scope = before_cursor(scope, before_id)
 
