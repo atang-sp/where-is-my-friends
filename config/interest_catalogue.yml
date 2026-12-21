@@ -29,12 +29,14 @@ groups:
     interests:
       - key: active_role
         name: 主动
+        aliases: [男主, 女主, 女主人]
         related: [switch_role, passive_role]
         topic_keywords: [主动方, 主属性, 找主]
       - key: passive_role
         name: 被动
+        aliases: [男贝, 女贝, 找贝]
         related: [switch_role, active_role]
-        topic_keywords: [被动方, 贝属性, 找贝]
+        topic_keywords: [被动方, 贝属性, 找贝, 男贝, 女贝]
       - key: switch_role
         name: 双向
         related: [active_role, passive_role]
@@ -52,16 +54,18 @@ groups:
     interests:
       - key: pure_practice
         name: 纯实践
+        aliases: [打屁股, sp, spank]
         related: [discipline, game_interaction, scenario]
         topic_tags: [spank]
         topic_keywords: [实践, 实战, 打屁股]
       - key: discipline
         name: 惩戒管教
-        aliases: [训诫, 打屁股]
+        aliases: [训诫, 打屁股, sp, spank]
         related: [pure_practice, serious_mood, ritual]
         topic_keywords: [惩戒, 管教, 训诫, 打屁股]
       - key: game_interaction
         name: 游戏互动
+        aliases: [游戏]
         related: [pure_practice, lighthearted_mood, scenario, game_creation]
         topic_tags: [sp飞行棋, sp大富翁]
         topic_keywords: [游戏, 飞行棋, 大富翁, 棋盘]
@@ -251,6 +255,7 @@ groups:
     interests:
       - key: buttocks
         name: 臀部
+        aliases: [屁股]
         related: [back_thigh, front_thigh]
         topic_keywords: [臀部, 屁股]
       - key: back_thigh
@@ -369,7 +374,7 @@ groups:
         topic_keywords: [小说, 故事, ai互动]
       - key: game_creation
         name: 游戏创作
-        aliases: [sp飞行棋, sp大富翁]
+        aliases: [游戏, sp飞行棋, sp大富翁]
         related: [game_interaction, fiction]
         topic_tags: [sp飞行棋, sp大富翁]
         topic_keywords: [飞行棋, 大富翁, 棋盘, 游戏]

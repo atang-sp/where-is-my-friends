@@ -50,6 +50,21 @@ module WhereIsMyFriends
       "/new-topic?#{URI.encode_www_form(query).gsub("%2C", ",")}"
     end
 
+    def self.search_url(city_key)
+      city = city_key.to_s.strip
+      return if city.blank?
+
+      category = target_category
+      area =
+        if category.present? && SiteSetting.tagging_enabled
+          resolve_area(city, area_pairs(category))
+        end
+      query = [city]
+      query << "category:#{category.id}" if category.present?
+      query << "tags:#{area[:child]}" if area.present?
+      "/search?q=#{URI.encode_www_form_component(query.join(" "))}"
+    end
+
     def self.desired_area_tag(city_key)
       key = city_key.to_s.downcase
       return CITY_TAG_ALIASES[key] if CITY_TAG_ALIASES.key?(key)
@@ -159,9 +174,14 @@ module WhereIsMyFriends
 
     def self.resolve_area(city_key, pairs)
       desired_tag = desired_area_tag(city_key)
-      return if desired_tag.blank?
-
-      matches = pairs.select { |pair| pair[:child] == desired_tag }
+      matches =
+        if desired_tag.present?
+          pairs.select { |pair| pair[:child] == desired_tag }
+        else
+          []
+        end
+      matches =
+        pairs.select { |pair| pair[:child] == city_key.to_s } if matches.empty?
       matches.one? ? matches.first : nil
     end
     private_class_method :resolve_area

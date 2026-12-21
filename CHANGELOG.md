@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.34.0 — 2026-12-21
+
+- Add community search-term aliases and keywords (`男贝`, `女贝`, `找贝`, `男主`, `女主`, `女主人`, `屁股`, `sp`, `spank`, `游戏`, `打屁股`) across curated interests, and serialize curated topic keywords so onboarding search matches names, aliases, and keywords.
+- Build category- and area-scoped local topic search URLs from `LocalTopics.search_url`, expose them in nearby and city preview responses, and prefer them in the discovery results panel with the city-search fallback.
+- Resolve province-level location labels directly against configured area tags so `辽宁`, `吉林`, and similar labels map to local-topic tags and composers.
+
 ## 1.33.1 — 2026-12-13
 
 - Require an explicit confirmation dialog before sending a one-to-one practice invitation, naming the recipient and offering explicit “确认发送 / 取消” actions to prevent accidental sends.

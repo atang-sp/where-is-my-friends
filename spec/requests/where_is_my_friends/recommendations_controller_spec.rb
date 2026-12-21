@@ -234,6 +234,13 @@ RSpec.describe WhereIsMyFriends::RecommendationsController do
       expect(
         response.parsed_body.fetch("catalogue").pluck("name")
       ).not_to include(recent_tag.name)
+      pure_practice =
+        response
+          .parsed_body
+          .fetch("catalogue")
+          .find { |entry| entry["name"] == "纯实践" }
+      expect(pure_practice.fetch("aliases")).to include("打屁股", "sp")
+      expect(pure_practice.fetch("keywords")).to include("打屁股")
       expect(response.parsed_body.fetch("selection_limits")).to eq(
         "minimum" => 3,
         "maximum" => 20

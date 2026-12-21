@@ -1162,6 +1162,27 @@ acceptance("Where Is My Friends | city discovery", function (needs) {
     assert.dom("[data-test-empty-invitation]").exists();
   });
 
+  test("empty state prefers the server-scoped local topic search URL", async function (assert) {
+    api.initial = readyState();
+    api.nearby = {
+      state: "empty",
+      users: [],
+      local_topics: [],
+      local_topic_search_url:
+        "/search?q=%E4%B8%8A%E6%B5%B7+category%3A7+tags%3A%E4%B8%8A%E6%B5%B7",
+    };
+
+    await visit("/where-is-my-friends");
+
+    assert
+      .dom("[data-test-local-topics]")
+      .hasText("Browse local topics")
+      .hasAttribute(
+        "href",
+        "/search?q=%E4%B8%8A%E6%B5%B7+category%3A7+tags%3A%E4%B8%8A%E6%B5%B7"
+      );
+  });
+
   test("empty state starts a local topic and keeps browsing as a secondary action", async function (assert) {
     api.initial = readyState();
     api.nearby = {

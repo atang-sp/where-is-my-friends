@@ -41,6 +41,8 @@ module WhereIsMyFriends
           )
         aliases = Array(entry["aliases"])
         payload[:aliases] = aliases if aliases.present?
+        keywords = Array(entry["topic_keywords"])
+        payload[:keywords] = keywords if keywords.present?
         payload
       end
 

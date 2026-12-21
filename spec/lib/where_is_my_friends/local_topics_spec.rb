@@ -144,13 +144,14 @@ RSpec.describe WhereIsMyFriends::LocalTopics do
   end
 
   it "maps Chinese provinces and explicit international aliases to existing tag pairs" do
-    add_area_group("中国", "江苏")
+    add_area_group("中国", "江苏", "辽宁")
     add_area_group("日本", "东京都", "大阪府")
     add_area_group("北美", "美国")
     add_area_group("欧洲", "英国")
     add_area_group("大洋洲", "澳大利亚")
 
     expect(described_class.area_for("苏州")).to eq(parent: "中国", child: "江苏")
+    expect(described_class.area_for("辽宁")).to eq(parent: "中国", child: "辽宁")
     expect(described_class.area_for("Tokyo")).to eq(parent: "日本", child: "东京都")
     expect(described_class.area_for("osaka")).to eq(parent: "日本", child: "大阪府")
     expect(described_class.area_for("new york")).to eq(
@@ -162,6 +163,24 @@ RSpec.describe WhereIsMyFriends::LocalTopics do
       parent: "大洋洲",
       child: "澳大利亚"
     )
+  end
+
+  it "builds category- and area-scoped local topic search URLs" do
+    add_area_group("中国", "上海", "江苏")
+
+    expect(described_class.search_url("上海")).to eq(
+      "/search?q=#{URI.encode_www_form_component("上海 category:#{category.id} tags:上海")}"
+    )
+    expect(described_class.search_url("苏州")).to eq(
+      "/search?q=#{URI.encode_www_form_component("苏州 category:#{category.id} tags:江苏")}"
+    )
+  end
+
+  it "falls back to an unscoped city search without a target category" do
+    SiteSetting.where_is_my_friends_target_category_id = ""
+
+    expect(described_class.search_url("上海")).to eq("/search?q=%E4%B8%8A%E6%B5%B7")
+    expect(described_class.search_url("")).to be_nil
   end
 
   it "falls back to a category-only composer for an unmapped location or disabled tagging" do

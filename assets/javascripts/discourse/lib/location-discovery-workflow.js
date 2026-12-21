@@ -52,6 +52,7 @@ export default class LocationDiscoveryWorkflow {
   @tracked previewLoading = false;
   @tracked selectedPreviewRadius = null;
   @tracked composeUrl = null;
+  @tracked serverLocalTopicSearchUrl = null;
   resultsRequestId = 0;
   previewRequestId = 0;
 
@@ -354,7 +355,10 @@ export default class LocationDiscoveryWorkflow {
   }
 
   get localTopicSearchUrl() {
-    return `/search?q=${encodeURIComponent(this.location?.city ?? "")}`;
+    return (
+      this.serverLocalTopicSearchUrl ??
+      `/search?q=${encodeURIComponent(this.location?.city ?? "")}`
+    );
   }
 
   get localTopicComposeUrl() {
@@ -406,6 +410,7 @@ export default class LocationDiscoveryWorkflow {
       this.selectedPreviewRadius = null;
       this.previewRequestId += 1;
       this.previewLoading = false;
+      this.serverLocalTopicSearchUrl = null;
     }
     if (Object.hasOwn(patch, "region")) {
       this.region = patch.region;
@@ -589,6 +594,7 @@ export default class LocationDiscoveryWorkflow {
       this.expandedRadiusKm = response.expanded_radius_km ?? null;
       this.mutualIntentFallback = response.mutual_intent_fallback ?? false;
       this.composeUrl = response.local_topic_compose_url ?? null;
+      this.serverLocalTopicSearchUrl = response.local_topic_search_url ?? null;
       this.discoveryState =
         this.availableUsers.length > 0
           ? "ready"
@@ -752,6 +758,7 @@ export default class LocationDiscoveryWorkflow {
       this.users = [];
       this.cityGroups = [];
       this.composeUrl = null;
+      this.serverLocalTopicSearchUrl = null;
       this.discoveryState = "setup";
       this.memberFilter = "";
       this.activeFilters = {};
