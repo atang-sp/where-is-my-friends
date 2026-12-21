@@ -133,6 +133,7 @@ module(
       this.owner.register("service:modal", modalStub, { instantiate: false });
       this.siteSettings.where_is_my_friends_enabled = true;
       this.siteSettings.where_is_my_friends_user_tags_enabled = true;
+      this.currentUser.set("id", 10);
       const currentUserId = this.currentUser.id;
 
       pretender.get(
@@ -160,6 +161,7 @@ module(
         </template>
       );
 
+      assert.dom("[data-test-chat-practice-completed='99']").exists();
       assert.dom("[data-test-chat-propose-partner-tag='99']").exists();
       await click("[data-test-chat-propose-partner-tag='99']");
 
@@ -175,6 +177,7 @@ module(
     test("hides impression tag proposal when disabled or not mutually completed", async function (assert) {
       this.siteSettings.where_is_my_friends_enabled = true;
       this.siteSettings.where_is_my_friends_user_tags_enabled = false;
+      this.currentUser.set("id", 10);
       const currentUserId = this.currentUser.id;
 
       pretender.get(
