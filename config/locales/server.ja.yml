@@ -5,6 +5,17 @@ ja:
     invalid_interests: 現在表示されている興味・関心を3〜20個選択し、各カテゴリの上限を超えないようにしてください。
     invalid_purpose: 現在フォーラムを利用する主な目的を選択してください。
     invalid_recommendation: このおすすめは現在ご利用いただけません。
+    published_page:
+      locked_heading: "続きの %{count} 章は返信で解除されます"
+      locked_subtitle: "%{site_title} にログインし、このトピックに返信すると全文を読めます"
+      locked_cta: "%{site_title} にログインして返信し %{count} 章を解除"
+      locked_badge: "返信で表示"
+      floor_label: "%{number} 件目の投稿"
+      approx_chars: "約 %{count} 文字"
+      discussion_count: "%{count} 件の読者コメント・感想があります"
+      discussion_prompt: "%{site_title} にログインしてすべてのコメントを読む"
+      discussion_empty_prompt: "気に入りましたか？%{site_title} で感想を投稿しましょう"
+      discussion_cta: "%{site_title} で開く"
     flying_chess:
       invalid_claim: このゲームの完了証明は無効または期限切れです。
       already_claimed: このゲームの枠は既に受け取られているか、あなたのアカウントで既に受け取り済みです。
@@ -267,3 +278,5 @@ ja:
     where_is_my_friends_avatar_frames_animated: アニメーション付きの光るアバターフレームエフェクトを有効にする
     where_is_my_friends_avatar_frames_show_pill: アバターの下にレベル番号のミニカプセルを表示する
     where_is_my_friends_practice_invitation_reminder_email_enabled: 未処理の実践招待について、許可した受信者へ詳細を含まないリマインダーメールを1通送る
+    where_is_my_friends_published_page_author_posts_enabled: "公開ページ（/pub/）に投稿者の公開続きを自動表示し、[reply-visible] の章をログイン解除カードに折りたたむ"
+    where_is_my_friends_published_page_max_author_posts: "公開ページに表示する投稿者の後続投稿の最大件数"

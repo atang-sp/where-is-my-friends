@@ -5,6 +5,17 @@ es:
     invalid_interests: Elige entre 3 y 20 intereses visibles actualmente sin exceder ningún límite de grupo.
     invalid_purpose: Elige tu razón actual para usar la comunidad.
     invalid_recommendation: Esa recomendación ya no está disponible.
+    published_page:
+      locked_heading: "%{count} capítulo(s) más requieren responder para desbloquear"
+      locked_subtitle: "Inicia sesión en %{site_title} y responde a este tema para leer los capítulos completos"
+      locked_cta: "Inicia sesión en %{site_title} y desbloquea %{count} capítulo(s)"
+      locked_badge: "Responder para ver"
+      floor_label: "Publicación #%{number}"
+      approx_chars: "~%{count} caracteres"
+      discussion_count: "%{count} respuestas y comentarios de lectores"
+      discussion_prompt: "Inicia sesión en %{site_title} para ver todos los comentarios"
+      discussion_empty_prompt: "¿Te gustó? Únete a la conversación en %{site_title}"
+      discussion_cta: "Abrir en %{site_title}"
     flying_chess:
       invalid_claim: Esta reclamación de finalización del juego es inválida o expiró.
       already_claimed: Este asiento ya ha sido reclamado, o tu cuenta ya reclamó esta partida.
@@ -267,3 +278,5 @@ es:
     where_is_my_friends_avatar_frames_animated: Habilitar efectos de brillo animado en los marcos de avatar
     where_is_my_friends_avatar_frames_show_pill: Mostrar mini píldora de nivel debajo del avatar
     where_is_my_friends_practice_invitation_reminder_email_enabled: Permitir un correo de recordatorio privado (sin detalles) para invitaciones pendientes cuando el usuario lo active
+    where_is_my_friends_published_page_author_posts_enabled: "Mostrar automáticamente las publicaciones públicas del autor en páginas publicadas (/pub/) y contraer los capítulos [reply-visible] en una tarjeta para desbloquear"
+    where_is_my_friends_published_page_max_author_posts: "Número máximo de publicaciones posteriores del autor mostradas en una página publicada"

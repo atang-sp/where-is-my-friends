@@ -5,6 +5,17 @@ de:
     invalid_interests: Wählen Sie 3 bis 20 aktuell sichtbare Interessen, ohne ein Gruppenlimit zu überschreiten.
     invalid_purpose: Wählen Sie Ihren aktuellen Grund für die Nutzung der Community.
     invalid_recommendation: Diese Empfehlung ist nicht mehr verfügbar.
+    published_page:
+      locked_heading: "%{count} weitere Kapitel erfordern eine Antwort zum Freischalten"
+      locked_subtitle: "Melde dich bei %{site_title} an und antworte auf dieses Thema, um die vollständigen Kapitel zu lesen"
+      locked_cta: "Bei %{site_title} anmelden & %{count} Kapitel freischalten"
+      locked_badge: "Antworten zum Lesen"
+      floor_label: "Beitrag #%{number}"
+      approx_chars: "ca. %{count} Zeichen"
+      discussion_count: "%{count} Leserkommentare & Diskussionen"
+      discussion_prompt: "Melde dich bei %{site_title} an, um alle Kommentare zu lesen"
+      discussion_empty_prompt: "Gefällt dir der Beitrag? Diskutiere auf %{site_title} mit"
+      discussion_cta: "Auf %{site_title} öffnen"
     flying_chess:
       invalid_claim: Dieser Anspruch auf Spielabschluss ist ungültig oder abgelaufen.
       already_claimed: Dieser Platz wurde bereits beansprucht oder Ihr Konto hat dieses Spiel bereits beansprucht.
@@ -267,3 +278,5 @@ de:
     where_is_my_friends_avatar_frames_animated: Animierte Leuchteffekte auf Avatar-Rahmen aktivieren
     where_is_my_friends_avatar_frames_show_pill: Mini-Pillen-Abzeichen unter dem Avatar anzeigen
     where_is_my_friends_practice_invitation_reminder_email_enabled: Eine datenschutzfreundliche E-Mail-Erinnerung ohne Details für offene Einladungen erlauben
+    where_is_my_friends_published_page_author_posts_enabled: "Öffentliche Folgebeiträge des Autors automatisch auf veröffentlichten Seiten (/pub/) anzeigen und [reply-visible]-Kapitel als Anmelde-Karte einklappen"
+    where_is_my_friends_published_page_max_author_posts: "Maximale Anzahl von Folgebeiträgen des Autors auf einer veröffentlichten Seite"

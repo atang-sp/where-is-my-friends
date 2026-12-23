@@ -5,6 +5,17 @@ zh_CN:
     invalid_interests: 请选择 3 至 20 个当前可见的兴趣，并确保每个分类未超出上限
     invalid_purpose: 请选择你当前使用论坛的主要目的
     invalid_recommendation: 这条推荐已不可用
+    published_page:
+      locked_heading: "后续 %{count} 章需回复解锁"
+      locked_subtitle: "登录 %{site_title} 并回复本帖即可解锁完整后续章节"
+      locked_cta: "登录 %{site_title} 并回复解锁后续 %{count} 章"
+      locked_badge: "回复可见"
+      floor_label: "第 %{number} 楼"
+      approx_chars: "约 %{count} 字"
+      discussion_count: "已有 %{count} 条读者回复与讨论"
+      discussion_prompt: "登录 %{site_title} 查看全部书评并参与互动"
+      discussion_empty_prompt: "喜欢这篇内容？登录 %{site_title} 参与讨论或收藏"
+      discussion_cta: "前往 %{site_title} 查看"
     flying_chess:
       invalid_claim: 本局完成凭证无效或已过期
       already_claimed: 本局席位已被认领，或你的账号已经认领过本局
@@ -267,3 +278,5 @@ zh_CN:
     where_is_my_friends_avatar_frames_animated: 开启动态流光头像框特效
     where_is_my_friends_avatar_frames_show_pill: 在头像下方显示等级数字微型胶囊
     where_is_my_friends_practice_invitation_reminder_email_enabled: 允许在 48 小时未处理提醒时，向已开启选项的收件人发送一封不含细节的站外提醒邮件
+    where_is_my_friends_published_page_author_posts_enabled: "在公开页面（/pub/）自动展示楼主的公开续写楼层，并将 [reply-visible] 章节折叠为登录解锁卡片"
+    where_is_my_friends_published_page_max_author_posts: "公开页面最多展示的楼主后续楼层数量"

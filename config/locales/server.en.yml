@@ -5,6 +5,17 @@ en:
     invalid_interests: Choose 3 to 20 currently visible interests without exceeding any group limit.
     invalid_purpose: Choose your current reason for using the community.
     invalid_recommendation: That recommendation is no longer available.
+    published_page:
+      locked_heading: "%{count} more chapter(s) require a reply to unlock"
+      locked_subtitle: "Sign in to %{site_title} and reply to this topic to read the full chapters"
+      locked_cta: "Sign in to %{site_title} & reply to unlock %{count} chapter(s)"
+      locked_badge: "Reply to view"
+      floor_label: "Post #%{number}"
+      approx_chars: "~%{count} chars"
+      discussion_count: "%{count} reader replies & discussions"
+      discussion_prompt: "Sign in to %{site_title} to read all comments and join the discussion"
+      discussion_empty_prompt: "Enjoyed reading? Sign in to %{site_title} to discuss or bookmark"
+      discussion_cta: "Open on %{site_title}"
     flying_chess:
       invalid_claim: This game completion claim is invalid or expired.
       already_claimed: This seat has already been claimed, or your account already claimed this game.
@@ -267,3 +278,5 @@ en:
     where_is_my_friends_avatar_frames_animated: Enable animated glow effects on avatar frames
     where_is_my_friends_avatar_frames_show_pill: Show level mini-pill badge under avatar
     where_is_my_friends_practice_invitation_reminder_email_enabled: Allow one privacy-safe email reminder (no sender, interest, note, or location details) for pending practice invitations when opted in
+    where_is_my_friends_published_page_author_posts_enabled: "Automatically render the topic author’s public follow-up posts on published pages (/pub/) and collapse [reply-visible] chapters into a login-to-unlock card"
+    where_is_my_friends_published_page_max_author_posts: "Maximum number of follow-up posts by the topic author shown on a published page"

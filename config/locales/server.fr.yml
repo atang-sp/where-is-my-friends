@@ -5,6 +5,17 @@ fr:
     invalid_interests: Choisissez 3 à 20 intérêts actuellement visibles sans dépasser aucune limite de groupe.
     invalid_purpose: Choisissez votre raison actuelle d'utiliser la communauté.
     invalid_recommendation: Cette recommandation n'est plus disponible.
+    published_page:
+      locked_heading: "%{count} chapitre(s) supplémentaire(s) nécessitent une réponse pour être débloqués"
+      locked_subtitle: "Connectez-vous à %{site_title} et répondez à ce sujet pour lire la suite"
+      locked_cta: "Se connecter à %{site_title} et débloquer %{count} chapitre(s)"
+      locked_badge: "Répondre pour voir"
+      floor_label: "Message #%{number}"
+      approx_chars: "env. %{count} caractères"
+      discussion_count: "%{count} réponses et commentaires de lecteurs"
+      discussion_prompt: "Connectez-vous à %{site_title} pour lire tous les commentaires"
+      discussion_empty_prompt: "Ce texte vous a plu ? Discutez-en sur %{site_title}"
+      discussion_cta: "Ouvrir sur %{site_title}"
     flying_chess:
       invalid_claim: Cette réclamation de fin de partie est invalide ou expirée.
       already_claimed: Cette place a déjà été réclamée, ou votre compte a déjà réclamé cette partie.
@@ -267,3 +278,5 @@ fr:
     where_is_my_friends_avatar_frames_animated: Activer les effets de lueur animés sur les cadres d'avatar
     where_is_my_friends_avatar_frames_show_pill: Afficher le mini-badge de niveau sous l'avatar
     where_is_my_friends_practice_invitation_reminder_email_enabled: Autoriser un e-mail de rappel confidentiel (sans détails) pour les invitations en attente
+    where_is_my_friends_published_page_author_posts_enabled: "Afficher automatiquement les messages publics suivants de l’auteur sur les pages publiées (/pub/) et replier les chapitres [reply-visible] dans une carte de déverrouillage"
+    where_is_my_friends_published_page_max_author_posts: "Nombre maximal de messages suivants de l’auteur affichés sur une page publiée"

@@ -1,0 +1,112 @@
+<%- serial = WhereIsMyFriends::PublishedPageSerial.build(@topic, guardian: guardian) %>
+<%- topic_url = "#{@site_url}#{@topic.relative_url}" %>
+<%- site_title = SiteSetting.title %>
+
+<div class="published-page-header">
+  <div class="published-page-header-wrapper">
+    <%- if @logo.present? %>
+      <a href="<%= @site_url %>">
+        <img class="published-page-logo" src="<%= @logo.url %>"/>
+      </a>
+    <%- end -%>
+    <h1 class="published-page-title"><%= @topic.title %></h1>
+  </div>
+</div>
+
+<div class="published-page-content-wrapper">
+  <div class="published-page-content-header">
+    <div class="published-page-author">
+      <img class="avatar" src="<%= @topic.user.avatar_template.gsub('{size}', '90') %>">
+      <div class="published-page-author-details">
+        <div class="username"><%= @topic.user.username %></div>
+        <div class="topic-created-at"><%= short_date(@topic.created_at) %></div>
+      </div>
+    </div>
+  </div>
+
+  <%- if (first_post = @topic.first_post).present? %>
+    <div id="published-post-1" class="published-page-content-body wimf-pub-anchor">
+      <%- if serial[:first_post_hidden] %>
+        <%= t("flagging.user_must_edit").html_safe %>
+      <%- elsif serial[:first_post_html].present? %>
+        <%= serial[:first_post_html].html_safe %>
+      <%- end %>
+    </div>
+  <%- end -%>
+
+  <%- if serial[:enabled] %>
+    <%- serial[:blocks].each do |block| %>
+      <%- if block[:type] == :post %>
+        <article id="published-post-<%= block[:post_number] %>" class="published-page-content-body wimf-pub-post wimf-pub-anchor">
+          <%= block[:cooked].html_safe %>
+        </article>
+      <%- elsif block[:type] == :locked_group %>
+        <%- locked_group_count = block[:chapters].length %>
+        <section class="wimf-pub-locked-card" aria-label="<%= I18n.t('where_is_my_friends.published_page.locked_heading', count: locked_group_count) %>">
+          <div class="wimf-pub-locked-header">
+            <span class="wimf-pub-lock-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </span>
+            <div class="wimf-pub-locked-heading-group">
+              <h2 class="wimf-pub-locked-title">
+                <%= I18n.t("where_is_my_friends.published_page.locked_heading", count: locked_group_count) %>
+              </h2>
+              <p class="wimf-pub-locked-subtitle">
+                <%= I18n.t("where_is_my_friends.published_page.locked_subtitle", site_title: site_title) %>
+              </p>
+            </div>
+          </div>
+
+          <ul class="wimf-pub-locked-list">
+            <%- block[:chapters].each do |chapter| %>
+              <li id="published-post-<%= chapter[:post_number] %>" class="wimf-pub-locked-item wimf-pub-anchor">
+                <span class="wimf-pub-locked-badge">
+                  <%= I18n.t("where_is_my_friends.published_page.locked_badge") %>
+                </span>
+                <span class="wimf-pub-locked-item-title">
+                  <%= chapter[:title].presence || I18n.t("where_is_my_friends.published_page.floor_label", number: chapter[:post_number]) %>
+                </span>
+                <%- if chapter[:approx_chars].to_i > 0 %>
+                  <span class="wimf-pub-locked-item-meta">
+                    <%= I18n.t("where_is_my_friends.published_page.approx_chars", count: ActiveSupport::NumberHelper.number_to_delimited(chapter[:approx_chars])) %>
+                  </span>
+                <%- end %>
+              </li>
+            <%- end %>
+          </ul>
+
+          <div class="wimf-pub-locked-actions">
+            <a class="wimf-pub-cta-btn" href="<%= topic_url %>">
+              <%= I18n.t("where_is_my_friends.published_page.locked_cta", site_title: site_title, count: locked_group_count) %>
+            </a>
+          </div>
+        </section>
+      <%- end %>
+    <%- end %>
+
+    <%- if serial[:community_reply_count] > 0 || serial[:blocks].any? %>
+      <section class="wimf-pub-discussion-cta">
+        <div class="wimf-pub-discussion-text">
+          <%- if serial[:community_reply_count] > 0 %>
+            <h2 class="wimf-pub-discussion-title">
+              <%= I18n.t("where_is_my_friends.published_page.discussion_count", count: serial[:community_reply_count]) %>
+            </h2>
+            <p class="wimf-pub-discussion-subtitle">
+              <%= I18n.t("where_is_my_friends.published_page.discussion_prompt", site_title: site_title) %>
+            </p>
+          <%- else %>
+            <p class="wimf-pub-discussion-subtitle">
+              <%= I18n.t("where_is_my_friends.published_page.discussion_empty_prompt", site_title: site_title) %>
+            </p>
+          <%- end %>
+        </div>
+        <a class="wimf-pub-secondary-btn" href="<%= topic_url %>">
+          <%= I18n.t("where_is_my_friends.published_page.discussion_cta", site_title: site_title) %>
+        </a>
+      </section>
+    <%- end %>
+  <%- end %>
+</div>
