@@ -5,6 +5,17 @@ ru:
     invalid_interests: Выберите от 3 до 20 видимых в настоящее время интересов, не превышая лимит ни одной из групп.
     invalid_purpose: Выберите вашу текущую причину использования сообщества.
     invalid_recommendation: Эта рекомендация больше не доступна.
+    published_page:
+      locked_heading: "Ещё %{count} гл. откроются после ответа"
+      locked_subtitle: "Войдите в %{site_title} и ответьте в этой теме, чтобы прочитать продолжение полностью"
+      locked_cta: "Войти в %{site_title} и открыть %{count} гл."
+      locked_badge: "Ответ для просмотра"
+      floor_label: "Сообщение #%{number}"
+      approx_chars: "~%{count} симв."
+      discussion_count: "Ответов и обсуждений читателей: %{count}"
+      discussion_prompt: "Войдите в %{site_title}, чтобы прочитать все комментарии"
+      discussion_empty_prompt: "Понравилось? Присоединяйтесь к обсуждению в %{site_title}"
+      discussion_cta: "Открыть в %{site_title}"
     flying_chess:
       invalid_claim: Заявка на завершение этой игры недействительна или просрочена.
       already_claimed: Это место уже занято, или ваш аккаунт уже зарегистрировал эту игру.
@@ -267,3 +278,5 @@ ru:
     where_is_my_friends_avatar_frames_animated: Включить анимированные эффекты свечения на рамках аватаров
     where_is_my_friends_avatar_frames_show_pill: Показывать значок уровня-таблетки под аватаром
     where_is_my_friends_practice_invitation_reminder_email_enabled: Разрешить одно конфиденциальное напоминание по e-mail (без деталей) о приглашениях без ответа
+    where_is_my_friends_published_page_author_posts_enabled: "Автоматически показывать публичные продолжения автора на опубликованных страницах (/pub/) и сворачивать главы [reply-visible] в карточку разблокировки"
+    where_is_my_friends_published_page_max_author_posts: "Максимальное количество последующих сообщений автора на опубликованной странице"

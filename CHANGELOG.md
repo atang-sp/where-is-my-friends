@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.37.0 — 2026-12-23
+
+- Enhance Discourse Page Publishing (`/pub/<slug>`) for serialized topics (Option 2a — privacy-preserving preview + login-to-unlock conversion): render Post #1 plus all subsequent public regular posts by the topic author while strictly withholding `[reply-visible]` chapters server-side inside a grouped locked-chapters card (title, approx char count, `#published-post-N` anchor, and CTA link to the topic).
+- Rewrite same-topic TOC links (e.g. `/t/topic/<id>/2`) to `#published-post-2` inside rendered author posts and add scroll margins for the sticky published-page header.
+- Keep member comments and usernames private on `/pub/` while showing only the aggregate community reply count in a bottom discussion CTA card.
+- Add site settings `where_is_my_friends_published_page_author_posts_enabled` (default `true`) and `where_is_my_friends_published_page_max_author_posts` (default `50`) plus full 9-language server translations.
+
 ## 1.36.0 — 2026-12-21
 
 - Prioritize recently active members in local discovery across four tiers (7d, 30d, 90d, inactive), expose a coarse `recently_active` badge on member cards (respecting `hide_presence`), and show a privacy-safe low-activity notice in `<PracticeInvitationModal>` when a recipient has not logged in within 30 days.

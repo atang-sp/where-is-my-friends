@@ -5,6 +5,17 @@ ar:
     invalid_interests: اختر من 3 إلى 20 اهتمامًا مرئيًا حاليًا دون تجاوز أي حد للمجموعة.
     invalid_purpose: اختر سببك الحالي لاستخدام المجتمع.
     invalid_recommendation: هذه التوصية لم تعد متاحة.
+    published_page:
+      locked_heading: "تتطلب %{count} فصول إضافية الرد لفتحها"
+      locked_subtitle: "سجّل الدخول إلى %{site_title} ورد على هذا الموضوع لقراءة الفصول كاملة"
+      locked_cta: "سجّل الدخول إلى %{site_title} وافتح %{count} فصول"
+      locked_badge: "الرد للعرض"
+      floor_label: "المشاركة #%{number}"
+      approx_chars: "نحو %{count} حرف"
+      discussion_count: "%{count} من ردود وتعليقات القراء"
+      discussion_prompt: "سجّل الدخول إلى %{site_title} لقراءة جميع التعليقات والمشاركة"
+      discussion_empty_prompt: "هل أعجبك النص؟ شارك برأيك في %{site_title}"
+      discussion_cta: "افتح في %{site_title}"
     flying_chess:
       invalid_claim: مطالبة إكمال اللعبة هذه غير صالحة أو منتهية الصلاحية.
       already_claimed: تمت المطالبة بهذا المقعد بالفعل، أو طالب حسابك بهذه اللعبة مسبقًا.
@@ -267,3 +278,5 @@ ar:
     where_is_my_friends_avatar_frames_animated: تمكين تأثيرات التوهج المتحركة على إطارات الصور الرمزية
     where_is_my_friends_avatar_frames_show_pill: إظهار شارة حبة مصغرة للمستوى تحت الصورة الرمزية
     where_is_my_friends_practice_invitation_reminder_email_enabled: السماح بإرسال رسالة تذكير واحدة تحمي الخصوصية (دون تفاصيل) لدعوات الممارسة المعلقة لمن فعّل الخيار
+    where_is_my_friends_published_page_author_posts_enabled: "عرض ردود الكاتب العامة تلقائياً في الصفحات المنشورة (/pub/) وطي الفصول المحمية بـ [reply-visible] داخل بطاقة تسجيل دخول لفتحها"
+    where_is_my_friends_published_page_max_author_posts: "الحد الأقصى لعدد ردود الكاتب اللاحقة المعروضة في الصفحة المنشورة"

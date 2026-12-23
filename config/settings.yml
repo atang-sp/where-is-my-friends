@@ -349,3 +349,19 @@ plugins:
     description: "在头像下方显示等级数字微型胶囊"
     category: "where_is_my_friends"
     translated: true
+
+  where_is_my_friends_published_page_author_posts_enabled:
+    default: true
+    type: bool
+    description: "在公开页面（/pub/）自动展示楼主的公开续写楼层，并将 [reply-visible] 章节折叠为登录解锁卡片"
+    category: "where_is_my_friends"
+    translated: true
+
+  where_is_my_friends_published_page_max_author_posts:
+    default: 50
+    min: 1
+    max: 200
+    type: integer
+    description: "公开页面最多展示的楼主后续楼层数量"
+    category: "where_is_my_friends"
+    translated: true
