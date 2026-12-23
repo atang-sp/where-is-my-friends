@@ -159,11 +159,11 @@ after_initialize do
   end
 
   published_pages_view_path = File.expand_path("app/views", __dir__)
-  if PublishedPagesController
-       .view_paths
-       .map(&:to_s)
-       .exclude?(published_pages_view_path)
-    PublishedPagesController.prepend_view_path(published_pages_view_path)
+  reloadable_patch do
+    if PublishedPagesController.view_paths.first.to_s !=
+         published_pages_view_path
+      PublishedPagesController.prepend_view_path(published_pages_view_path)
+    end
   end
 
   SeedFu.fixture_paths << Rails
