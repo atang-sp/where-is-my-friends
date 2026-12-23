@@ -3,7 +3,7 @@
 RSpec.describe WhereIsMyFriends::PublishedPageSerial do
   fab!(:author, :user)
   fab!(:reader, :user)
-  fab!(:topic) { Fabricate(:topic, user: author, title: "小贝乐园") }
+  fab!(:topic) { Fabricate(:topic, user: author, title: "《小贝乐园》 职场连载小说合集 五章公开试读") }
 
   before do
     SiteSetting.where_is_my_friends_enabled = true
@@ -16,46 +16,56 @@ RSpec.describe WhereIsMyFriends::PublishedPageSerial do
       :post,
       topic: topic,
       user: author,
-      raw: "简介\n\n[第一章](/t/topic/#{topic.id}/2)\n[第二章](/t/topic/#{topic.id}/3)\n[第三章](https://example.com/t/slug/#{topic.id}/4)\n[外部链接](https://other.example/t/topic/#{topic.id}/2)",
+      raw: "作品简介与阅读目录导览，请点击下方章节跳转阅读。\n\n[第一章](/t/topic/#{topic.id}/2)\n[第二章](/t/topic/#{topic.id}/3)\n[第三章](#{Discourse.base_url}/t/slug/#{topic.id}/4)\n[外部链接](https://other.example/t/topic/#{topic.id}/2)",
     )
     Fabricate(
       :post,
       topic: topic,
       user: author,
-      raw: "# 第1章 封培第一夜\n\n公开正文内容。",
+      raw: "# 第1章 封培第一夜\n\n这是公开可见的第一章正文试读内容，欢迎读者浏览。",
     )
     Fabricate(
       :post,
       topic: topic,
       user: author,
-      raw: "[reply-visible]\n# 第2章 姐姐的规矩\n\nSECRET_CH2_BODY",
+      raw: "[reply-visible]\n# 第2章 姐姐的规矩\n\n这是需要回复解锁的第二章正文 secret_ch2_body_hidden。",
     )
     Fabricate(
       :post,
       topic: topic,
       user: author,
-      raw: "[REPLY-VISIBLE]\n第二段章节标题\n\nSECRET_CH3_BODY",
+      raw: "[REPLY-VISIBLE]\n第二段章节标题\n\n这是需要回复解锁的第三章正文 secret_ch3_body_hidden。",
     )
     Fabricate(
       :post,
       topic: topic,
       user: author,
-      raw: "番外公开内容。",
+      raw: "这是番外公开内容，这一楼没有设置回复可见标记，应该完整公开展示。",
     )
-    Fabricate(:post, topic: topic, user: reader, raw: "SECRET_READER_COMMENT")
-    Fabricate(:post, topic: topic, user: reader, raw: "SECOND_READER_COMMENT")
+    Fabricate(
+      :post,
+      topic: topic,
+      user: reader,
+      raw: "这是一条普通读者的第一条评论 secret_reader_comment_one，不应出现在公开页。",
+    )
+    Fabricate(
+      :post,
+      topic: topic,
+      user: reader,
+      raw: "这是一条普通读者的第二条评论 second_reader_comment_two，不应出现在公开页。",
+    )
     Fabricate(
       :post,
       topic: topic,
       user: author,
-      raw: "已删除内容",
+      raw: "这是一条已经被作者删除的楼层内容，不应出现在公开页面中。",
       deleted_at: Time.zone.now,
     )
     Fabricate(
       :post,
       topic: topic,
       user: author,
-      raw: "已隐藏内容",
+      raw: "这是一条已经被系统隐藏的楼层内容，不应出现在公开页面中。",
       hidden: true,
     )
 
@@ -73,7 +83,7 @@ RSpec.describe WhereIsMyFriends::PublishedPageSerial do
       %i[post locked_group post],
     )
     expect(result[:blocks][0][:post_number]).to eq(2)
-    expect(result[:blocks][0][:cooked]).to include("公开正文内容")
+    expect(result[:blocks][0][:cooked]).to include("公开可见的第一章正文试读内容")
 
     locked_chapters = result[:blocks][1][:chapters]
     expect(locked_chapters.length).to eq(2)
@@ -82,11 +92,12 @@ RSpec.describe WhereIsMyFriends::PublishedPageSerial do
     expect(locked_chapters[0][:approx_chars]).to be > 0
     expect(locked_chapters[1][:post_number]).to eq(4)
     expect(locked_chapters[1][:title]).to eq("第二段章节标题")
-    expect(locked_chapters.to_s).not_to include("SECRET_CH2_BODY")
-    expect(locked_chapters.to_s).not_to include("SECRET_CH3_BODY")
+    expect(locked_chapters.to_s).not_to include("secret_ch2_body_hidden")
+    expect(locked_chapters.to_s).not_to include("secret_ch3_body_hidden")
+    expect(result[:blocks].to_s).not_to include("secret_reader_comment_one")
 
     expect(result[:blocks][2][:post_number]).to eq(5)
-    expect(result[:blocks][2][:cooked]).to include("番外公开内容")
+    expect(result[:blocks][2][:cooked]).to include("这是番外公开内容")
     expect(result[:locked_count]).to eq(2)
     expect(result[:community_reply_count]).to eq(2)
   end
@@ -96,13 +107,15 @@ RSpec.describe WhereIsMyFriends::PublishedPageSerial do
       :post,
       topic: topic,
       user: author,
-      raw: "公开前言\n\n[reply-visible]\n# 隐藏正文标题\n\nTOP_SECRET_FIRST_POST_BODY",
+      raw: "这是主楼公开前言，介绍连载背景与阅读说明。\n\n[reply-visible]\n# 隐藏正文标题\n\n这是主楼折叠后的正文 top_secret_first_post_body_hidden。",
     )
 
     result = described_class.build(topic, guardian: Guardian.new)
 
-    expect(result[:first_post_html]).to include("公开前言")
-    expect(result[:first_post_html]).not_to include("TOP_SECRET_FIRST_POST_BODY")
+    expect(result[:first_post_html]).to include("这是主楼公开前言")
+    expect(result[:first_post_html]).not_to include(
+      "top_secret_first_post_body_hidden",
+    )
     expect(result[:blocks].first[:type]).to eq(:locked_group)
     expect(result[:blocks].first[:chapters].first[:title]).to eq(
       "隐藏正文标题",
@@ -112,8 +125,20 @@ RSpec.describe WhereIsMyFriends::PublishedPageSerial do
 
   it "caps follow-up author posts using where_is_my_friends_published_page_max_author_posts" do
     SiteSetting.where_is_my_friends_published_page_max_author_posts = 2
-    Fabricate(:post, topic: topic, user: author, raw: "主楼")
-    3.times { |i| Fabricate(:post, topic: topic, user: author, raw: "第 #{i + 2} 楼") }
+    Fabricate(
+      :post,
+      topic: topic,
+      user: author,
+      raw: "这是主楼公开介绍内容，用于测试最大楼层限制配置。",
+    )
+    3.times do |i|
+      Fabricate(
+        :post,
+        topic: topic,
+        user: author,
+        raw: "这是作者发布的第 #{i + 2} 楼公开连载正文内容，用于验证截断逻辑。",
+      )
+    end
 
     result = described_class.build(topic, guardian: Guardian.new)
 
@@ -122,13 +147,23 @@ RSpec.describe WhereIsMyFriends::PublishedPageSerial do
 
   it "returns disabled state when the site setting is turned off" do
     SiteSetting.where_is_my_friends_published_page_author_posts_enabled = false
-    Fabricate(:post, topic: topic, user: author, raw: "主楼")
-    Fabricate(:post, topic: topic, user: author, raw: "续写楼层")
+    Fabricate(
+      :post,
+      topic: topic,
+      user: author,
+      raw: "这是主楼公开介绍内容，用于测试关闭功能开关时的回退行为。",
+    )
+    Fabricate(
+      :post,
+      topic: topic,
+      user: author,
+      raw: "这是作者的续写楼层正文，开关关闭时不应被额外返回。",
+    )
 
     result = described_class.build(topic, guardian: Guardian.new)
 
     expect(result[:enabled]).to eq(false)
     expect(result[:blocks]).to eq([])
-    expect(result[:first_post_html]).to include("主楼")
+    expect(result[:first_post_html]).to include("这是主楼公开介绍内容")
   end
 end

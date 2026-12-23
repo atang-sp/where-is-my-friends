@@ -195,18 +195,12 @@ module WhereIsMyFriends
       return "" if cooked_html.blank?
       return cooked_html if anchor_post_numbers.blank?
 
-      link_re =
-        %r{\A(?:https?://[^/]+)?/t/(?:[^/]+/)?#{Regexp.escape(topic_id.to_s)}/(\d+)(?:[?#].*)?\z}i
-
       fragment = Nokogiri::HTML::DocumentFragment.parse(cooked_html)
       modified = false
 
       fragment.css("a[href]").each do |link|
-        href = link["href"].to_s
-        match = href.match(link_re)
-        next unless match
-
-        post_number = match[1].to_i
+        post_number = extract_same_topic_post_number(link["href"].to_s, topic_id)
+        next unless post_number
         next if anchor_post_numbers.exclude?(post_number)
 
         link["href"] = "#published-post-#{post_number}"
@@ -214,6 +208,35 @@ module WhereIsMyFriends
       end
 
       modified ? fragment.to_html : cooked_html
+    end
+
+    def self.extract_same_topic_post_number(href, topic_id)
+      return nil if href.blank?
+
+      uri =
+        begin
+          URI.parse(href)
+        rescue URI::InvalidURIError
+          return nil
+        end
+
+      current_host = Discourse.current_hostname.downcase
+      if uri.scheme.present?
+        return nil if %w[http https].exclude?(uri.scheme.downcase)
+        return nil unless uri.host&.downcase == current_host
+      elsif uri.host.present?
+        return nil unless uri.host.downcase == current_host
+      end
+
+      path = uri.path.to_s
+      base_path = Discourse.base_path.to_s
+      if base_path.present? && path.start_with?(base_path)
+        path = path.delete_prefix(base_path)
+      end
+
+      link_re = %r{\A/t/(?:[^/]+/)?#{Regexp.escape(topic_id.to_s)}/(\d+)/?\z}i
+      match = path.match(link_re)
+      match ? match[1].to_i : nil
     end
   end
 end
