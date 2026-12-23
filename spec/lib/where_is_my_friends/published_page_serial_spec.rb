@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 RSpec.describe WhereIsMyFriends::PublishedPageSerial do
-  fab!(:author, :user)
+  fab!(:author) { Fabricate(:user, trust_level: TrustLevel[2]) }
   fab!(:reader, :user)
   fab!(:topic) { Fabricate(:topic, user: author, title: "《小贝乐园》 职场连载小说合集 五章公开试读") }
 

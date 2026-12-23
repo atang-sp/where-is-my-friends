@@ -158,11 +158,12 @@ after_initialize do
     CurrentUser.prepend(UserLoginLocaleSync)
   end
 
-  if defined?(PublishedPagesController)
-    view_path = File.expand_path("app/views", __dir__)
-    PublishedPagesController.prepend_view_path(view_path) if (
-      PublishedPagesController.view_paths.map(&:to_s).exclude?(view_path)
-    )
+  published_pages_view_path = File.expand_path("app/views", __dir__)
+  if PublishedPagesController
+       .view_paths
+       .map(&:to_s)
+       .exclude?(published_pages_view_path)
+    PublishedPagesController.prepend_view_path(published_pages_view_path)
   end
 
   SeedFu.fixture_paths << Rails

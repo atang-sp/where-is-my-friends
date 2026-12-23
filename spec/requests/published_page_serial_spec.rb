@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 RSpec.describe "Published page serial preview" do
-  fab!(:author, :user)
+  fab!(:author) { Fabricate(:user, trust_level: TrustLevel[2]) }
   fab!(:reader) { Fabricate(:user, username: "private_reader_99") }
   fab!(:topic) { Fabricate(:topic, user: author, title: "《小贝乐园》 职场连载小说合集 五章公开试读") }
 
@@ -82,13 +82,26 @@ RSpec.describe "Published page serial preview" do
   end
 
   it "preserves private published page access control for anonymous guests" do
+    group = Fabricate(:group)
+    private_category = Fabricate(:private_category, group: group)
+    private_topic =
+      Fabricate(
+        :topic,
+        user: author,
+        category: private_category,
+        title: "《私密连载测试》 仅限特定分组可见的私密测试主题",
+      )
     Fabricate(
       :post,
-      topic: topic,
+      topic: private_topic,
       user: author,
       raw: "这是未设为公开的私密页面正文内容，匿名访客访问应返回无权查看。",
     )
-    PublishedPage.create!(topic: topic, slug: "serial-private-test", public: false)
+    PublishedPage.create!(
+      topic: private_topic,
+      slug: "serial-private-test",
+      public: false,
+    )
 
     get "/pub/serial-private-test"
 
