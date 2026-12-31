@@ -435,6 +435,8 @@ ar:
         low_activity_notice: لم يسجل هذا العضو الدخول مؤخراً، لذا قد يستغرق الرد وقتاً أطول. يمكنك أيضاً دعوة الأعضاء النشطين مؤخراً.
         send_confirm_low_activity: إرسال دعوة ممارسة فردية إلى @%{username}؟ لم يسجل الدخول مؤخراً، وقد يستغرق الرد وقتاً أطول.
         email_reminder_setting: أرسل لي رسالة بريد إلكتروني تذكيرية واحدة تحمي الخصوصية عند وجود دعوة معلقة (دون تفاصيل المرسل أو الملاحظة)
+        onboarding_hint: "خصّص 15 ثانية لاختيار وسوم اهتماماتك لمطابقة المواضيع المشتركة تلقائياً."
+        onboarding_cta: "إكمال اهتماماتي"
       legacy_practice_bookmarks:
         eyebrow: الترحيل
         title: راجع اهتمامات الممارسة السابقة الخاصة بك
@@ -509,6 +511,9 @@ ar:
             invitations: الدعوات الفردية (الأصلية)
             dynamics: التحديثات الشخصية
             recommendations: التوصيات وإمداد المحتوى
+            retention: "النشاط والاحتفاظ"
+            coverage: "تغطية المحتوى (كل الجماهير)"
+            published_pages: "تحويل الصفحات المنشورة (/pub/)"
           metrics:
             discoverable_users: الأعضاء القابلون للاكتشاف
             unique_visitors: الزوار الفريدون للاكتشاف
@@ -534,8 +539,29 @@ ar:
             recommendation_open_rate: معدل فتح التوصيات
             human_topics_created: مواضيع الأعضاء المنشأة
             topic_reply_rate_7d: معدل الرد البشري خلال 7 أيام
+            wau: "الأعضاء النشطون أسبوعيًا (WAU)"
+            mau: "الأعضاء النشطون شهريًا (MAU)"
+            stickiness: "الالتصاق (متوسط DAU / MAU)"
+            contributor_rate: "الأعضاء النشطون الذين نشروا"
+            signups_in_window: "تسجيلات جديدة"
+            d7_return_rate: "معدل عودة الأعضاء الجدد (الأيام 1–7)"
+            d30_return_rate: "معدل عودة الأعضاء الجدد (الأيام 8–30)"
+            first_contribution_rate_7d: "أول مشاركة للأعضاء الجدد خلال 7 أيام"
+            public_topics_created: "موضوعات عامة (يقرؤها الزوار)"
+            members_topics_created: "موضوعات للأعضاء فقط"
+            public_topic_share: "نسبة الموضوعات العامة"
+            community_replies: "الردود (العامة + للأعضاء)"
+            community_unique_repliers: "المستجيبون الفريدون (العامة + للأعضاء)"
+            older_topic_replies: "ردود على موضوعات أقدم"
+            author_follow_up_posts: "مشاركات متابعة من الكاتب (مثل الفصول)"
+            published_pages_total: "الصفحات العامة النشطة"
+            published_page_anon_views: "مشاهدات الزوار غير المسجلين"
+            published_page_member_views: "مشاهدات الأعضاء"
+            published_page_unlock_clicks: "نقرات زر تسجيل الدخول لفتح الفصول"
+            published_page_discussion_clicks: "نقرات زر الانتقال للنقاش"
           columns:
             date: التاريخ
+            active_users: "الأعضاء النشطون"
             panel_expanded: توسيع اللوحة
             rec_exposed: عرض التوصيات
             rec_openers: فتح التوصيات

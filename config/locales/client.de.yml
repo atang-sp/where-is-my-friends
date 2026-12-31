@@ -435,6 +435,8 @@ de:
         low_activity_notice: Dieses Mitglied war in letzter Zeit selten angemeldet, daher kann eine Antwort länger dauern.
         send_confirm_low_activity: Eine persönliche Einladung an @%{username} senden? Die Person war in letzter Zeit selten angemeldet, daher kann die Antwort länger dauern.
         email_reminder_setting: Eine datenschutzfreundliche E-Mail-Erinnerung bei offener Einladung senden (ohne Absender oder Notiz)
+        onboarding_hint: "Wähle in 15 Sekunden deine Interessen, damit gemeinsame Gesprächsthemen automatisch erkannt werden."
+        onboarding_cta: "Interessen vervollständigen"
       legacy_practice_bookmarks:
         eyebrow: Migration
         title: Überprüfe deine früheren Praxisinteressen
@@ -509,6 +511,9 @@ de:
             invitations: 1:1-Einladungen (Nativ)
             dynamics: Persönliche Updates
             recommendations: Empfehlungen & Inhalte
+            retention: "Aktivität & Bindung"
+            coverage: "Inhaltsabdeckung (alle Sichtbarkeiten)"
+            published_pages: "Öffentliche Leseproben (/pub/)"
           metrics:
             discoverable_users: Auffindbare Mitglieder
             unique_visitors: Eindeutige Besucher
@@ -534,8 +539,29 @@ de:
             recommendation_open_rate: Empfehlungs-Öffnungsrate
             human_topics_created: Neue Mitgliederthemen
             topic_reply_rate_7d: 7-Tage-Antwortquote (Themen)
+            wau: "Wöchentlich aktive Mitglieder (WAU)"
+            mau: "Monatlich aktive Mitglieder (MAU)"
+            stickiness: "Stickiness (Ø DAU / MAU)"
+            contributor_rate: "Aktive Mitglieder mit Beitrag"
+            signups_in_window: "Neue Registrierungen"
+            d7_return_rate: "Rückkehrquote neuer Mitglieder (Tag 1–7)"
+            d30_return_rate: "Rückkehrquote neuer Mitglieder (Tag 8–30)"
+            first_contribution_rate_7d: "Erster Beitrag neuer Mitglieder in 7 Tagen"
+            public_topics_created: "Öffentliche Themen (für Gäste lesbar)"
+            members_topics_created: "Themen nur für Mitglieder"
+            public_topic_share: "Anteil öffentlicher Themen"
+            community_replies: "Antworten (öffentlich + Mitglieder)"
+            community_unique_repliers: "Eindeutige Antwortende (öffentlich + Mitglieder)"
+            older_topic_replies: "Antworten auf ältere Themen"
+            author_follow_up_posts: "Folgebeiträge der Autoren (z. B. Kapitel)"
+            published_pages_total: "Aktive öffentliche Seiten"
+            published_page_anon_views: "Gastaufrufe (Nutzer-Tage)"
+            published_page_member_views: "Mitgliederaufrufe (Nutzer-Tage)"
+            published_page_unlock_clicks: "Klicks auf „Freischalten“"
+            published_page_discussion_clicks: "Klicks auf Diskussions-CTA"
           columns:
             date: Datum
+            active_users: "Aktive Mitglieder"
             panel_expanded: Panel erweitert
             rec_exposed: Empf. angezeigt
             rec_openers: Empf. geöffnet

@@ -41,6 +41,33 @@
 - **隐私安全的可选提醒邮件**：新增 `where_is_my_friends_practice_invitation_reminder_email_enabled`（默认 `false`）与用户通知偏好 `where_is_my_friends_email_practice_invitation_reminders`，正文不含发送者、兴趣、备注或位置。
 - **首页减法**：首页动态流请求 `max_age_days=7`，无近期动态时完全隐藏（0 px 且不记无效曝光）；`local-friends-callout` 在老成员 `new_nearby_count == 0` 时不再展示提醒条（首次展示仍保留完整城市卡片，二次访问收拢为单行）。
 
+## 内容统计口径核对（`v1.38.0`，2026-12-24）
+
+T0 表中“公开内容供给 11 篇 / 4 位独立回复者”来自 `GrowthReport#content_supply`，核对代码后发现它**系统性低估了社区真实内容量**，不能直接作为“高潜水”的结论依据：
+
+| 口径问题 | 影响 | 处理 |
+| --- | --- | --- |
+| 只统计 `read_restricted = false` 的分类（游客可读） | 仅会员 / 等级可见分区里的主题和回复全部未计入；若小说、交友主内容在会员区，基线会严重偏低 | 新增 `content_coverage`，按 `public` / `members`（`everyone`、`logged_in_users` 或 TL0–TL4 自动组可读）/ `group_private`（员工、私有群组）三档拆分 |
+| 回复只计“新主题发布后 7 天内”的回复 | 老连载、长期主题下的追更回复被忽略 | `content_coverage.community.replies_on_older_topics` 单列 |
+| 作者在自己主题下的续更楼层（连载章节）被当作“自回复”丢弃 | 看不到作者持续供给 | `author_follow_up_posts` 单列 |
+| 只排除 `system` 用户 | `discobot` 等其他机器人（`user_id < 0`）被算作“真人” | 统一改为 `user_id > 0` |
+| 个人动态分区若被配置为公开，会混入“公开主题” | 与 `dynamics` 指标重复计数 | 所有内容口径均排除 `where_is_my_friends_dynamics_category_id` |
+
+`content_supply` 的含义保持为“游客可读的新主题 + 7 日首响”，便于与 T0 对比；判断社区整体活跃请看 `content_coverage.community`。
+
+### 新增留存指标（`retention`）
+
+基于 Discourse 核心 `user_visits` 与帖子表，只输出聚合数：
+
+- `active_users`：窗口活跃、WAU、MAU、近 30 天日均活跃与粘性（DAU/MAU）。
+- `contributors`：窗口内活跃成员中发过主题或回复（不含私信）的人数与比例，即“潜水率”的反面。
+- `new_users`：新注册数；第 1–7 天回访率（`d7`）、第 8–30 天回访率（`d30`）、7 天内首次发帖率。每个 cohort 与窗口等长，但截止于 `as_of` 前 7 / 30 天，保证样本已完整观察；cohort 小于隐私阈值时只给人数、隐藏比例。
+- `daily[].active_users`：每日活跃成员。
+
+### 上线后待补录（T1）
+
+部署 `v1.38.0` 后，在 30 天 / 90 天窗口分别补录：`content_coverage.scopes.*`、`public_share`、`retention.active_users`、`retention.contributors.contributor_rate`、`retention.new_users.{d7,d30,first_contribution_7d}`，再据此重新判断“内容供给不足”与“高潜水”是否成立。
+
 ## 下一阶段候选高杠杆方向（待 `v1.36.0` 观察 14 天后复盘）
 
 1. **首页信息架构降噪与请求聚合**：评估 `above-main-container` 上 4 个首页入口（`first-connection-card`、`interest-onboarding-callout`、`local-friends-callout`、`personal-dynamics-homepage-feed`）在移动端的首屏高度占用，考虑收拢布局或合并 bootstrap 请求以降低 CLS 和并发请求数。

@@ -208,6 +208,32 @@ RSpec.describe WhereIsMyFriends::PracticeInvitationsController do
     expect(response.parsed_body.fetch("outgoing").pluck("id")).to eq([outgoing.id])
   end
 
+  it "exposes sender_onboarding_incomplete in availability without leaking recipient state" do
+    get "/where-is-my-friends/practice-invitations/availability.json",
+        params: {
+          username: recipient.username,
+        }
+
+    expect(response.status).to eq(200)
+    expect(response.parsed_body).to include(
+      "available" => true,
+      "sender_onboarding_incomplete" => false,
+    )
+
+    WhereIsMyFriendsInterestProfile.where(user_id: sender.id).delete_all
+
+    get "/where-is-my-friends/practice-invitations/availability.json",
+        params: {
+          username: recipient.username,
+        }
+
+    expect(response.status).to eq(200)
+    expect(response.parsed_body).to include(
+      "available" => true,
+      "sender_onboarding_incomplete" => true,
+    )
+  end
+
   it "marks pending invitation reminders read when the inbox is opened" do
     invitation = create_invitation
     reminder =

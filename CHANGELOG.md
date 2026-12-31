@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.38.0 — 2026-12-31
+
+- Audit the Growth Dashboard content baseline: add `content_coverage` to `GrowthReport`, splitting topics, replies, unique repliers, replies on older topics, and author follow-up posts (e.g. serialized chapters) across `public`, `members` (trust-level/everyone readable), and `group_private` category scopes, plus the public share of community topics and replies.
+- Add forum-wide `retention` metrics from core `user_visits`: window active users, WAU, MAU, 30-day average DAU and stickiness, active-member contributor rate, new signups, day 1–7 and day 8–30 new-member return rates, and 7-day first-contribution rate, with fully matured cohorts and privacy-threshold masking for small cohorts; add per-day `active_users` to the daily trend.
+- Add privacy-safe `/pub/<slug>` conversion observability (`published_pages` in `GrowthReport`): count public published pages, anonymous vs. member topic views, and aggregate unlock/discussion CTA clicks (`?from_pub=unlock|discussion`) without storing user IDs or IPs.
+- Offer an inline interest-onboarding shortcut inside `<PracticeInvitationModal>` when the sender has not completed interest selection yet (`sender_onboarding_incomplete`), reducing invitation setup friction without exposing recipient state.
+- Count only real humans (`user_id > 0`) in content supply metrics instead of excluding just the system user, and exclude the personal dynamics category from public content supply and daily response counts.
+- Show the new “Engagement & Retention”, “Content Coverage”, and “Published Pages (/pub/)” sections plus a daily active-members column in the admin Growth Dashboard, with full 9-language i18n parity.
+
 ## 1.37.0 — 2026-12-23
 
 - Enhance Discourse Page Publishing (`/pub/<slug>`) for serialized topics (Option 2a — privacy-preserving preview + login-to-unlock conversion): render Post #1 plus all subsequent public regular posts by the topic author while strictly withholding `[reply-visible]` chapters server-side inside a grouped locked-chapters card (title, approx char count, `#published-post-N` anchor, and CTA link to the topic).

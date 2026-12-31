@@ -19,6 +19,11 @@ module WhereIsMyFriends
         connections: ConnectionMetrics.new(since: @since, as_of: @as_of).call,
         dynamics: DynamicMetrics.new(since: @since, as_of: @as_of).call,
         content_supply: content_supply,
+        content_coverage:
+          ContentCoverage.new(since: @since, as_of: @as_of).call,
+        published_pages:
+          PublishedPageMetrics.new(since: @since, as_of: @as_of).call,
+        retention: RetentionMetrics.new(since: @since, as_of: @as_of).call,
         daily: daily_trend
       }
     end
@@ -35,8 +40,7 @@ module WhereIsMyFriends
 
       {
         public_topics_created: topics.count,
-        human_topics_created:
-          topics.where.not(user_id: Discourse.system_user.id).count,
+        human_topics_created: topics.where("topics.user_id > 0").count,
         imported_topics_created:
           WhereIsMyFriendsLicensedImport
             .published
@@ -44,10 +48,7 @@ module WhereIsMyFriends
             .distinct
             .count(:topic_id),
         unique_human_topic_authors:
-          topics
-            .where.not(user_id: Discourse.system_user.id)
-            .distinct
-            .count(:user_id),
+          topics.where("topics.user_id > 0").distinct.count(:user_id),
         unique_human_repliers: responses.distinct.count(:user_id),
         mature_topics: mature_topics.count,
         in_progress_topics:
@@ -59,10 +60,14 @@ module WhereIsMyFriends
       }
     end
 
+    # Anonymous-readable topics only; see ContentCoverage for member-only scopes.
+    # Personal dynamics are reported separately by DynamicMetrics.
     def public_topics
-      Topic
-        .joins(
-          "LEFT OUTER JOIN categories ON categories.id = topics.category_id"
+      ContentCoverage
+        .exclude_dynamics(
+          Topic.joins(
+            "LEFT OUTER JOIN categories ON categories.id = topics.category_id"
+          )
         )
         .where(created_at: @since..@as_of)
         .where(archetype: Archetype.default, visible: true, deleted_at: nil)
@@ -82,6 +87,7 @@ module WhereIsMyFriends
         daily_human_responses
           .pluck(:topic_id, :created_at)
           .group_by { |_topic_id, created_at| local_date(created_at) }
+      active_by_date = daily_active_users
 
       (@since.to_date..@as_of.to_date).map do |date|
         day_events = events_by_date.fetch(date, [])
@@ -110,6 +116,7 @@ module WhereIsMyFriends
             unique_users(day_events, %w[local_callout_opened]),
           local_callout_location_savers:
             unique_users(day_events, %w[local_callout_location_saved]),
+          active_users: active_by_date.fetch(date, 0),
           public_topics_created: topics_by_date.fetch(date, []).length,
           topics_receiving_human_response:
             responses_by_date.fetch(date, []).map(&:first).uniq.length
@@ -134,8 +141,7 @@ module WhereIsMyFriends
         .joins(:topic)
         .where(topic_id: topic_ids)
         .where(post_type: Post.types[:regular], hidden: false, deleted_at: nil)
-        .where("posts.post_number > 1")
-        .where.not(user_id: Discourse.system_user.id)
+        .where("posts.post_number > 1 AND posts.user_id > 0")
         .where("posts.user_id <> topics.user_id")
         .where(
           "posts.created_at BETWEEN topics.created_at " \
@@ -144,16 +150,24 @@ module WhereIsMyFriends
         .where("posts.created_at <= ?", @as_of)
     end
 
+    def daily_active_users
+      UserVisit
+        .where(user_id: User.real.where(staged: false).select(:id))
+        .where(visited_at: @since.to_date..@as_of.to_date)
+        .group(:visited_at)
+        .count
+    end
+
     def daily_human_responses
-      Post
-        .joins(:topic)
-        .joins(
-          "LEFT OUTER JOIN categories ON categories.id = topics.category_id"
+      ContentCoverage
+        .exclude_dynamics(
+          Post.joins(:topic).joins(
+            "LEFT OUTER JOIN categories ON categories.id = topics.category_id"
+          )
         )
         .where(created_at: @since..@as_of)
         .where(post_type: Post.types[:regular], hidden: false, deleted_at: nil)
-        .where("posts.post_number > 1")
-        .where.not(user_id: Discourse.system_user.id)
+        .where("posts.post_number > 1 AND posts.user_id > 0")
         .where("posts.user_id <> topics.user_id")
         .where(
           topics: {

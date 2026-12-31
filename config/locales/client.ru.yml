@@ -435,6 +435,8 @@ ru:
         low_activity_notice: Этот участник давно не заходил, поэтому ответ может занять больше времени.
         send_confirm_low_activity: Отправить личное приглашение @%{username}? Участник давно не заходил, ответ может занять больше времени.
         email_reminder_setting: Отправлять одно конфиденциальное напоминание по e-mail о приглашении без ответа (без отправителя и текста)
+        onboarding_hint: "Выберите интересы за 15 секунд, чтобы автоматически подбирать общие темы для общения."
+        onboarding_cta: "Заполнить мои интересы"
       legacy_practice_bookmarks:
         eyebrow: Миграция
         title: Проверьте свои предыдущие интересы в практике
@@ -509,6 +511,9 @@ ru:
             invitations: Личные приглашения
             dynamics: Личные записи
             recommendations: Рекомендации и контент
+            retention: "Активность и удержание"
+            coverage: "Охват контента (все уровни доступа)"
+            published_pages: "Конверсия публичных страниц (/pub/)"
           metrics:
             discoverable_users: Видимые участники
             unique_visitors: Уникальные посетители
@@ -534,8 +539,29 @@ ru:
             recommendation_open_rate: Открытие рекомендаций
             human_topics_created: Тем создано участниками
             topic_reply_rate_7d: Доля ответов людей (7 дн.)
+            wau: "Активные за неделю (WAU)"
+            mau: "Активные за месяц (MAU)"
+            stickiness: "Вовлечённость (средний DAU / MAU)"
+            contributor_rate: "Доля активных, кто публиковал"
+            signups_in_window: "Новые регистрации"
+            d7_return_rate: "Возврат новых участников (дни 1–7)"
+            d30_return_rate: "Возврат новых участников (дни 8–30)"
+            first_contribution_rate_7d: "Первая публикация новичков за 7 дней"
+            public_topics_created: "Публичные темы (доступны гостям)"
+            members_topics_created: "Темы только для участников"
+            public_topic_share: "Доля публичных тем"
+            community_replies: "Ответы (публичные + для участников)"
+            community_unique_repliers: "Уникальные отвечающие (публичные + для участников)"
+            older_topic_replies: "Ответы в старых темах"
+            author_follow_up_posts: "Продолжения от автора (напр. главы)"
+            published_pages_total: "Активные публичные страницы"
+            published_page_anon_views: "Просмотры гостей (человеко-дни)"
+            published_page_member_views: "Просмотры участников (человеко-дни)"
+            published_page_unlock_clicks: "Клики «Войти и открыть главы»"
+            published_page_discussion_clicks: "Клики перехода к обсуждению"
           columns:
             date: Дата
+            active_users: "Активные участники"
             panel_expanded: Панель раскрыта
             rec_exposed: Показано рек.
             rec_openers: Открыто рек.

@@ -34,6 +34,9 @@ RSpec.describe WhereIsMyFriends::GrowthReport do
       :connections,
       :dynamics,
       :content_supply,
+      :content_coverage,
+      :published_pages,
+      :retention,
       :daily
     )
     expect(
@@ -270,6 +273,7 @@ RSpec.describe WhereIsMyFriends::GrowthReport do
             local_callout_viewers: 0,
             local_callout_openers: 0,
             local_callout_location_savers: 0,
+            active_users: 0,
             public_topics_created: 1,
             topics_receiving_human_response: 0
           },
@@ -281,6 +285,7 @@ RSpec.describe WhereIsMyFriends::GrowthReport do
             local_callout_viewers: 1,
             local_callout_openers: 1,
             local_callout_location_savers: 0,
+            active_users: 0,
             public_topics_created: 0,
             topics_receiving_human_response: 2
           },
@@ -292,6 +297,7 @@ RSpec.describe WhereIsMyFriends::GrowthReport do
             local_callout_viewers: 0,
             local_callout_openers: 0,
             local_callout_location_savers: 0,
+            active_users: 0,
             public_topics_created: 0,
             topics_receiving_human_response: 0
           }

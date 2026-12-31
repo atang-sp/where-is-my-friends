@@ -435,6 +435,8 @@ zh_CN:
         low_activity_notice: 对方近期较少登录，回复可能会比较慢；也可以优先联系标记为「近 7 天活跃」的成员。
         send_confirm_low_activity: 确认向 @%{username} 发送一对一实践邀请吗？对方近期较少登录，回复可能会比较慢。
         email_reminder_setting: 当实践邀请长时间未处理时，向我发送一封不含细节的提醒邮件（不含发送者、兴趣或备注）
+        onboarding_hint: "先花 15 秒选好你的兴趣标签，即可按共同兴趣匹配更契合的沟通话题。"
+        onboarding_cta: "完善我的兴趣标签"
       legacy_practice_bookmarks:
         eyebrow: 迁移接管
         title: 确认你以前的实践意向
@@ -509,6 +511,9 @@ zh_CN:
             invitations: 一对一邀请（站内原生）
             dynamics: 社区动态互动
             recommendations: 兴趣推荐与内容供给
+            retention: "活跃与留存"
+            coverage: "内容口径核对（全部可见范围）"
+            published_pages: "公开试读页（/pub/）转化"
           metrics:
             discoverable_users: 同城可见成员
             unique_visitors: 发现页独立访客
@@ -534,8 +539,29 @@ zh_CN:
             recommendation_open_rate: 推荐打开率
             human_topics_created: 真实成员新发主题数
             topic_reply_rate_7d: 7 日话题获回复率
+            wau: "周活跃成员（WAU）"
+            mau: "月活跃成员（MAU）"
+            stickiness: "粘性（日均活跃 / 月活）"
+            contributor_rate: "活跃成员中发过帖的比例"
+            signups_in_window: "新注册"
+            d7_return_rate: "新成员第 1–7 天回访率"
+            d30_return_rate: "新成员第 8–30 天回访率"
+            first_contribution_rate_7d: "新成员 7 天内首次发帖率"
+            public_topics_created: "公开话题（游客可读）"
+            members_topics_created: "仅会员可见话题"
+            public_topic_share: "公开话题占比"
+            community_replies: "回复数（公开 + 会员区）"
+            community_unique_repliers: "独立回复者（公开 + 会员区）"
+            older_topic_replies: "旧帖下的回复"
+            author_follow_up_posts: "作者续更楼层（如连载章节）"
+            published_pages_total: "已开启的公开试读页"
+            published_page_anon_views: "游客试读访问（天·人次）"
+            published_page_member_views: "会员访问（天·人次）"
+            published_page_unlock_clicks: "「登录并回复解锁」点击数"
+            published_page_discussion_clicks: "底部讨论区引导点击数"
           columns:
             date: 日期
+            active_users: "活跃成员"
             panel_expanded: 展开推荐
             rec_exposed: 推荐曝光
             rec_openers: 推荐点击

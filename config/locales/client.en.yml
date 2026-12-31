@@ -435,6 +435,8 @@ en:
         low_activity_notice: This member hasn't logged in recently, so a reply may take longer. You can also try inviting recently active members.
         send_confirm_low_activity: Send a one-to-one practice invitation to @%{username}? They haven't logged in recently, so their reply may take longer.
         email_reminder_setting: Send me one privacy-safe email reminder if a practice invitation stays pending (no sender or note details)
+        onboarding_hint: "Take 15 seconds to pick your interest tags so we can match shared topics automatically."
+        onboarding_cta: "Complete my interests"
       legacy_practice_bookmarks:
         eyebrow: Migration
         title: Review your previous practice interests
@@ -509,6 +511,9 @@ en:
             invitations: 1-on-1 Invitations (Native)
             dynamics: Personal Dynamics
             recommendations: Recommendations & Supply
+            retention: "Engagement & Retention"
+            coverage: "Content Coverage (all audiences)"
+            published_pages: "Published Pages (/pub/) Conversion"
           metrics:
             discoverable_users: Discoverable members
             unique_visitors: Unique discovery visitors
@@ -534,8 +539,29 @@ en:
             recommendation_open_rate: Recommendation open rate
             human_topics_created: Human topics created
             topic_reply_rate_7d: 7-day human reply rate
+            wau: "Weekly active members (WAU)"
+            mau: "Monthly active members (MAU)"
+            stickiness: "Stickiness (avg DAU / MAU)"
+            contributor_rate: "Active members who posted"
+            signups_in_window: "New signups"
+            d7_return_rate: "New member day 1–7 return rate"
+            d30_return_rate: "New member day 8–30 return rate"
+            first_contribution_rate_7d: "New member first post within 7 days"
+            public_topics_created: "Public topics (anonymous-readable)"
+            members_topics_created: "Members-only topics"
+            public_topic_share: "Public share of topics"
+            community_replies: "Replies (public + members-only)"
+            community_unique_repliers: "Unique repliers (public + members-only)"
+            older_topic_replies: "Replies on older topics"
+            author_follow_up_posts: "Author follow-up posts (e.g. chapters)"
+            published_pages_total: "Active public pages"
+            published_page_anon_views: "Anonymous page views (user-days)"
+            published_page_member_views: "Member page views (user-days)"
+            published_page_unlock_clicks: "Unlock-chapter CTA clicks"
+            published_page_discussion_clicks: "Discussion CTA clicks"
           columns:
             date: Date
+            active_users: "Active members"
             panel_expanded: Panel expanded
             rec_exposed: Rec exposed
             rec_openers: Rec opened
