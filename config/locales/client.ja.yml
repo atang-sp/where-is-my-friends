@@ -435,6 +435,8 @@ ja:
         low_activity_notice: このメンバーは最近ログインしていないため、返信に時間がかかる場合があります。最近アクティブなメンバーも試してみてください。
         send_confirm_low_activity: "@%{username} に1対1の実践招待を送信しますか？相手は最近ログインしていないため、返信に時間がかかる場合があります。"
         email_reminder_setting: 未処理の実践招待がある場合に、詳細を含まないリマインダーメールを1通受け取る（送信者やメモは非表示）
+        onboarding_hint: "15秒で興味タグを選択すると、共通の興味から話題を自動マッチできます。"
+        onboarding_cta: "興味タグを設定する"
       legacy_practice_bookmarks:
         eyebrow: 移行と引き継ぎ
         title: 過去のプレイ意向の確認
@@ -509,6 +511,9 @@ ja:
             invitations: 1対1招待（ネイティブ）
             dynamics: 個人の近況
             recommendations: おすすめとコンテンツ供給
+            retention: "アクティブ率と定着率"
+            coverage: "コンテンツ範囲の確認（全公開範囲）"
+            published_pages: "公開試し読みページ（/pub/）の転換"
           metrics:
             discoverable_users: 発見可能なメンバー
             unique_visitors: ユニーク訪問者数
@@ -534,8 +539,29 @@ ja:
             recommendation_open_rate: おすすめオープン率
             human_topics_created: メンバーによる新規トピック数
             topic_reply_rate_7d: 7日間返信率（一般）
+            wau: "週間アクティブメンバー（WAU）"
+            mau: "月間アクティブメンバー（MAU）"
+            stickiness: "定着度（平均DAU / MAU）"
+            contributor_rate: "投稿したアクティブメンバーの割合"
+            signups_in_window: "新規登録"
+            d7_return_rate: "新規メンバー 1〜7日目の再訪率"
+            d30_return_rate: "新規メンバー 8〜30日目の再訪率"
+            first_contribution_rate_7d: "新規メンバー 7日以内の初投稿率"
+            public_topics_created: "公開トピック（ゲスト閲覧可）"
+            members_topics_created: "メンバー限定トピック"
+            public_topic_share: "公開トピックの割合"
+            community_replies: "返信数（公開＋メンバー限定）"
+            community_unique_repliers: "返信したユニークユーザー（公開＋メンバー限定）"
+            older_topic_replies: "過去トピックへの返信"
+            author_follow_up_posts: "作者の続編投稿（連載章など）"
+            published_pages_total: "公開中の試し読みページ数"
+            published_page_anon_views: "ゲスト閲覧数（日・延べ）"
+            published_page_member_views: "会員閲覧数（日・延べ）"
+            published_page_unlock_clicks: "「返信して続きを読む」クリック数"
+            published_page_discussion_clicks: "下部ディスカッション誘導クリック数"
           columns:
             date: 日付
+            active_users: "アクティブメンバー"
             panel_expanded: パネル展開
             rec_exposed: おすすめ表示
             rec_openers: おすすめ閲覧

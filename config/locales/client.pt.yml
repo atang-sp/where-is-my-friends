@@ -435,6 +435,8 @@ pt:
         low_activity_notice: Este membro não fez login recentemente, então a resposta pode demorar mais.
         send_confirm_low_activity: Enviar um convite individual para @%{username}? A pessoa não fez login recentemente e pode demorar a responder.
         email_reminder_setting: Enviar um e-mail de lembrete privado se um convite ficar pendente (sem remetente nem nota)
+        onboarding_hint: "Leve 15 segundos para escolher seus interesses e combinar tópicos em comum automaticamente."
+        onboarding_cta: "Completar meus interesses"
       legacy_practice_bookmarks:
         eyebrow: Migração
         title: Reveja os seus interesses de prática anteriores
@@ -509,6 +511,9 @@ pt:
             invitations: Convites 1-para-1 (Nativos)
             dynamics: Publicações pessoais
             recommendations: Recomendações e conteúdo
+            retention: "Atividade e retenção"
+            coverage: "Cobertura de conteúdo (todos os públicos)"
+            published_pages: "Conversão de páginas públicas (/pub/)"
           metrics:
             discoverable_users: Membros visíveis
             unique_visitors: Visitantes únicos
@@ -534,8 +539,29 @@ pt:
             recommendation_open_rate: Taxa de abertura de recomendações
             human_topics_created: Tópicos criados por membros
             topic_reply_rate_7d: Taxa de resposta humana (7 dias)
+            wau: "Membros ativos semanais (WAU)"
+            mau: "Membros ativos mensais (MAU)"
+            stickiness: "Aderência (DAU médio / MAU)"
+            contributor_rate: "Membros ativos que publicaram"
+            signups_in_window: "Novos cadastros"
+            d7_return_rate: "Retorno de novos membros (dias 1–7)"
+            d30_return_rate: "Retorno de novos membros (dias 8–30)"
+            first_contribution_rate_7d: "Primeira publicação de novos membros em 7 dias"
+            public_topics_created: "Tópicos públicos (legíveis por visitantes)"
+            members_topics_created: "Tópicos só para membros"
+            public_topic_share: "Proporção de tópicos públicos"
+            community_replies: "Respostas (públicas + membros)"
+            community_unique_repliers: "Pessoas que responderam (públicas + membros)"
+            older_topic_replies: "Respostas em tópicos antigos"
+            author_follow_up_posts: "Continuações do autor (ex.: capítulos)"
+            published_pages_total: "Páginas públicas ativas"
+            published_page_anon_views: "Visitas anônimas (dias-usuário)"
+            published_page_member_views: "Visitas de membros (dias-usuário)"
+            published_page_unlock_clicks: "Cliques para desbloquear capítulos"
+            published_page_discussion_clicks: "Cliques para ver discussão"
           columns:
             date: Data
+            active_users: "Membros ativos"
             panel_expanded: Painel aberto
             rec_exposed: Rec. exibidas
             rec_openers: Rec. abertas

@@ -63,9 +63,16 @@ module WhereIsMyFriends
       raise Discourse::NotFound unless recipient
 
       eligibility = PracticeInvitationEligibility.new(sender: current_user, recipient: recipient)
+      onboarding_incomplete = sender_onboarding_incomplete?
       unless eligibility.can_invite?
         return(
-          render json: { available: false, interests: [], starter_topics: [], channel_mode: nil }
+          render json: {
+                   available: false,
+                   sender_onboarding_incomplete: onboarding_incomplete,
+                   interests: [],
+                   starter_topics: [],
+                   channel_mode: nil,
+                 }
         )
       end
 
@@ -75,6 +82,7 @@ module WhereIsMyFriends
                username: recipient.username,
                name: recipient.name,
                available: true,
+               sender_onboarding_incomplete: onboarding_incomplete,
                channel_mode: eligibility.preferred_channel_mode,
                recipient_low_activity: recipient_low_activity?(recipient),
                interests: interests.map { |tag| serialize_tag(tag) },
@@ -582,6 +590,11 @@ module WhereIsMyFriends
 
     def serialize_tag(tag)
       { id: tag.id, name: tag.name }
+    end
+
+    def sender_onboarding_incomplete?
+      SiteSetting.where_is_my_friends_interest_onboarding_enabled &&
+        InterestVisibility.onboarding_state(current_user) != "complete"
     end
 
     def render_invitation_error(reason, status: 422)

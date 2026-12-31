@@ -435,6 +435,8 @@ fr:
         low_activity_notice: Ce membre ne s'est pas connecté récemment ; sa réponse pourrait prendre plus de temps.
         send_confirm_low_activity: Envoyer une invitation individuelle à @%{username} ? Ce membre ne s'est pas connecté récemment et pourrait tarder à répondre.
         email_reminder_setting: M'envoyer un e-mail de rappel confidentiel si une invitation reste en attente (sans expéditeur ni note)
+        onboarding_hint: "Prenez 15 secondes pour choisir vos centres d’intérêt afin de trouver automatiquement des sujets communs."
+        onboarding_cta: "Compléter mes intérêts"
       legacy_practice_bookmarks:
         eyebrow: Migration
         title: Passez en revue vos précédents intérêts de pratique
@@ -509,6 +511,9 @@ fr:
             invitations: Invitations 1-à-1 (natives)
             dynamics: Publications personnelles
             recommendations: Recommandations et contenu
+            retention: "Activité et rétention"
+            coverage: "Couverture du contenu (toutes audiences)"
+            published_pages: "Conversion des pages publiques (/pub/)"
           metrics:
             discoverable_users: Membres visibles
             unique_visitors: Visiteurs uniques
@@ -534,8 +539,29 @@ fr:
             recommendation_open_rate: Taux d'ouverture reco.
             human_topics_created: Sujets créés par des membres
             topic_reply_rate_7d: Taux de réponse humaine (7 j)
+            wau: "Membres actifs hebdomadaires (WAU)"
+            mau: "Membres actifs mensuels (MAU)"
+            stickiness: "Fidélité (DAU moyen / MAU)"
+            contributor_rate: "Membres actifs ayant publié"
+            signups_in_window: "Nouvelles inscriptions"
+            d7_return_rate: "Taux de retour des nouveaux membres (jours 1–7)"
+            d30_return_rate: "Taux de retour des nouveaux membres (jours 8–30)"
+            first_contribution_rate_7d: "Première publication des nouveaux membres sous 7 jours"
+            public_topics_created: "Sujets publics (lisibles par les visiteurs)"
+            members_topics_created: "Sujets réservés aux membres"
+            public_topic_share: "Part des sujets publics"
+            community_replies: "Réponses (public + membres)"
+            community_unique_repliers: "Personnes ayant répondu (public + membres)"
+            older_topic_replies: "Réponses sur des sujets anciens"
+            author_follow_up_posts: "Suites publiées par l’auteur (ex. chapitres)"
+            published_pages_total: "Pages publiques actives"
+            published_page_anon_views: "Vues anonymes (jours-visiteurs)"
+            published_page_member_views: "Vues des membres (jours-membres)"
+            published_page_unlock_clicks: "Clics sur débloquer les chapitres"
+            published_page_discussion_clicks: "Clics vers la discussion"
           columns:
             date: Date
+            active_users: "Membres actifs"
             panel_expanded: Panneau ouvert
             rec_exposed: Reco. affichées
             rec_openers: Reco. ouvertes

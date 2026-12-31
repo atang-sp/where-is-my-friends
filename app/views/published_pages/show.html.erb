@@ -1,5 +1,8 @@
 <%- serial = WhereIsMyFriends::PublishedPageSerial.build(@topic, guardian: guardian) %>
 <%- topic_url = "#{@site_url}#{@topic.relative_url}" %>
+<%- topic_sep = topic_url.include?("?") ? "&" : "?" %>
+<%- unlock_cta_url = "#{topic_url}#{topic_sep}from_pub=unlock" %>
+<%- discussion_cta_url = "#{topic_url}#{topic_sep}from_pub=discussion" %>
 <%- site_title = SiteSetting.title %>
 
 <div class="published-page-header">
@@ -79,7 +82,7 @@
           </ul>
 
           <div class="wimf-pub-locked-actions">
-            <a class="wimf-pub-cta-btn" href="<%= topic_url %>">
+            <a class="wimf-pub-cta-btn" href="<%= unlock_cta_url %>">
               <%= I18n.t("where_is_my_friends.published_page.locked_cta", site_title: site_title, count: locked_group_count) %>
             </a>
           </div>
@@ -103,7 +106,7 @@
             </p>
           <%- end %>
         </div>
-        <a class="wimf-pub-secondary-btn" href="<%= topic_url %>">
+        <a class="wimf-pub-secondary-btn" href="<%= discussion_cta_url %>">
           <%= I18n.t("where_is_my_friends.published_page.discussion_cta", site_title: site_title) %>
         </a>
       </section>

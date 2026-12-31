@@ -55,7 +55,18 @@ RSpec.describe "Published page serial preview" do
     expect(response.body).not_to include("private_reader_reply_body_hidden")
     expect(response.body).not_to include("private_reader_99")
     expect(response.body).to include("已有 1 条读者回复与讨论")
-    expect(response.body).to include(topic.relative_url)
+    expect(response.body).to include("#{topic.relative_url}?from_pub=unlock")
+    expect(response.body).to include(
+      "#{topic.relative_url}?from_pub=discussion",
+    )
+
+    expect do
+      get "#{topic.relative_url}?from_pub=unlock"
+    end.to change {
+      WhereIsMyFriends::PublishedPageMetrics
+        .new(since: 1.day.ago, as_of: Time.current)
+        .call[:unlock_cta_clicks]
+    }.by(1)
   end
 
   it "falls back to first post only when the setting is disabled" do

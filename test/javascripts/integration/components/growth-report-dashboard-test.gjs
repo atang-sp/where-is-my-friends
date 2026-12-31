@@ -45,9 +45,40 @@ module("Integration | Component | growth-report-dashboard", function (hooks) {
         human_topics_created: 7,
         seven_day_human_response_rate: 0.7143,
       },
+      retention: {
+        active_users: { wau: 120, mau: 736, stickiness: 0.1234 },
+        contributors: { contributor_rate: 0.0543 },
+        new_users: {
+          signups_in_window: 88,
+          d7: { limited: false, return_rate: 0.375 },
+          d30: { limited: true, return_rate: null },
+          first_contribution_7d: { limited: false, contribution_rate: 0.125 },
+        },
+      },
+      content_coverage: {
+        scopes: {
+          public: { topics_created: 11 },
+          members: { topics_created: 29 },
+        },
+        community: {
+          replies: 412,
+          unique_repliers: 57,
+          replies_on_older_topics: 300,
+          author_follow_up_posts: 64,
+        },
+        public_share: { topics: 0.275 },
+      },
+      published_pages: {
+        public_pages_total: 2,
+        anonymous_views: 145,
+        member_views: 31,
+        unlock_cta_clicks: 19,
+        discussion_cta_clicks: 7,
+      },
       daily: [
         {
           date: "2026-11-28",
+          active_users: 97,
           recommendation_panel_expanded_users: 2,
           recommendation_exposed_users: 10,
           recommendation_openers: 3,
@@ -83,8 +114,27 @@ module("Integration | Component | growth-report-dashboard", function (hooks) {
       .dom("[data-test-growth-section='recommendations']")
       .includesText("71.4%");
     assert
+      .dom("[data-test-growth-section='retention']")
+      .includesText("736")
+      .includesText("12.3%")
+      .includesText("37.5%")
+      .includesText("12.5%")
+      .includesText("Masked (< threshold)");
+    assert
+      .dom("[data-test-growth-section='coverage']")
+      .includesText("29")
+      .includesText("27.5%")
+      .includesText("412")
+      .includesText("64");
+    assert
+      .dom("[data-test-growth-section='published_pages']")
+      .includesText("145")
+      .includesText("19")
+      .includesText("7");
+    assert
       .dom(".growth-report-dashboard__table tbody tr")
-      .includesText("2026-11-28");
+      .includesText("2026-11-28")
+      .includesText("97");
   });
 
   test("shows an explicit empty state when daily rows are absent", async function (assert) {

@@ -2,7 +2,7 @@
 
 # name: where-is-my-friends
 # about: Interest-based community introductions and city-first local member discovery
-# version: 1.37.0
+# version: 1.38.0
 # authors: atang
 # url: https://github.com/atang-sp/where-is-my-friends
 # required_version: 2026.7.0-latest
@@ -26,6 +26,7 @@ register_svg_icon "circle-check"
 
 require_relative "lib/where_is_my_friends/engine"
 require_relative "lib/where_is_my_friends/published_page_serial"
+require_relative "lib/where_is_my_friends/published_page_metrics"
 
 after_initialize do
   SiteSetting.set_locale_from_accept_language_header = true
@@ -163,6 +164,16 @@ after_initialize do
     if PublishedPagesController.view_paths.first.to_s !=
          published_pages_view_path
       PublishedPagesController.prepend_view_path(published_pages_view_path)
+    end
+
+    if TopicsController.ancestors.exclude?(
+         WhereIsMyFriends::PublishedPageCtaTracker
+       )
+      TopicsController.prepend(WhereIsMyFriends::PublishedPageCtaTracker)
+      TopicsController.prepend_before_action(
+        :track_where_is_my_friends_published_page_cta,
+        only: [:show]
+      )
     end
   end
 

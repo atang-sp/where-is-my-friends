@@ -22,6 +22,20 @@ function formatPercent(rate) {
   return `${(rate * 100).toFixed(1)}%`;
 }
 
+function maskedPercent(block, key) {
+  if (block?.limited) {
+    return i18n("where_is_my_friends.admin.growth.limited_value");
+  }
+  return formatPercent(block?.[key]);
+}
+
+function metric(key, value) {
+  return {
+    label: i18n(`where_is_my_friends.admin.growth.metrics.${key}`),
+    value,
+  };
+}
+
 export default class GrowthReportDashboard extends Component {
   @tracked loadedStats = null;
   @tracked loadingDays = null;
@@ -86,8 +100,95 @@ export default class GrowthReportDashboard extends Component {
     const completion = native.completion_metrics ?? {};
     const channelDelivery = native.channel_delivery ?? {};
     const activeLocations = stats.locations?.active?.total ?? stats.active ?? 0;
+    const retention = stats.retention ?? {};
+    const activeUsers = retention.active_users ?? {};
+    const contributors = retention.contributors ?? {};
+    const newUsers = retention.new_users ?? {};
+    const coverage = stats.content_coverage ?? {};
+    const coverageScopes = coverage.scopes ?? {};
+    const community = coverage.community ?? {};
+    const publishedPages = stats.published_pages ?? {};
 
     return [
+      {
+        key: "retention",
+        title: i18n("where_is_my_friends.admin.growth.sections.retention"),
+        items: [
+          metric("wau", formatCount(activeUsers.wau)),
+          metric("mau", formatCount(activeUsers.mau)),
+          metric("stickiness", formatPercent(activeUsers.stickiness)),
+          metric(
+            "contributor_rate",
+            formatPercent(contributors.contributor_rate)
+          ),
+          metric("signups_in_window", formatCount(newUsers.signups_in_window)),
+          metric("d7_return_rate", maskedPercent(newUsers.d7, "return_rate")),
+          metric("d30_return_rate", maskedPercent(newUsers.d30, "return_rate")),
+          metric(
+            "first_contribution_rate_7d",
+            maskedPercent(newUsers.first_contribution_7d, "contribution_rate")
+          ),
+        ],
+      },
+      {
+        key: "coverage",
+        title: i18n("where_is_my_friends.admin.growth.sections.coverage"),
+        items: [
+          metric(
+            "public_topics_created",
+            formatCount(coverageScopes.public?.topics_created)
+          ),
+          metric(
+            "members_topics_created",
+            formatCount(coverageScopes.members?.topics_created)
+          ),
+          metric(
+            "public_topic_share",
+            formatPercent(coverage.public_share?.topics)
+          ),
+          metric("community_replies", formatCount(community.replies)),
+          metric(
+            "community_unique_repliers",
+            formatCount(community.unique_repliers)
+          ),
+          metric(
+            "older_topic_replies",
+            formatCount(community.replies_on_older_topics)
+          ),
+          metric(
+            "author_follow_up_posts",
+            formatCount(community.author_follow_up_posts)
+          ),
+        ],
+      },
+      {
+        key: "published_pages",
+        title: i18n(
+          "where_is_my_friends.admin.growth.sections.published_pages"
+        ),
+        items: [
+          metric(
+            "published_pages_total",
+            formatCount(publishedPages.public_pages_total)
+          ),
+          metric(
+            "published_page_anon_views",
+            formatCount(publishedPages.anonymous_views)
+          ),
+          metric(
+            "published_page_member_views",
+            formatCount(publishedPages.member_views)
+          ),
+          metric(
+            "published_page_unlock_clicks",
+            formatCount(publishedPages.unlock_cta_clicks)
+          ),
+          metric(
+            "published_page_discussion_clicks",
+            formatCount(publishedPages.discussion_cta_clicks)
+          ),
+        ],
+      },
       {
         key: "local",
         title: i18n("where_is_my_friends.admin.growth.sections.local"),
@@ -383,6 +484,9 @@ export default class GrowthReportDashboard extends Component {
                       "where_is_my_friends.admin.growth.columns.date"
                     }}</th>
                   <th>{{i18n
+                      "where_is_my_friends.admin.growth.columns.active_users"
+                    }}</th>
+                  <th>{{i18n
                       "where_is_my_friends.admin.growth.columns.panel_expanded"
                     }}</th>
                   <th>{{i18n
@@ -412,6 +516,7 @@ export default class GrowthReportDashboard extends Component {
                 {{#each this.dailyRows as |row|}}
                   <tr>
                     <td>{{row.date}}</td>
+                    <td>{{row.active_users}}</td>
                     <td>{{row.recommendation_panel_expanded_users}}</td>
                     <td>{{row.recommendation_exposed_users}}</td>
                     <td>{{row.recommendation_openers}}</td>

@@ -52,6 +52,7 @@ export default class PracticeInvitationModal extends Component {
   @tracked submitting = false;
   @tracked confirming = false;
   @tracked available = false;
+  @tracked senderOnboardingIncomplete = false;
   @tracked recipientId = null;
   @tracked channelMode = "chat";
   @tracked recipientLowActivity = false;
@@ -115,6 +116,9 @@ export default class PracticeInvitationModal extends Component {
         { data: { username: this.username } }
       );
       this.available = Boolean(response.available);
+      this.senderOnboardingIncomplete = Boolean(
+        response.sender_onboarding_incomplete
+      );
       this.recipientId = response.recipient_id ?? null;
       this.channelMode = response.channel_mode ?? "pm";
       this.recipientLowActivity = Boolean(response.recipient_low_activity);
@@ -124,6 +128,7 @@ export default class PracticeInvitationModal extends Component {
       this.selectedOption = first ? first.value : "";
     } catch {
       this.available = false;
+      this.senderOnboardingIncomplete = false;
       this.recipientLowActivity = false;
       this.error = i18n("where_is_my_friends.interests.generic_error");
     } finally {
@@ -266,6 +271,22 @@ export default class PracticeInvitationModal extends Component {
             <p>{{i18n this.channelNoticeKey}}</p>
           {{else if this.available}}
             <p>{{i18n this.channelNoticeKey}}</p>
+            {{#if this.senderOnboardingIncomplete}}
+              <div
+                class="alert alert-info where-is-my-friends-invitation-modal__onboarding-hint"
+                data-test-sender-onboarding-hint
+              >
+                <p>{{i18n
+                    "where_is_my_friends.practice_invitations.onboarding_hint"
+                  }}</p>
+                <DButton
+                  @action={{this.openInbox}}
+                  @label="where_is_my_friends.practice_invitations.onboarding_cta"
+                  class="btn-small btn-default"
+                  data-test-sender-onboarding-cta
+                />
+              </div>
+            {{/if}}
             {{#if this.recipientLowActivity}}
               <p
                 class="where-is-my-friends-invitation-modal__activity-hint"
@@ -352,6 +373,22 @@ export default class PracticeInvitationModal extends Component {
                 "where_is_my_friends.practice_invitations.errors.unavailable"
               }}
             </p>
+            {{#if this.senderOnboardingIncomplete}}
+              <div
+                class="where-is-my-friends-invitation-modal__onboarding-hint"
+                data-test-sender-onboarding-hint
+              >
+                <p>{{i18n
+                    "where_is_my_friends.practice_invitations.onboarding_hint"
+                  }}</p>
+                <DButton
+                  @action={{this.openInbox}}
+                  @label="where_is_my_friends.practice_invitations.onboarding_cta"
+                  class="btn-small btn-primary"
+                  data-test-sender-onboarding-cta
+                />
+              </div>
+            {{/if}}
           {{/if}}
         </div>
       </:body>
