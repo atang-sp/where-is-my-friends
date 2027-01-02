@@ -280,3 +280,10 @@ zh_CN:
     where_is_my_friends_practice_invitation_reminder_email_enabled: 允许在 48 小时未处理提醒时，向已开启选项的收件人发送一封不含细节的站外提醒邮件
     where_is_my_friends_published_page_author_posts_enabled: "在公开页面（/pub/）自动展示楼主的公开续写楼层，并将 [reply-visible] 章节折叠为登录解锁卡片"
     where_is_my_friends_published_page_max_author_posts: "公开页面最多展示的楼主后续楼层数量"
+    where_is_my_friends_like_push_notifications_enabled: '为点赞和表情回应通知触发实时浏览器通知与 Web/PWA 推送提醒'
+    where_is_my_friends_large_custom_emojis_enabled: '放大帖子正文、预览、聊天与表情选择器中的自定义导入表情包（保留官方默认表情尺寸）'
+  discourse_push_notifications:
+    popup:
+      liked: '%{username} 赞了你在“%{topic}”中的帖子 - %{site_title}'
+      liked_consolidated: '%{username} 赞了你的多条帖子 - %{site_title}'
+      reaction: '%{username} 回应了你在“%{topic}”中的帖子 - %{site_title}'

@@ -617,3 +617,8 @@ zh_CN:
           label: 双
           title: 角色：双
       recently_active_badge: 近 7 天活跃
+    notifications:
+      popup:
+        liked: '%{username} 赞了你在“%{topic}”中的帖子 - %{site_title}'
+        liked_consolidated: '%{username} 赞了你的多条帖子 - %{site_title}'
+        reaction: '%{username} 回应了你在“%{topic}”中的帖子 - %{site_title}'

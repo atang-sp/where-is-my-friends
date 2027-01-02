@@ -280,3 +280,10 @@ es:
     where_is_my_friends_practice_invitation_reminder_email_enabled: Permitir un correo de recordatorio privado (sin detalles) para invitaciones pendientes cuando el usuario lo active
     where_is_my_friends_published_page_author_posts_enabled: "Mostrar automáticamente las publicaciones públicas del autor en páginas publicadas (/pub/) y contraer los capítulos [reply-visible] en una tarjeta para desbloquear"
     where_is_my_friends_published_page_max_author_posts: "Número máximo de publicaciones posteriores del autor mostradas en una página publicada"
+    where_is_my_friends_like_push_notifications_enabled: 'Activar alertas en tiempo real del navegador y notificaciones push Web/PWA para me gusta y reacciones'
+    where_is_my_friends_large_custom_emojis_enabled: 'Mostrar más grandes los emojis personalizados importados en publicaciones, vista previa, chat y selector de emojis (mantiene los emojis oficiales)'
+  discourse_push_notifications:
+    popup:
+      liked: 'A %{username} le gustó tu publicación en "%{topic}" - %{site_title}'
+      liked_consolidated: 'A %{username} le gustaron varias de tus publicaciones - %{site_title}'
+      reaction: '%{username} reaccionó a tu publicación en "%{topic}" - %{site_title}'

@@ -617,3 +617,8 @@ ru:
           label: Switch
           title: 'Role: Switch'
       recently_active_badge: Активен на этой неделе
+    notifications:
+      popup:
+        liked: '%{username} отметил(а) ваш пост как понравившийся в «%{topic}» - %{site_title}'
+        liked_consolidated: '%{username} отметил(а) несколько ваших постов как понравившиеся - %{site_title}'
+        reaction: '%{username} отреагировал(а) на ваш пост в «%{topic}» - %{site_title}'

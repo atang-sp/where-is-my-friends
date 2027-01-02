@@ -280,3 +280,10 @@ de:
     where_is_my_friends_practice_invitation_reminder_email_enabled: Eine datenschutzfreundliche E-Mail-Erinnerung ohne Details für offene Einladungen erlauben
     where_is_my_friends_published_page_author_posts_enabled: "Öffentliche Folgebeiträge des Autors automatisch auf veröffentlichten Seiten (/pub/) anzeigen und [reply-visible]-Kapitel als Anmelde-Karte einklappen"
     where_is_my_friends_published_page_max_author_posts: "Maximale Anzahl von Folgebeiträgen des Autors auf einer veröffentlichten Seite"
+    where_is_my_friends_like_push_notifications_enabled: 'Live-Browserbenachrichtigungen und Web/PWA-Push-Meldungen für Likes und Reaktionen auslösen'
+    where_is_my_friends_large_custom_emojis_enabled: 'Importierte benutzerdefinierte Emojis in Beiträgen, Vorschau, Chat und Emoji-Auswahl größer anzeigen (Standard-Emojis bleiben unverändert)'
+  discourse_push_notifications:
+    popup:
+      liked: '%{username} gefällt dein Beitrag in "%{topic}" - %{site_title}'
+      liked_consolidated: '%{username} gefallen mehrere deiner Beiträge - %{site_title}'
+      reaction: '%{username} hat auf deinen Beitrag in "%{topic}" reagiert - %{site_title}'

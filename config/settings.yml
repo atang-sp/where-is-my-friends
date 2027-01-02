@@ -365,3 +365,18 @@ plugins:
     description: "公开页面最多展示的楼主后续楼层数量"
     category: "where_is_my_friends"
     translated: true
+
+  where_is_my_friends_like_push_notifications_enabled:
+    default: true
+    type: bool
+    description: "为点赞和表情回应通知触发实时浏览器通知与 Web/PWA 推送提醒"
+    category: "where_is_my_friends"
+    translated: true
+
+  where_is_my_friends_large_custom_emojis_enabled:
+    default: true
+    client: true
+    type: bool
+    description: "放大帖子正文、预览、聊天与表情选择器中的自定义导入表情包（保留官方默认表情尺寸）"
+    category: "where_is_my_friends"
+    translated: true

@@ -280,3 +280,10 @@ ru:
     where_is_my_friends_practice_invitation_reminder_email_enabled: Разрешить одно конфиденциальное напоминание по e-mail (без деталей) о приглашениях без ответа
     where_is_my_friends_published_page_author_posts_enabled: "Автоматически показывать публичные продолжения автора на опубликованных страницах (/pub/) и сворачивать главы [reply-visible] в карточку разблокировки"
     where_is_my_friends_published_page_max_author_posts: "Максимальное количество последующих сообщений автора на опубликованной странице"
+    where_is_my_friends_like_push_notifications_enabled: 'Отправлять живые уведомления браузера и push-уведомления Web/PWA для лайков и реакций'
+    where_is_my_friends_large_custom_emojis_enabled: 'Увеличить импортированные пользовательские эмодзи в сообщениях, предпросмотре, чате и выборе эмодзи (сохраняя размер официальных)'
+  discourse_push_notifications:
+    popup:
+      liked: '%{username} отметил(а) ваш пост как понравившийся в «%{topic}» - %{site_title}'
+      liked_consolidated: '%{username} отметил(а) несколько ваших постов как понравившиеся - %{site_title}'
+      reaction: '%{username} отреагировал(а) на ваш пост в «%{topic}» - %{site_title}'

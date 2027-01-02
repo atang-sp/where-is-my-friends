@@ -280,3 +280,10 @@ fr:
     where_is_my_friends_practice_invitation_reminder_email_enabled: Autoriser un e-mail de rappel confidentiel (sans détails) pour les invitations en attente
     where_is_my_friends_published_page_author_posts_enabled: "Afficher automatiquement les messages publics suivants de l’auteur sur les pages publiées (/pub/) et replier les chapitres [reply-visible] dans une carte de déverrouillage"
     where_is_my_friends_published_page_max_author_posts: "Nombre maximal de messages suivants de l’auteur affichés sur une page publiée"
+    where_is_my_friends_like_push_notifications_enabled: 'Déclencher des alertes navigateur en direct et des notifications push Web/PWA pour les mentions J’aime et réactions'
+    where_is_my_friends_large_custom_emojis_enabled: 'Agrandir les émojis personnalisés importés dans les messages, l’aperçu, le chat et le sélecteur d’émojis (conserve la taille des émojis officiels)'
+  discourse_push_notifications:
+    popup:
+      liked: '%{username} a aimé votre message dans « %{topic} » - %{site_title}'
+      liked_consolidated: '%{username} a aimé plusieurs de vos messages - %{site_title}'
+      reaction: '%{username} a réagi à votre message dans « %{topic} » - %{site_title}'

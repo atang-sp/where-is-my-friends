@@ -280,3 +280,10 @@ ar:
     where_is_my_friends_practice_invitation_reminder_email_enabled: السماح بإرسال رسالة تذكير واحدة تحمي الخصوصية (دون تفاصيل) لدعوات الممارسة المعلقة لمن فعّل الخيار
     where_is_my_friends_published_page_author_posts_enabled: "عرض ردود الكاتب العامة تلقائياً في الصفحات المنشورة (/pub/) وطي الفصول المحمية بـ [reply-visible] داخل بطاقة تسجيل دخول لفتحها"
     where_is_my_friends_published_page_max_author_posts: "الحد الأقصى لعدد ردود الكاتب اللاحقة المعروضة في الصفحة المنشورة"
+    where_is_my_friends_like_push_notifications_enabled: 'تفعيل تنبيهات المتصفح الفورية وإشعارات الويب/PWA للإعجابات والتفاعلات'
+    where_is_my_friends_large_custom_emojis_enabled: 'تكبير الرموز التعبيرية المخصصة المستوردة في المشاركات والمعاينة والدردشة ومنتقي الرموز (مع الإبقاء على حجم الرموز الرسمية)'
+  discourse_push_notifications:
+    popup:
+      liked: '%{username} أعجب بمشاركتك في "%{topic}" - %{site_title}'
+      liked_consolidated: '%{username} أعجب بعدة مشاركات لك - %{site_title}'
+      reaction: '%{username} تفاعل مع مشاركتك في "%{topic}" - %{site_title}'

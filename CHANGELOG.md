@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.39.0 — 2027-01-02
+
+- Add live browser alerts and Web/PWA push notifications for `liked`, `liked_consolidated`, and `reaction` notifications via `WhereIsMyFriends::LikePushNotifications` hooked into `:notification_created` (controlled by `where_is_my_friends_like_push_notifications_enabled`, default `true`), respecting user `like_notification_frequency`, Do Not Disturb, active/suspended state, category visibility, and reaction un-react refresh guards.
+- Enlarge imported custom emojis in posts, composer previews, chat messages, and the emoji picker while keeping official default emojis unchanged via scoped stylesheet `assets/stylesheets/custom-emoji-size.scss` and initializer `custom-emoji-size.js` (controlled by `where_is_my_friends_large_custom_emojis_enabled`, default `true`), with responsive mobile caps and compact quote sizing.
+- Add full 9-language i18n translations (`ar`, `de`, `en`, `es`, `fr`, `ja`, `pt`, `ru`, `zh_CN`) for both new site settings and `discourse_push_notifications.popup` / `js.notifications.popup` keys (`liked`, `liked_consolidated`, `reaction`).
+
 ## 1.38.0 — 2026-12-31
 
 - Audit the Growth Dashboard content baseline: add `content_coverage` to `GrowthReport`, splitting topics, replies, unique repliers, replies on older topics, and author follow-up posts (e.g. serialized chapters) across `public`, `members` (trust-level/everyone readable), and `group_private` category scopes, plus the public share of community topics and replies.

@@ -617,3 +617,8 @@ pt:
           label: Switch
           title: 'Role: Switch'
       recently_active_badge: Ativo esta semana
+    notifications:
+      popup:
+        liked: '%{username} curtiu sua postagem em "%{topic}" - %{site_title}'
+        liked_consolidated: '%{username} curtiu várias das suas postagens - %{site_title}'
+        reaction: '%{username} reagiu à sua postagem em "%{topic}" - %{site_title}'

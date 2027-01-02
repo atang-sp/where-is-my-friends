@@ -617,3 +617,8 @@ de:
           label: Switch
           title: 'Role: Switch'
       recently_active_badge: Diese Woche aktiv
+    notifications:
+      popup:
+        liked: '%{username} gefällt dein Beitrag in "%{topic}" - %{site_title}'
+        liked_consolidated: '%{username} gefallen mehrere deiner Beiträge - %{site_title}'
+        reaction: '%{username} hat auf deinen Beitrag in "%{topic}" reagiert - %{site_title}'

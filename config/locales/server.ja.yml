@@ -280,3 +280,10 @@ ja:
     where_is_my_friends_practice_invitation_reminder_email_enabled: 未処理の実践招待について、許可した受信者へ詳細を含まないリマインダーメールを1通送る
     where_is_my_friends_published_page_author_posts_enabled: "公開ページ（/pub/）に投稿者の公開続きを自動表示し、[reply-visible] の章をログイン解除カードに折りたたむ"
     where_is_my_friends_published_page_max_author_posts: "公開ページに表示する投稿者の後続投稿の最大件数"
+    where_is_my_friends_like_push_notifications_enabled: 'いいねやリアクション通知に対してブラウザのリアルタイム通知および Web/PWA プッシュ通知を送信する'
+    where_is_my_friends_large_custom_emojis_enabled: '投稿本文・プレビュー・チャット・絵文字ピッカーでインポートしたカスタム絵文字を大きく表示する（公式デフォルト絵文字は維持）'
+  discourse_push_notifications:
+    popup:
+      liked: '%{username} さんが「%{topic}」のあなたの投稿にいいねしました - %{site_title}'
+      liked_consolidated: '%{username} さんがあなたの複数の投稿にいいねしました - %{site_title}'
+      reaction: '%{username} さんが「%{topic}」のあなたの投稿にリアクションしました - %{site_title}'
