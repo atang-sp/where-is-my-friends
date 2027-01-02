@@ -617,3 +617,8 @@ fr:
           label: Switch
           title: 'Role: Switch'
       recently_active_badge: Actif cette semaine
+    notifications:
+      popup:
+        liked: '%{username} a aimé votre message dans « %{topic} » - %{site_title}'
+        liked_consolidated: '%{username} a aimé plusieurs de vos messages - %{site_title}'
+        reaction: '%{username} a réagi à votre message dans « %{topic} » - %{site_title}'

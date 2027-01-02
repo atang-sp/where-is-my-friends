@@ -2,7 +2,7 @@
 
 # name: where-is-my-friends
 # about: Interest-based community introductions and city-first local member discovery
-# version: 1.38.0
+# version: 1.39.0
 # authors: atang
 # url: https://github.com/atang-sp/where-is-my-friends
 # required_version: 2026.7.0-latest
@@ -17,6 +17,7 @@ add_admin_route(
 register_asset "stylesheets/where-is-my-friends.scss"
 register_asset "stylesheets/avatar-frames.scss"
 register_asset "stylesheets/published-page-serial.scss"
+register_asset "stylesheets/custom-emoji-size.scss"
 register_svg_icon "plug"
 register_svg_icon "floppy-disk"
 register_svg_icon "plane"
@@ -27,6 +28,7 @@ register_svg_icon "circle-check"
 require_relative "lib/where_is_my_friends/engine"
 require_relative "lib/where_is_my_friends/published_page_serial"
 require_relative "lib/where_is_my_friends/published_page_metrics"
+require_relative "lib/where_is_my_friends/like_push_notifications"
 
 after_initialize do
   SiteSetting.set_locale_from_accept_language_header = true
@@ -539,6 +541,10 @@ after_initialize do
     )
   rescue ActiveRecord::RecordInvalid
     # Analytics must never block posting.
+  end
+
+  on(:notification_created) do |notification|
+    WhereIsMyFriends::LikePushNotifications.handle(notification)
   end
 
   # Render the Discourse application for the client route, then mount the JSON API.

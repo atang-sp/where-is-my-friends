@@ -135,6 +135,8 @@ bundle exec rake db:migrate
 | `licensed_import_publish_hour` | `20` | 北京时间执行小时 |
 | `licensed_import_monthly_token_budget` | `1500000` | 每月生成调用的 token 上限 |
 | `licensed_import_max_per_day` | `1` | 每天最多一篇，固定为 1 |
+| `where_is_my_friends_like_push_notifications_enabled` | `true` | 为点赞、合并点赞和表情回应通知触发实时浏览器通知与 Web/PWA 推送提醒（尊重用户免打扰、点赞通知频率与可见性权限） |
+| `where_is_my_friends_large_custom_emojis_enabled` | `true` | 放大帖子正文、编辑器预览、聊天与表情选择器中的自定义导入表情包（保留官方默认表情尺寸） |
 
 OpenStreetMap 无需密钥，是默认回退。高德和百度 key 是公开的浏览器 key，必须在供应商控制台限制到论坛域名；插件只把当前选中供应商的 key 发给客户端。详见 [VIRTUAL_LOCATION_GUIDE.md](VIRTUAL_LOCATION_GUIDE.md)。
 

@@ -617,3 +617,8 @@ ja:
           label: Switch
           title: 'Role: Switch'
       recently_active_badge: 今週アクティブ
+    notifications:
+      popup:
+        liked: '%{username} さんが「%{topic}」のあなたの投稿にいいねしました - %{site_title}'
+        liked_consolidated: '%{username} さんがあなたの複数の投稿にいいねしました - %{site_title}'
+        reaction: '%{username} さんが「%{topic}」のあなたの投稿にリアクションしました - %{site_title}'

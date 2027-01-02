@@ -280,3 +280,10 @@ pt:
     where_is_my_friends_practice_invitation_reminder_email_enabled: Permitir um e-mail de lembrete privado (sem detalhes) para convites pendentes quando ativado
     where_is_my_friends_published_page_author_posts_enabled: "Exibir automaticamente as postagens públicas seguintes do autor em páginas publicadas (/pub/) e recolher capítulos [reply-visible] em um cartão para desbloqueio"
     where_is_my_friends_published_page_max_author_posts: "Número máximo de postagens seguintes do autor exibidas em uma página publicada"
+    where_is_my_friends_like_push_notifications_enabled: 'Disparar alertas em tempo real no navegador e notificações push Web/PWA para curtidas e reações'
+    where_is_my_friends_large_custom_emojis_enabled: 'Exibir emojis personalizados importados maiores em postagens, pré-visualização, chat e seletor de emojis (mantém os emojis oficiais)'
+  discourse_push_notifications:
+    popup:
+      liked: '%{username} curtiu sua postagem em "%{topic}" - %{site_title}'
+      liked_consolidated: '%{username} curtiu várias das suas postagens - %{site_title}'
+      reaction: '%{username} reagiu à sua postagem em "%{topic}" - %{site_title}'

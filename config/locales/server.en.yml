@@ -280,3 +280,10 @@ en:
     where_is_my_friends_practice_invitation_reminder_email_enabled: Allow one privacy-safe email reminder (no sender, interest, note, or location details) for pending practice invitations when opted in
     where_is_my_friends_published_page_author_posts_enabled: "Automatically render the topic author’s public follow-up posts on published pages (/pub/) and collapse [reply-visible] chapters into a login-to-unlock card"
     where_is_my_friends_published_page_max_author_posts: "Maximum number of follow-up posts by the topic author shown on a published page"
+    where_is_my_friends_like_push_notifications_enabled: 'Trigger live browser alerts and Web/PWA push notifications for likes and reactions'
+    where_is_my_friends_large_custom_emojis_enabled: 'Display imported custom emojis larger in posts, composer previews, chat, and the emoji picker (keeps official default emojis unchanged)'
+  discourse_push_notifications:
+    popup:
+      liked: '%{username} liked your post in "%{topic}" - %{site_title}'
+      liked_consolidated: '%{username} liked several of your posts - %{site_title}'
+      reaction: '%{username} reacted to your post in "%{topic}" - %{site_title}'
