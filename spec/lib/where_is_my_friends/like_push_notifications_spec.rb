@@ -45,8 +45,13 @@ RSpec.describe WhereIsMyFriends::LikePushNotifications do
 
   it "dispatches a notification alert when a post is liked" do
     allow(PostAlerter).to receive(:create_notification_alert)
+    PostActionNotifier.enable
 
-    PostActionCreator.like(liker, post)
+    begin
+      PostActionCreator.like(liker, post)
+    ensure
+      PostActionNotifier.disable
+    end
 
     expect(PostAlerter).to have_received(:create_notification_alert).with(
       user: author,

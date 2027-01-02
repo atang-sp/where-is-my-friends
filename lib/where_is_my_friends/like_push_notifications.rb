@@ -11,9 +11,7 @@ module WhereIsMyFriends
     def self.handle(notification)
       return false unless enabled?
       return false if notification.blank? || notification.read?
-      unless supported_notification_types.include?(
-               notification.notification_type
-             )
+      if supported_notification_types.exclude?(notification.notification_type)
         return false
       end
 
